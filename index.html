@@ -305,6 +305,8 @@ body { background: #0a0a1a; color: #e0e0e0; font-family: -apple-system, 'PingFan
 .wp-chip.chip-theme.active { color: #0a0a1a; background: #b8a878; border-color: #b8a878; font-weight: 600; }
 /* Sub chips — smaller, lighter to visually recede */
 .wp-chip.chip-sub { padding: 5px 12px; font-size: 0.78em; border-color: rgba(184,168,120,0.12); }
+.wp-chip.chip-sub.active { color: #0a0a1a; background: #b8a878; border-color: #b8a878; font-weight: 600; }
+.wp-chip.chip-sub:hover { color: #c8c4b8; border-color: rgba(184,168,120,0.4); }
 /* Visual separator between chip groups */
 .wp-chip-sep { width: 1px; height: 18px; background: rgba(184,168,120,0.25); flex-shrink: 0; align-self: center; margin: 0 6px; }
 .wp-meta-top { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 0 4px; }
@@ -719,8 +721,8 @@ document.querySelectorAll('.card.tool-sm').forEach(function(card) {
     { keys: ['alien', 'extraterrestrial', 'martian', 'spaceship', 'mothership', 'xenomorph', 'xeno', 'grey', 'reptilian', 'contact'], cat: 'alien' },
     { keys: ['quantum', 'qubit', 'superposition', 'entanglement', 'wavefunction', 'quantum-mechanics'], cat: 'quantum' },
     { keys: ['mystery', 'portal', 'ruins', 'ancient', 'unknown'], cat: 'mystery' },
-    { keys: ['cyber', 'tech', 'circuit', 'circuitry', 'mecha', 'machine', 'robot', 'data', 'hologram', 'ai', 'artificial', 'board', 'neural', 'digital', 'crypto'], cat: 'tech' },
-    { keys: ['mountain', 'ocean', 'forest', 'tree', 'sea', 'lake', 'river', 'flower', 'sky', 'cloud', 'nature', 'rain', 'snow', 'winter', 'summer', 'sunset', 'sunrise', 'morning', 'fog', 'mist', 'wave', 'peak', 'hill', 'beach', 'desert'], cat: 'nature' },
+    { keys: ['cyber', 'tech', 'circuit', 'circuitry', 'mecha', 'machine', 'robot', 'data', 'hologram', 'ai', 'artificial', 'board', 'neural', 'digital', 'crypto', 'cyberpunk', 'city'], cat: 'tech' },
+    { keys: ['mountain', 'ocean', 'forest', 'tree', 'sea', 'lake', 'river', 'flower', 'sky', 'cloud', 'nature', 'rain', 'snow', 'winter', 'summer', 'sunset', 'sunrise', 'morning', 'fog', 'mist', 'wave', 'peak', 'hill', 'beach', 'desert', 'dune'], cat: 'nature' },
     { keys: ['cosmos', 'universe', 'multiverse', 'deep-space', 'void'], cat: 'cosmos' },
     { keys: ['galaxy', 'nebula', 'space', 'star', 'stars', 'aurora', 'orbit', 'cosmic', 'mars', 'planet', 'saturn', 'station', 'astronaut', 'cosmonaut', 'deep', 'night', 'nocturnal'], cat: 'space' }
   ];
@@ -770,7 +772,7 @@ document.querySelectorAll('.card.tool-sm').forEach(function(card) {
     { keys: ['planet', 'mars', 'saturn'], tag: '行星' },
     { keys: ['orbit', 'station', 'astronaut', 'cosmonaut', 'rocket'], tag: '航太' },
     { keys: ['night', 'nocturnal'], tag: '夜景' },
-    { keys: ['city', 'cyberpunk'], tag: '城市' },
+    { keys: ['city', 'cyberpunk', 'paris', 'london', 'singapore', 'shibuya', 'hong-kong', 'shanghai'], tag: '城市' },
     { keys: ['cyber', 'circuit', 'circuitry', 'board', 'data', 'hologram', 'neural', 'digital', 'ai', 'robot', 'tech'], tag: '科技' },
     { keys: ['quantum', 'qubit', 'superposition', 'entanglement', 'wavefunction'], tag: '量子' },
     { keys: ['mountain', 'peak', 'hill', 'mist'], tag: '山景' },
@@ -974,7 +976,40 @@ document.querySelectorAll('.card.tool-sm').forEach(function(card) {
     'planet-earth-space': '地球特寫',
     'rocket-launch-pad': '火箭升空',
     'storm-thunder-field': '曠野閃電',
-    'nebula-orion-deep': '獵戶星雲'
+    'nebula-orion-deep': '獵戶星雲',
+    // 2026-07-26 — 20 fresh (宇宙/自然/城市/抽象, no aurora)
+    'nebula-pillars-cosmic-dust': '宇宙塵柱星雲',
+    'black-hole-accretion-glow': '黑洞吸積盤光環',
+    'mars-rust-canyon-dawn': '火星紅土峽谷黎明',
+    'saturn-rings-ice-particles': '土星環冰晶微粒',
+    'andromeda-galaxy-spiral-arm': '仙女座星系旋臂',
+    'yarlung-tsangpo-canyon-mist': '雅魯藏布江峽谷晨霧',
+    'jiuzhai-winter-frozen-terrace': '九寨冬季冰湖梯',
+    'zhangjiaye-stone-pillar-fog': '張家界石柱雲霧',
+    'tea-terrace-fog-sunrise': '茶園梯田霧晨',
+    'desert-poppy-flower-field': '沙漠罌粟花海',
+    'hong-kong-city-harbor-dusk-skyline': '維多利亞港暮色天際',
+    'cyberpunk-shibuya-rain-crossing-night': '渋谷雨夜十字路口',
+    'cyberpunk-alley-hologram': '賽博朋克小巷全息',
+    'london-city-fog-thames-bridge': '倫敦塔橋晨霧',
+    'rooftop-tech-solar-panels-sunset': '天台太陽能板黃昏',
+    'quantum-lab-cryogenic-vessel': '量子實驗低溫腔',
+    'tech-fiber-optics-bundle-rainbow': '光纖束虹彩折射',
+    'mystery-bioluminescent-jellyfish-black-water': '深海水母生物光',
+    'mystery-origami-bird-paper-fold-macro': '紙鶴摺紙微距',
+    'mystery-liquid-mercury-abstract-flow': '液態水銀抽象流',
+    // 2026-07-26b — +11 to reach 200
+    'cosmos-jupiter-storm-bands-vortex': '木星風暴帶漩渦',
+    'supernova-remnant-nebula': '超新星殘骸星雲',
+    'cosmos-lunar-terminator-crater': '月球明暗界線坑',
+    'norway-fjord-nature-cliff-waterfall': '挪威峽灣崖瀑',
+    'iceland-iceberg-beach-dawn': '冰島冰山黑沙灘晨',
+    'sahara-dune-crest-wind-ripple': '撒哈拉沙丘風紋',
+    'singapore-city-marina-bay-night-reflect': '新加坡濱海灣夜倒影',
+    'cyber-rainy-boulevard-tech-glow': '賽博雨夜大道科技光',
+    'paris-city-haussmann-rooftops-fog': '巴黎奧斯曼天台霧晨',
+    'circuit-board-macro-trace-paths': '電路板走線微距',
+    'mystery-ink-in-water-bloom-abstract': '墨水綻放抽象'
   };
 
   function deriveTags(slug, cat) {
@@ -1004,6 +1039,39 @@ document.querySelectorAll('.card.tool-sm').forEach(function(card) {
   // Build wallpapers from path list (date inferred from folder)
   // To add new wallpaper: just add a new path here, top of list
   const wallpaperPaths = [
+    // 2026-07-26b — +11 to reach 200 (3 宇宙 / 3 自然 / 3 城市 / 2 抽象, no aurora)
+    'images/wallpapers/2026-07-26/21-cosmos-jupiter-storm-bands-vortex.jpg',
+    'images/wallpapers/2026-07-26/22-supernova-remnant-nebula.jpg',
+    'images/wallpapers/2026-07-26/23-cosmos-lunar-terminator-crater.jpg',
+    'images/wallpapers/2026-07-26/24-norway-fjord-nature-cliff-waterfall.jpg',
+    'images/wallpapers/2026-07-26/25-iceland-iceberg-beach-dawn.jpg',
+    'images/wallpapers/2026-07-26/26-sahara-dune-crest-wind-ripple.jpg',
+    'images/wallpapers/2026-07-26/27-singapore-city-marina-bay-night-reflect.jpg',
+    'images/wallpapers/2026-07-26/28-cyber-rainy-boulevard-tech-glow.jpg',
+    'images/wallpapers/2026-07-26/29-paris-city-haussmann-rooftops-fog.jpg',
+    'images/wallpapers/2026-07-26/30-circuit-board-macro-trace-paths.jpg',
+    'images/wallpapers/2026-07-26/31-mystery-ink-in-water-bloom-abstract.jpg',
+    // 2026-07-26 — 20 fresh wallpapers (宇宙/自然/城市/抽象, no aurora, no emoji labels)
+    'images/wallpapers/2026-07-26/01-nebula-pillars-cosmic-dust.jpg',
+    'images/wallpapers/2026-07-26/02-black-hole-accretion-glow.jpg',
+    'images/wallpapers/2026-07-26/03-mars-rust-canyon-dawn.jpg',
+    'images/wallpapers/2026-07-26/04-saturn-rings-ice-particles.jpg',
+    'images/wallpapers/2026-07-26/05-andromeda-galaxy-spiral-arm.jpg',
+    'images/wallpapers/2026-07-26/06-yarlung-tsangpo-canyon-mist.jpg',
+    'images/wallpapers/2026-07-26/07-jiuzhai-winter-frozen-terrace.jpg',
+    'images/wallpapers/2026-07-26/08-zhangjiaye-stone-pillar-fog.jpg',
+    'images/wallpapers/2026-07-26/09-tea-terrace-fog-sunrise.jpg',
+    'images/wallpapers/2026-07-26/10-desert-poppy-flower-field.jpg',
+    'images/wallpapers/2026-07-26/11-hong-kong-city-harbor-dusk-skyline.jpg',
+    'images/wallpapers/2026-07-26/12-cyberpunk-shibuya-rain-crossing-night.jpg',
+    'images/wallpapers/2026-07-26/13-cyberpunk-alley-hologram.jpg',
+    'images/wallpapers/2026-07-26/14-london-city-fog-thames-bridge.jpg',
+    'images/wallpapers/2026-07-26/15-rooftop-tech-solar-panels-sunset.jpg',
+    'images/wallpapers/2026-07-26/16-quantum-lab-cryogenic-vessel.jpg',
+    'images/wallpapers/2026-07-26/17-tech-fiber-optics-bundle-rainbow.jpg',
+    'images/wallpapers/2026-07-26/18-mystery-bioluminescent-jellyfish-black-water.jpg',
+    'images/wallpapers/2026-07-26/19-mystery-origami-bird-paper-fold-macro.jpg',
+    'images/wallpapers/2026-07-26/20-mystery-liquid-mercury-abstract-flow.jpg',
     // 2026-07-22 — Literary / photoreal landscape batch 2
     'images/wallpapers/2026-07-22/21-forest-tree-avenue-mist.jpg',
     'images/wallpapers/2026-07-22/22-dune-snow-aurora.jpg',
@@ -1231,10 +1299,10 @@ document.querySelectorAll('.card.tool-sm').forEach(function(card) {
       { id: '__recent', label: '最近', special: true }
     ]},
     { kind: 'theme', items: [
-      { id: '__theme_宇宙', label: '宇宙', icon: '🌌' },
-      { id: '__theme_自然', label: '自然', icon: '🌿' },
-      { id: '__theme_城市', label: '城市', icon: '🏙' },
-      { id: '__theme_抽象', label: '抽象', icon: '✨' }
+      { id: '__theme_宇宙', label: '宇宙' },
+      { id: '__theme_自然', label: '自然' },
+      { id: '__theme_城市', label: '城市' },
+      { id: '__theme_抽象', label: '抽象' }
     ]},
     { kind: 'sub', items: [
       { id: '太空', label: '太空' },
