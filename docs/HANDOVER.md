@@ -117,7 +117,7 @@
 
 ## 5. PWA / Service Worker
 
-- `sw.js`：`VERSION = 'sono-world-v1'`；`install` 時 `cache.addAll(PRECACHE)`（7 個 HTML、CSS、7 個 JS、2 個 JSON、manifest、3 個 icons）→ `skipWaiting()`；`activate` 刪除其他版本 cache → `clients.claim()`。
+- `sw.js`：`VERSION = 'sono-world-v2'`；`install` 時 `cache.addAll(PRECACHE)`（7 個 HTML、CSS、7 個 JS、2 個 JSON、manifest、3 個 icons）→ `skipWaiting()`；`activate` 刪除其他版本 cache → `clients.claim()`。
 - fetch：
   - `mode === 'navigate'` → network-first，成功寫入 cache；失敗時 `caches.match(req)` → 最後 `404.html`。
   - 其他同源 GET → stale-while-revalidate（有 cache 即回，背景更新）。
@@ -148,7 +148,7 @@
 - 冇搜尋；冇「最近播放」清單。
 - 下載為原圖 JPEG（~315KB/張）；未做縮圖／WebP。
 - Service Worker cache 用 `cache.put` 存導航 HTML（每次 network 成功都寫）；離線時可能顯示舊頁面。
-- `404.html` 同時作為 offline fallback，狀態碼視伺服器回應。
+- `404.html` 同時作為 offline fallback；離線導航失敗時會以 HTTP 404 回傳。
 - 舊 PWA 安裝（舊 `manifest.json` + 舊 `sw` 從未存在）會被新 manifest 取代；舊主畫面圖示可能需要重新加入。
 
 ## 9. 備份及回復
