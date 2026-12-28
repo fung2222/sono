@@ -117,7 +117,7 @@
 
 ## 5. PWA / Service Worker
 
-- `sw.js`：`VERSION = 'sono-world-v2'`；`install` 時 `cache.addAll(PRECACHE)`（7 個 HTML、CSS、7 個 JS、2 個 JSON、manifest、3 個 icons）→ `skipWaiting()`；`activate` 刪除其他版本 cache → `clients.claim()`。
+- `sw.js`：`VERSION = 'sono-world-v3'`；`install` 時 `cache.addAll(PRECACHE)`（7 個 HTML、CSS、7 個 JS、2 個 JSON、manifest、3 個 icons）→ `skipWaiting()`；`activate` 刪除其他版本 cache → `clients.claim()`。
 - fetch：
   - `mode === 'navigate'` → network-first，成功寫入 cache；失敗時 `caches.match(req)` → 最後 `404.html`。
   - 其他同源 GET → stale-while-revalidate（有 cache 即回，背景更新）。
