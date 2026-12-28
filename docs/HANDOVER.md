@@ -117,7 +117,7 @@
 
 ## 5. PWA / Service Worker
 
-- `sw.js`：`VERSION = 'sono-world-v3'`；`install` 時 `cache.addAll(PRECACHE)`（7 個 HTML、CSS、7 個 JS、2 個 JSON、manifest、3 個 icons）→ `skipWaiting()`；`activate` 刪除其他版本 cache → `clients.claim()`。
+- `sw.js`：`VERSION = 'sono-world-v4'`；`install` 時 `cache.addAll(PRECACHE)`（7 個 HTML、CSS、7 個 JS、2 個 JSON、manifest、3 個 icons）→ `skipWaiting()`；`activate` 刪除其他版本 cache → `clients.claim()`。
 - fetch：
   - `mode === 'navigate'` → network-first，成功寫入 cache；失敗時 `caches.match(req)` → 最後 `404.html`。
   - 其他同源 GET → stale-while-revalidate（有 cache 即回，背景更新）。
@@ -148,13 +148,13 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - 視窗 **360 / 768 / 1280** × 深/淺 = 12 組合：`scrollWidth == viewport`、0 error、0 failed request。
 - 桌布：132 卡；filter forest = 24；收藏寫入 `sono.favs` 並 reload 後保留；lightbox 開到、圖 `naturalWidth 1080`、下載 `sono-wallpaper-w032.jpg`。
 - 主題：預設跟系統（headless = light）→ 按 `#themeBtn` → dark、`sono.theme = dark`、reload 後仍 dark。
-- Service Worker：`navigator.serviceWorker.ready` → scope `https://fung2222.github.io/sono/`、active、script `…/sono/sw.js`；`caches.keys()` = `['sono-world-v3']`；precache **21** 個；人工加入 `sono-world-old-test` cache → unregister + reload → 舊 cache 已刪。
+- Service Worker：`navigator.serviceWorker.ready` → scope `https://fung2222.github.io/sono/`、active、script `…/sono/sw.js`；`caches.keys()` = `['sono-world-v4']`；precache **21** 個；人工加入 `sono-world-old-test` cache → unregister + reload → 舊 cache 已刪。
 - Offline：`context.set_offline(True)` → 導航去不存在 URL → SW 回 **HTTP 404** + 「行到盡頭喇」fallback 頁。
 - Android 真機（Mi A2，Chrome 159，觸控經 CDP `Input.dispatchTouchEvent`）：worlds 6 卡 → 點卡開 stage（FOREST SANCTUARY）→ Play → `state playing / forest-sanctuary` → Stop → `stopped` → Next → `AURORA NIGHT` → Play → `playing / aurora-night` → 返回關閉。
 - Live 截圖 20 張（5 頁 × 深/淺 × 390 / 1280）已 vision 檢查；期間修正 2 項 live 發現問題：
   1. 離線 fallback 原本回 200 → 改為 404（`2f18d29`，sw v2）
   2. light theme header/tabbar 半透明令下層文字透出 → 提高 `--panel` 不透明度（`0f94fee`，sw v3）
-- Commit 序列：`51e5470`（PR head）→ `63babca`（merge）→ `2f18d29` → `0f94fee` → 本文件 commit。
+- Commit 序列：`51e5470`（PR head）→ `63babca`（merge）→ `2f18d29`（sw 404）→ `0f94fee`（panel 不透明度, v3）→ `3fb4d05`（HANDOVER live 驗收）→ 最後一個 commit 修 hero-meta 窄屏間距 + sw v4。
 - 限制：未量度實際音量輸出（只驗證 AudioContext 狀態機、UI 狀態與真實觸控啟動）。
 
 ## 8. 未解限制

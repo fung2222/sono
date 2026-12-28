@@ -131,6 +131,7 @@ main{padding-top:var(--head-h)}
 .hero .btn{color:#f3f6fb;border-color:rgba(243,246,251,.55);background:rgba(4,9,18,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .hero .btn.primary{background:#f3f6fb;color:#0a1226;border-color:transparent}
 .hero-meta{position:absolute;left:0;right:0;bottom:34px;display:flex;justify-content:center;flex-wrap:wrap;gap:14px 18px;font-size:10px;letter-spacing:.24em;color:rgba(243,246,251,.76);text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+@media (max-width:480px){ .hero-meta{gap:10px;font-size:9px;letter-spacing:.16em} }
 
 /* ---------- world cards ---------- */
 .world-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
