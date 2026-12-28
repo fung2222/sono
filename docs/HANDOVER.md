@@ -138,9 +138,24 @@
 - 資料驗證（`scratch/sono_validate.py`）：132 筆 JSON、無重複 id、132 檔全部存在且 PIL 可解碼、尺寸全 1080×1920、無未被引用檔案、無缺引用、無舊詞（games/ tools/ 2048 等）殘留。
 - 截圖：5 頁 × 深/淺 × 手機/桌機 = 20 張 + stage / lightbox / home scroll 等（全部經 `vision_analyze` 逐張檢查並修正 5 輪：hero scrim、tab 指示線、chip 對比、心形 44px、ambience 頁序、stop 停用、孤行文字、hero 底部與 tabbar 重疊）。
 
-## 7. Live 驗收
+## 7. Live 驗收（2026-12-29）
 
-見本文件之後嘅最終報告（HTTP / Pages 部署 / SW / offline / 360·768·1280 / live 截圖）。
+Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目錄，`/sono/` 子路徑）
+
+- 部署：PR #1（head `51e5470`）merge → main `63babca`；`pages/builds/latest` → **built**。
+- curl HTTP：`/`、`worlds.html`、`ambience.html`、`wallpapers.html`、`my-space.html`、`data/wallpapers.json`、`css/sono.css`、`js/audio.js`、`sw.js`、`manifest.webmanifest`、`404.html`、`assets/wallpapers/w001.jpg`、`w132.jpg` → **全部 200**。
+- 五頁 live 載入（390）：0 console error、0 pageerror、0 failed request；`scrollWidth = 390`（無溢出）。
+- 視窗 **360 / 768 / 1280** × 深/淺 = 12 組合：`scrollWidth == viewport`、0 error、0 failed request。
+- 桌布：132 卡；filter forest = 24；收藏寫入 `sono.favs` 並 reload 後保留；lightbox 開到、圖 `naturalWidth 1080`、下載 `sono-wallpaper-w032.jpg`。
+- 主題：預設跟系統（headless = light）→ 按 `#themeBtn` → dark、`sono.theme = dark`、reload 後仍 dark。
+- Service Worker：`navigator.serviceWorker.ready` → scope `https://fung2222.github.io/sono/`、active、script `…/sono/sw.js`；`caches.keys()` = `['sono-world-v3']`；precache **21** 個；人工加入 `sono-world-old-test` cache → unregister + reload → 舊 cache 已刪。
+- Offline：`context.set_offline(True)` → 導航去不存在 URL → SW 回 **HTTP 404** + 「行到盡頭喇」fallback 頁。
+- Android 真機（Mi A2，Chrome 159，觸控經 CDP `Input.dispatchTouchEvent`）：worlds 6 卡 → 點卡開 stage（FOREST SANCTUARY）→ Play → `state playing / forest-sanctuary` → Stop → `stopped` → Next → `AURORA NIGHT` → Play → `playing / aurora-night` → 返回關閉。
+- Live 截圖 20 張（5 頁 × 深/淺 × 390 / 1280）已 vision 檢查；期間修正 2 項 live 發現問題：
+  1. 離線 fallback 原本回 200 → 改為 404（`2f18d29`，sw v2）
+  2. light theme header/tabbar 半透明令下層文字透出 → 提高 `--panel` 不透明度（`0f94fee`，sw v3）
+- Commit 序列：`51e5470`（PR head）→ `63babca`（merge）→ `2f18d29` → `0f94fee` → 本文件 commit。
+- 限制：未量度實際音量輸出（只驗證 AudioContext 狀態機、UI 狀態與真實觸控啟動）。
 
 ## 8. 未解限制
 
