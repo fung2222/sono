@@ -1,0 +1,158 @@
+# SONO WORLD 2.0 — Handover（2026-12-29）
+
+## 0. 狀態
+
+- 由舊「Sono 桌布 / 遊戲 / 工具」門戶完整重設計為 **SONO WORLD — 沉浸式放鬆空間**。
+- Repo: `fung2222/sono`；Live: https://fung2222.github.io/sono/（GitHub Pages，main 根目錄）
+- 舊版備份：`/opt/data/backups/sono-pre-redesign-20261229.tar.gz`（97MB，tar 排除 .git）
+- 舊本地工作目錄：`/opt/data/github-repos/sono-pre-redesign-src`（兩個舊檔屬其他 UID，無法刪除，故另存）
+- 對應 commit：見 `docs/HANDOVER.md` 所在 commit / 最終報告
+
+## 1. 新架構
+
+```
+/ (sono/)
+├── index.html            HOME（hero 輪播 + 六世界預覽 + 桌布精選）
+├── worlds.html           WORLDS（6 個全螢幕世界）
+├── ambience.html         AMBIENCE（先揀世界 → 播放器）
+├── wallpapers.html       WALLPAPERS（分類 / 收藏 / 預覽 / 下載）
+├── my-space.html         MY SPACE（主題 / 收藏摘要 / 音量 / 重設）
+├── 404.html              404 + SW 離線 fallback
+├── css/sono.css          唯一樣式表（設計系統）
+├── js/app.js             主題、SW 註冊
+├── js/audio.js           Web Audio 環境聲引擎
+├── js/home.js            hero 輪播 + 首頁資料渲染
+├── js/worlds.js          世界卡 + 全螢幕 stage
+├── js/ambience.js        環境聲播放器 UI
+├── js/wallpapers.js      桌布庫 UI + lightbox + 收藏
+├── js/my-space.js        設定頁
+├── data/worlds.json      6 個世界定義
+├── data/wallpapers.json  132 筆桌布資料
+├── assets/wallpapers/w001…w132.jpg
+├── sw.js                 Service Worker
+├── manifest.webmanifest  PWA manifest（start_url "./", scope "./"）
+└── icon-192.png  icon-512.png  apple-touch-icon.png  favicon-16x16.png  favicon-32x32.png
+```
+
+- 全部路徑相對（`assets/...`, `data/...`），完全支援 `/sono/` 子路徑。
+- 無 build step、無框架、無第三方 CDN 依賴（舊站 leaflet/unpkg 全部移除）。
+- 舊 `index.html` 內 inline CSS/JS（~360KB）已刪，改為 6 個獨立 JS（合計約 36KB）+ 一個 CSS（~24KB）。
+
+## 2. 桌布：321 → 132；分類與資產
+
+### 2.1 審核流程
+
+1. 讀齊 321 張圖（`images/wallpapers/**`）與 metadata（`*wallpaper*.json`）。
+2. 用 tag / filename 先篩出自然／海洋／森林／山景／沙漠／天空／太空／宇宙／星空／抽象／神秘類 143 張（排除卡通、可愛、動漫、科技、量子、城市、人物、UFO、外星人、飛碟等）。
+3. 143 張做 3 張 contact sheet（48 格／張），逐張 vision 審核。
+4. 剔除 11 張 → 保留 132 張。
+
+### 2.2 剔除的 11 張（原因）
+
+| # | 內容 | 原因 |
+|---|------|------|
+| 27 | 白色美術館室內 | 非風景 |
+| 32 | 雪街店面 | 城市街景 |
+| 35 | 極暗陰森森林 | 太陰暗、恐怖感 |
+| 47 | 霓虹宇宙鯨插畫 | 卡通感、非平靜風景 |
+| 49 | 太空站艙內 | 科技場景 |
+| 58 | 太空船窗景 | 科技場景 |
+| 73 | 人造衛星 | 科技場景 |
+| 84 | 太空人 | 科技場景 |
+| 93 | 黑煙傳送門 | 陰森、glitch 感 |
+| 129 | 沙漠機械巨輪 | 科技 / 人為機械 |
+| 139 | 雲鯨過城市 | 城市 / 超現實非風景 |
+
+其餘 178 張（無 metadata 或分類不合格：卡通、科技、量子、城市、UFO、人物、量子實驗室…）亦一併移除。
+
+### 2.3 保留分類數量（132）
+
+| category | 數量 | 標籤 |
+|----------|------|------|
+| ocean | 30 | 海洋 |
+| forest | 24 | 森林 |
+| mountain | 15 | 山巒 |
+| waterfall | 5 | 瀑布 |
+| aurora | 8 | 極光 |
+| space | 28 | 星空 |
+| dreamscape | 4 | 夢境 |
+| desert | 14 | 沙漠 |
+| nature | 4 | 自然 |
+| **合計** | **132** | |
+
+全部：1080×1920（9:16）、JPEG、average 315KB、max 581KB；`data/wallpapers.json` 132 筆，`id` 唯一、`image` 全部存在並可解碼（PIL verify 全 PASS）。
+另有修正：`w001 九寨冬季冰湖梯` 由 ocean 改為 nature（舊 tag 誤標「海景」），ocean 由 31 → 30。
+
+### 2.4 六個世界用圖
+
+| 世界 | 圖 |
+|------|----|
+| OCEAN DREAM | w009 巴拉望秘潟湖 |
+| FOREST SANCTUARY | w043 森林光柱晨霧 |
+| AURORA NIGHT | w076 北極光冰湖 |
+| COSMIC SILENCE | w084 仙女座星系旋臂 |
+| RAINY RETREAT | w055 雨林竹徑光柱 |
+| DREAMSCAPE | w079 懸浮巨石極光 |
+
+## 3. 已刪除的舊功能
+
+- 遊戲：`2048/`、`ai-fighter/`、`fighter/`、`memory/`、`rps-battle/`、`snake/`、`stickman-fighter-v1/`、`tictactoe/`、`games/`（含 cyber-ninja-vs-monster、improved/preview）。
+- 工具：`tools/currency-converter.html`（以及舊 index.html 內 26 個工具 UI / 邏輯）。
+- 舊 `index.html`（三 tab 桌布/遊戲/工具、lightbox、inline CSS/JS、舊 sw 註冊）。
+- 舊壁紙 `images/wallpapers/**`（321 張）、`images/mtr-map.jpg`。
+- 舊 prompt JSON 14 個、`rebuild_news.py`、`SAFE_PRACTICES.md`、`SONO_ARCHITECTURE.md`、`SONO_AUTOMATION_GUIDE.md`、`WEBSITE_ENVIRONMENT.md`、`manifest.json`、`logo.svg`、`sono-wordmark*.svg`。
+
+## 4. Web Audio 環境聲
+
+- `js/audio.js`：單一 `AudioContext`；`master gain → DynamicsCompressor → destination`。
+- 噪音 buffer（brown / pink / white）一次性生成並 cache（`AudioBufferSourceNode.loop`）。
+- 每個場景 = 一組 nodes（噪音 + filter + LFO + oscillator）；`window.SonoAudio.play(sceneId)` 會先 `killCurrent()`（停止並 disconnect 舊 nodes / 清 timers）再建立新場景 —— **同一時間只有一個場景**。
+- API：`play(id)`、`pause()`（`ctx.suspend()`）、`stop()`、`toggle()`、`setVolume(0–1)`、`setSleep(minutes)`、`snapshot()`；事件 `sono:audio`（detail = `{state, scene, volume, sleepRemaining, sleepMs}`）。
+- 音量與最後場景寫入 `localStorage`（`sono.volume`、`sono.scene`）；睡眠計時 `setTimeout` 到時 `stop()`。
+- 冇任何音檔；`AudioContext` 只會喺用戶手勢（撳 Play/卡片）之後建立或 resume —— **不會 autoplay**。
+- 限制：
+  - 合成聲音屬模擬（唔係真實錄音）。
+  - 換頁（多頁架構）會停止播放，冇跨頁 persistent player。
+  - 瀏覽器背景分頁會 suspend timers（計時會跟 wall-clock `Date.now()` 計算，回到前景會即時更新）。
+
+## 5. PWA / Service Worker
+
+- `sw.js`：`VERSION = 'sono-world-v1'`；`install` 時 `cache.addAll(PRECACHE)`（7 個 HTML、CSS、7 個 JS、2 個 JSON、manifest、3 個 icons）→ `skipWaiting()`；`activate` 刪除其他版本 cache → `clients.claim()`。
+- fetch：
+  - `mode === 'navigate'` → network-first，成功寫入 cache；失敗時 `caches.match(req)` → 最後 `404.html`。
+  - 其他同源 GET → stale-while-revalidate（有 cache 即回，背景更新）。
+  - 只處理 scope 內 URL（`self.registration.scope`），跨源請求不攔截。
+- 更新流程：每次改完 CSS/JS/HTML/資料 **bump `VERSION`**（舊 cache 會喺 activate 清走）。
+- `manifest.webmanifest`：`name: SONO WORLD`、`display: standalone`、`start_url: "./"`、`scope: "./"`、`theme_color: #060b18`、icons 192/512。
+
+## 6. 測試證據（本地，2026-12-29）
+
+方法：Playwright Chromium headless；`page.route()` 將 `https://fung2222.github.io/sono/**` 映射去本地 repo（無 local server）；`service_workers="block"`（本地測試 SW 除外，live 再驗）；viewport 390×844 及 1280×900；`--autoplay-policy=no-user-gesture-required`。
+
+- 5 頁 load：**0 pageerror、0 console error、0 failed request**；390 無橫向溢出。
+- HOME：6 個世界卡、8 張精選桌布、5 個 hero slide。
+- WORLDS：6 卡；click → stage 開啟（`!hidden`），標題 `OCEAN DREAM`；Play → `state: playing`；Next → `state: stopped`（scene null）；再 Play → `scene: forest-sanctuary`（證明播當前世界，不是上一個）；睡眠計時 5 → 顯示「睡眠計時 · 05:00」；返回 → stage 關閉。
+- AMBIENCE：6 張卡；click rainy-retreat → `state: playing, scene: rainy-retreat`；status「播放中 · 雨夜靜居」。
+- WALLPAPERS：132 卡；filter ocean → 30；收藏 → `localStorage['sono.favs'] = ["w001"]`；fav filter → 1；lightbox `open=true`、圖 `naturalWidth = 1080`、下載檔名 `sono-wallpaper-w002.jpg`。
+- MY SPACE：預設跟系統（headless light）；按主題鍵 → dark；`sono.theme = dark`；reload 後仍 dark；radio 同步 `dark`。
+- 資料驗證（`scratch/sono_validate.py`）：132 筆 JSON、無重複 id、132 檔全部存在且 PIL 可解碼、尺寸全 1080×1920、無未被引用檔案、無缺引用、無舊詞（games/ tools/ 2048 等）殘留。
+- 截圖：5 頁 × 深/淺 × 手機/桌機 = 20 張 + stage / lightbox / home scroll 等（全部經 `vision_analyze` 逐張檢查並修正 5 輪：hero scrim、tab 指示線、chip 對比、心形 44px、ambience 頁序、stop 停用、孤行文字、hero 底部與 tabbar 重疊）。
+
+## 7. Live 驗收
+
+見本文件之後嘅最終報告（HTTP / Pages 部署 / SW / offline / 360·768·1280 / live 截圖）。
+
+## 8. 未解限制
+
+- 環境聲合成、換頁即停。
+- 冇搜尋；冇「最近播放」清單。
+- 下載為原圖 JPEG（~315KB/張）；未做縮圖／WebP。
+- Service Worker cache 用 `cache.put` 存導航 HTML（每次 network 成功都寫）；離線時可能顯示舊頁面。
+- `404.html` 同時作為 offline fallback，狀態碼視伺服器回應。
+- 舊 PWA 安裝（舊 `manifest.json` + 舊 `sw` 從未存在）會被新 manifest 取代；舊主畫面圖示可能需要重新加入。
+
+## 9. 備份及回復
+
+- 完整舊版：`tar -xzf /opt/data/backups/sono-pre-redesign-20261229.tar.gz -C /tmp/sono-restore`
+- 另一份舊本地目錄：`/opt/data/github-repos/sono-pre-redesign-src`
+- 回復網站：`git revert <merge commit>` 或 check out 舊 tag `sono-stable-v5.1-20260722-223000`（舊版）。

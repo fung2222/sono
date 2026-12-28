@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WORLDS · SONO WORLD</title>
+<meta name="description" content="六個沉浸世界：海洋、森林、極光、宇宙、雨夜、夢境。全螢幕場景與環境聲。">
+<meta name="theme-color" content="#060b18" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/sono.css">
+<script>(function(){try{var t=localStorage.getItem('sono.theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip" href="#main">跳去主要內容</a>
+<header class="site-head">
+  <a class="brand" href="index.html" aria-label="SONO WORLD 首頁"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-word">SONO WORLD</span></a>
+  <nav class="top-nav" aria-label="主導覽">
+    <a href="index.html">HOME</a>
+    <a href="worlds.html" aria-current="page">WORLDS</a>
+    <a href="ambience.html">AMBIENCE</a>
+    <a href="wallpapers.html">WALLPAPERS</a>
+    <a href="my-space.html">MY SPACE</a>
+  </nav>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="切換主題">
+    <svg class="icon t-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>
+    <svg class="icon t-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg>
+  </button>
+</header>
+<main id="main">
+<div class="page-head">
+  <p class="eyebrow">Worlds</p>
+  <h1>六個世界</h1>
+  <p class="lead">撳入任何一個世界，全螢幕沉浸。環境聲唔會自動播放 —— 要你親手撳「播放」先會開始。</p>
+</div>
+<div class="worlds-grid" id="worldsGrid"></div>
+
+<section class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-label="沉浸世界">
+  <div class="stage-bg" id="stageBg"></div>
+  <div class="stage-top">
+    <button class="stage-btn" id="stageBack" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>返回
+    </button>
+    <button class="stage-btn" id="stageFs" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>全螢幕
+    </button>
+  </div>
+  <div class="stage-mid">
+    <p class="stage-cn" id="stageCn"></p>
+    <h2 class="stage-title" id="stageTitle"></h2>
+  </div>
+  <div class="stage-foot">
+    <p class="stage-hint" id="stageHint"></p>
+    <p class="stage-count" id="stageCount" aria-live="polite"></p>
+    <div class="stage-controls">
+      <button class="cbtn" id="stagePrev" type="button" aria-label="上一個世界"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+      <button class="cbtn" id="stageStop" type="button" aria-label="停止環境聲"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/></svg></button>
+      <button class="cbtn main" id="stagePlay" type="button" aria-label="播放環境聲"></button>
+      <button class="cbtn" id="stageNext" type="button" aria-label="下一個世界"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+    <div class="stage-row">
+      <label for="stageVol">音量</label>
+      <input class="vol" id="stageVol" type="range" min="0" max="100" step="1" aria-label="音量">
+      <label for="stageSleep">睡眠計時</label>
+      <select class="stage-sleep" id="stageSleep">
+        <option value="0">關</option><option value="5">5 分鐘</option><option value="15">15 分鐘</option><option value="30">30 分鐘</option><option value="60">60 分鐘</option>
+      </select>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <span>© SONO WORLD · 蘇蘿</span>
+  <span><a href="worlds.html">WORLDS</a> · <a href="ambience.html">AMBIENCE</a> · <a href="wallpapers.html">WALLPAPERS</a> · <a href="my-space.html">MY SPACE</a></span>
+</footer>
+<nav class="tabbar" aria-label="主要導覽（手機）">
+  <a href="index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.6v-5.4H9.6V20H5a1 1 0 0 1-1-1z"/></svg><span>首頁</span></a>
+  <a href="worlds.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3.2 3.4 3.2 12.6 0 16M12 4c-3.2 3.4-3.2 12.6 0 16"/></svg><span>世界</span></a>
+  <a href="ambience.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5c2-2.6 4-2.6 6 0s4 2.6 6 0 4-2.6 6 0M3 15c2-2.6 4-2.6 6 0s4 2.6 6 0 4-2.6 6 0"/></svg><span>環境聲</span></a>
+  <a href="wallpapers.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.4"/><path d="m5.5 17 4.2-4.2 2.8 2.8L15.6 12l3 3.4"/></svg><span>桌布</span></a>
+  <a href="my-space.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.3-3.7 3.9-5.5 7-5.5s5.7 1.8 7 5.5"/></svg><span>我的空間</span></a>
+</nav>
+<script src="js/app.js" defer></script>
+<script src="js/audio.js" defer></script>
+<script src="js/worlds.js" defer></script>
+</body>
+</html>

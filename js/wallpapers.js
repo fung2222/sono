@@ -1,0 +1,141 @@
+(function(){
+  'use strict';
+  var CATS = [
+    ['all', '全部'], ['favs', '收藏'], ['ocean', '海洋'], ['forest', '森林'], ['mountain', '山巒'],
+    ['waterfall', '瀑布'], ['aurora', '極光'], ['space', '星空'], ['dreamscape', '夢境'], ['desert', '沙漠'], ['nature', '自然']
+  ];
+  var items = [], filter = 'all', list = [], cur = -1;
+  var FAV_KEY = 'sono.favs';
+  var grid = document.getElementById('wpGrid'), chips = document.getElementById('chips'), lb = document.getElementById('lb');
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+  function catLabel(id){ for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === id) return CATS[i][1]; return id; }
+
+  function favs(){
+    try { var a = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function saveFavs(a){ try { localStorage.setItem(FAV_KEY, JSON.stringify(a)); } catch (e) {} }
+  function isFav(id){ return favs().indexOf(id) >= 0; }
+  function toggleFav(id){
+    var a = favs(), i = a.indexOf(id);
+    if (i >= 0) a.splice(i, 1); else a.unshift(id);
+    saveFavs(a);
+    paintFavs();
+    return i < 0;
+  }
+  function paintFavs(){
+    document.querySelectorAll('.wp-fav').forEach(function(b){
+      var on = isFav(b.getAttribute('data-fav'));
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', on ? '取消收藏' : '收藏');
+    });
+    if (cur >= 0) {
+      var it = list[cur];
+      if (it) $('lbFav').setAttribute('aria-pressed', isFav(it.id) ? 'true' : 'false');
+    }
+  }
+  function paintCount(){
+    $('wpCount').textContent = list.length + ' 張' + (filter === 'favs' ? ' · 已收藏' : (filter === 'all' ? '' : ' · ' + catLabel(filter)));
+  }
+  function applyFilter(){
+    if (filter === 'favs') { var f = favs(); list = items.filter(function(x){ return f.indexOf(x.id) >= 0; }); }
+    else if (filter === 'all') list = items.slice();
+    else list = items.filter(function(x){ return x.category === filter; });
+  }
+  function chipsHTML(){
+    return CATS.map(function(c){
+      return '<button class="chip" type="button" data-filter="' + c[0] + '" aria-pressed="' + (filter === c[0] ? 'true' : 'false') + '">' + c[1] + '</button>';
+    }).join('');
+  }
+  function cardHTML(it){
+    return '<article class="wp">' +
+      '<button class="wp-open" type="button" data-open="' + esc(it.id) + '" aria-label="預覽 ' + esc(it.title) + '">' +
+        '<img src="' + esc(it.image) + '" alt="' + esc(it.title) + ' · ' + esc(catLabel(it.category)) + '" loading="lazy" decoding="async">' +
+      '</button>' +
+      '<button class="wp-fav" type="button" data-fav="' + esc(it.id) + '" aria-pressed="' + (isFav(it.id) ? 'true' : 'false') + '" aria-label="' + (isFav(it.id) ? '取消收藏' : '收藏') + '">' +
+        '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.5A3.9 3.9 0 0 1 12 7a3.9 3.9 0 0 1 7 3.5C19 15.6 12 20 12 20z"/></svg>' +
+      '</button>' +
+      '<div class="wp-meta"><b>' + esc(it.title) + '</b><span>' + esc(catLabel(it.category)) + '</span></div>' +
+    '</article>';
+  }
+  function render(){
+    applyFilter(); paintCount();
+    chips.innerHTML = chipsHTML();
+    if (!list.length) {
+      if (filter === 'favs') {
+        grid.innerHTML = '<div class="empty">仲未有收藏。撳任何一張桌布右上角嘅心形，就可以留喺「我的空間」。<br><button class="btn" type="button" data-filter="all">睇全部桌布</button></div>';
+      } else {
+        grid.innerHTML = '<div class="empty">呢個分類暫時未有桌布。<button class="btn" type="button" data-filter="all">睇全部</button></div>';
+      }
+      return;
+    }
+    grid.innerHTML = list.map(cardHTML).join('');
+    grid.querySelectorAll('img').forEach(function(img){
+      if (img.complete && img.naturalWidth) img.classList.add('loaded');
+      else { img.addEventListener('load', function(){ img.classList.add('loaded'); }); img.addEventListener('error', function(){ img.classList.add('loaded'); }); }
+    });
+  }
+  function paintLb(){
+    var it = list[cur]; if (!it) return;
+    $('lbImg').src = it.image; $('lbImg').alt = it.title;
+    $('lbTitle').textContent = it.title;
+    $('lbDesc').textContent = catLabel(it.category) + ' · 9:16 直幅 1080×1920' + (it.description ? ' · ' + it.description : '');
+    $('lbCount').textContent = (cur + 1) + ' / ' + list.length;
+    $('lbDl').href = it.image;
+    $('lbDl').setAttribute('download', 'sono-wallpaper-' + it.id + '.jpg');
+    $('lbFav').setAttribute('aria-pressed', isFav(it.id) ? 'true' : 'false');
+    $('lbFav').setAttribute('aria-label', isFav(it.id) ? '取消收藏' : '收藏');
+  }
+  function openLb(id){
+    var i = list.findIndex(function(x){ return x.id === id; });
+    if (i < 0) return;
+    cur = i; paintLb();
+    if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
+    $('lbClose').focus();
+  }
+  function closeLb(){ if (lb.close) lb.close(); else lb.removeAttribute('open'); }
+  function stepLb(d){
+    if (!list.length) return;
+    cur = (cur + d + list.length) % list.length; paintLb();
+  }
+  function setFilter(f){
+    filter = f; cur = -1; render();
+    if (history.replaceState) {
+      var q = f === 'all' ? '' : ('?f=' + f);
+      history.replaceState(null, '', location.pathname + q);
+    }
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    fetch('data/wallpapers.json', { cache: 'no-cache' }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(data){
+      items = data || [];
+      var params = new URLSearchParams(location.search);
+      var f = params.get('f'); if (f && CATS.some(function(c){ return c[0] === f; })) filter = f;
+      render();
+    }).catch(function(){
+      grid.innerHTML = '<div class="empty">未能載入桌布資料（' + (navigator.onLine ? '網絡或檔案問題' : '似乎離線') + '）。<br><button class="btn" type="button" onclick="location.reload()">重試</button></div>';
+    });
+
+    chips.addEventListener('click', function(ev){
+      var b = ev.target.closest ? ev.target.closest('[data-filter]') : null;
+      if (b) setFilter(b.getAttribute('data-filter'));
+    });
+    grid.addEventListener('click', function(ev){
+      var t = ev.target;
+      if (!t.closest) return;
+      var f = t.closest('[data-fav]'); if (f) { toggleFav(f.getAttribute('data-fav')); if (filter === 'favs') render(); return; }
+      var o = t.closest('[data-open]'); if (o) { openLb(o.getAttribute('data-open')); return; }
+      var fl = t.closest('[data-filter]'); if (fl) setFilter(fl.getAttribute('data-filter'));
+    });
+    $('lbClose').addEventListener('click', closeLb);
+    $('lbPrev').addEventListener('click', function(){ stepLb(-1); });
+    $('lbNext').addEventListener('click', function(){ stepLb(1); });
+    $('lbFav').addEventListener('click', function(){ if (cur >= 0) { toggleFav(list[cur].id); if (filter === 'favs') { /* keep open on the item */ } } });
+    lb.addEventListener('click', function(ev){ if (ev.target === lb) closeLb(); });
+    document.addEventListener('keydown', function(ev){
+      if (!lb.hasAttribute('open')) return;
+      if (ev.key === 'ArrowRight') stepLb(1);
+      else if (ev.key === 'ArrowLeft') stepLb(-1);
+    });
+    window.addEventListener('sono:theme', function(){ /* no-op: CSS handles theme */ });
+  });
+})();
