@@ -198,15 +198,6 @@
   ]
  },
  {
-  "id": "w017",
-  "title": "海底圖書館遺跡",
-  "category": "ocean",
-  "image": "assets/wallpapers/w017.jpg",
-  "description": "海洋",
-  "orientation": "portrait",
-  "tags": []
- },
- {
   "id": "w018",
   "title": "海水透明淺灘",
   "category": "ocean",
@@ -484,15 +475,6 @@
   "tags": []
  },
  {
-  "id": "w040",
-  "title": "月下竹林",
-  "category": "forest",
-  "image": "assets/wallpapers/w040.jpg",
-  "description": "森林",
-  "orientation": "portrait",
-  "tags": []
- },
- {
   "id": "w041",
   "title": "松林晨霧日出",
   "category": "forest",
@@ -661,19 +643,6 @@
    "自然",
    "山景",
    "森林"
-  ]
- },
- {
-  "id": "w055",
-  "title": "雨林竹徑光柱",
-  "category": "forest",
-  "image": "assets/wallpapers/w055.jpg",
-  "description": "自然 · 森林 · 天空",
-  "orientation": "portrait",
-  "tags": [
-   "自然",
-   "森林",
-   "天空"
   ]
  },
  {
@@ -853,19 +822,6 @@
   ]
  },
  {
-  "id": "w071",
-  "title": "挪威峽灣崖瀑",
-  "category": "waterfall",
-  "image": "assets/wallpapers/w071.jpg",
-  "description": "自然 · 山景 · 海景",
-  "orientation": "portrait",
-  "tags": [
-   "自然",
-   "山景",
-   "海景"
-  ]
- },
- {
   "id": "w072",
   "title": "挪威峽灣瀑布",
   "category": "waterfall",
@@ -915,18 +871,6 @@
   ]
  },
  {
-  "id": "w076",
-  "title": "北極光冰湖",
-  "category": "aurora",
-  "image": "assets/wallpapers/w076.jpg",
-  "description": "自然 · 星空",
-  "orientation": "portrait",
-  "tags": [
-   "自然",
-   "星空"
-  ]
- },
- {
   "id": "w077",
   "title": "北極光松林",
   "category": "aurora",
@@ -939,15 +883,6 @@
    "森林",
    "星空"
   ]
- },
- {
-  "id": "w078",
-  "title": "小屋上空的極光",
-  "category": "aurora",
-  "image": "assets/wallpapers/w078.jpg",
-  "description": "極光",
-  "orientation": "portrait",
-  "tags": []
  },
  {
   "id": "w079",
@@ -979,27 +914,6 @@
   "description": "極光",
   "orientation": "portrait",
   "tags": []
- },
- {
-  "id": "w082",
-  "title": "水晶峽谷極光",
-  "category": "aurora",
-  "image": "assets/wallpapers/w082.jpg",
-  "description": "極光",
-  "orientation": "portrait",
-  "tags": []
- },
- {
-  "id": "w083",
-  "title": "沙丘雪夜極光",
-  "category": "aurora",
-  "image": "assets/wallpapers/w083.jpg",
-  "description": "自然 · 星空",
-  "orientation": "portrait",
-  "tags": [
-   "自然",
-   "星空"
-  ]
  },
  {
   "id": "w084",
@@ -1119,15 +1033,6 @@
   ]
  },
  {
-  "id": "w094",
-  "title": "太空星雲",
-  "category": "space",
-  "image": "assets/wallpapers/w094.jpg",
-  "description": "星空",
-  "orientation": "portrait",
-  "tags": []
- },
- {
   "id": "w095",
   "title": "宇宙塵柱星雲",
   "category": "space",
@@ -1139,15 +1044,6 @@
    "星系",
    "太空"
   ]
- },
- {
-  "id": "w096",
-  "title": "彩色星雲",
-  "category": "space",
-  "image": "assets/wallpapers/w096.jpg",
-  "description": "星空",
-  "orientation": "portrait",
-  "tags": []
  },
  {
   "id": "w097",
@@ -1175,19 +1071,6 @@
   "description": "星空",
   "orientation": "portrait",
   "tags": []
- },
- {
-  "id": "w100",
-  "title": "木星風暴帶近距",
-  "category": "space",
-  "image": "assets/wallpapers/w100.jpg",
-  "description": "宇宙 · 太空 · 行星",
-  "orientation": "portrait",
-  "tags": [
-   "宇宙",
-   "太空",
-   "行星"
-  ]
  },
  {
   "id": "w101",
@@ -1238,18 +1121,6 @@
   "description": "星空",
   "orientation": "portrait",
   "tags": []
- },
- {
-  "id": "w106",
-  "title": "獵戶座星雲深空",
-  "category": "space",
-  "image": "assets/wallpapers/w106.jpg",
-  "description": "太空 · 星系",
-  "orientation": "portrait",
-  "tags": [
-   "太空",
-   "星系"
-  ]
  },
  {
   "id": "w107",
@@ -1497,15 +1368,6 @@
    "沙漠",
    "天空"
   ]
- },
- {
-  "id": "w127",
-  "title": "沙漠鏡影",
-  "category": "desert",
-  "image": "assets/wallpapers/w127.jpg",
-  "description": "沙漠",
-  "orientation": "portrait",
-  "tags": []
  },
  {
   "id": "w128",

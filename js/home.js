@@ -2,7 +2,7 @@
   'use strict';
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
   var SLIDES = [
-    'assets/wallpapers/w009.jpg', 'assets/wallpapers/w043.jpg', 'assets/wallpapers/w076.jpg',
+    'assets/wallpapers/w009.jpg', 'assets/wallpapers/w043.jpg', 'assets/wallpapers/w077.jpg',
     'assets/wallpapers/w084.jpg', 'assets/wallpapers/w079.jpg'
   ];
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

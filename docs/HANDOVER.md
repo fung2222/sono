@@ -38,7 +38,7 @@
 - 無 build step、無框架、無第三方 CDN 依賴（舊站 leaflet/unpkg 全部移除）。
 - 舊 `index.html` 內 inline CSS/JS（~360KB）已刪，改為 6 個獨立 JS（合計約 36KB）+ 一個 CSS（~24KB）。
 
-## 2. 桌布：321 → 132；分類與資產
+## 2. 桌布：321 → 132 → 119；分類與資產
 
 ### 2.1 審核流程
 
@@ -69,16 +69,16 @@
 
 | category | 數量 | 標籤 |
 |----------|------|------|
-| ocean | 30 | 海洋 |
-| forest | 24 | 森林 |
+| ocean | 29 | 海洋 |
+| forest | 22 | 森林 |
 | mountain | 15 | 山巒 |
-| waterfall | 5 | 瀑布 |
-| aurora | 8 | 極光 |
-| space | 28 | 星空 |
+| waterfall | 4 | 瀑布 |
+| aurora | 4 | 極光 |
+| space | 24 | 星空 |
 | dreamscape | 4 | 夢境 |
-| desert | 14 | 沙漠 |
+| desert | 13 | 沙漠 |
 | nature | 4 | 自然 |
-| **合計** | **132** | |
+| **合計** | **119** | |
 
 全部：1080×1920（9:16）、JPEG、average 315KB、max 581KB；`data/wallpapers.json` 132 筆，`id` 唯一、`image` 全部存在並可解碼（PIL verify 全 PASS）。
 另有修正：`w001 九寨冬季冰湖梯` 由 ocean 改為 nature（舊 tag 誤標「海景」），ocean 由 31 → 30。
@@ -89,10 +89,32 @@
 |------|----|
 | OCEAN DREAM | w009 巴拉望秘潟湖 |
 | FOREST SANCTUARY | w043 森林光柱晨霧 |
-| AURORA NIGHT | w076 北極光冰湖 |
+| AURORA NIGHT | w077 北極光松林 |
 | COSMIC SILENCE | w084 仙女座星系旋臂 |
-| RAINY RETREAT | w055 雨林竹徑光柱 |
+| RAINY RETREAT | w053 雨後竹林光柱 |
 | DREAMSCAPE | w079 懸浮巨石極光 |
+
+### 2.5 第二次篩選（2026-12-29，站主 Roy 親自 review：重複／唔靚）→ 刪 13 張
+
+由 132 → **119**。刪除檔＋JSON 記錄同步移除；世界 hero 與首頁 hero slide 引用已替換。
+
+| id | 標題 | 分類 | 原因 |
+|----|------|------|------|
+| w017 | 海底圖書館遺跡 | ocean | 站主覺得唔靚 |
+| w040 | 月下竹林 | forest | 站主覺得唔靚 |
+| w055 | 雨林竹徑光柱 | forest | 站主覺得唔靚（原 RAINY RETREAT hero → 換 w053） |
+| w071 | 挪威峽灣崖瀑 | waterfall | 同 w072 挪威峽灣瀑布重複 |
+| w076 | 北極光冰湖 | aurora | 站主覺得唔靚（原 AURORA NIGHT hero → 換 w077） |
+| w078 | 小屋上空的極光 | aurora | 站主覺得唔靚 |
+| w082 | 水晶峽谷極光 | aurora | 站主覺得唔靚 |
+| w083 | 沙丘雪夜極光 | aurora | 站主覺得唔靚 |
+| w094 | 太空星雲 | space | 站主覺得唔靚 |
+| w096 | 彩色星雲 | space | 站主覺得唔靚 |
+| w100 | 木星風暴帶近距 | space | 同 w099 木星風暴帶重複 |
+| w106 | 獵戶座星雲深空 | space | 同 w105 獵戶座星雲重複 |
+| w127 | 沙漠鏡影 | desert | 站主覺得唔靚 |
+
+世界 hero 替換：AURORA NIGHT → w077 北極光松林；RAINY RETREAT → w053 雨後竹林光柱；首頁 hero slides 同步（`js/home.js` SLIDES 第 3 張改 w077）。SW `VERSION` → `sono-world-v5`。
 
 ## 3. 已刪除的舊功能
 
@@ -117,7 +139,7 @@
 
 ## 5. PWA / Service Worker
 
-- `sw.js`：`VERSION = 'sono-world-v4'`；`install` 時 `cache.addAll(PRECACHE)`（7 個 HTML、CSS、7 個 JS、2 個 JSON、manifest、3 個 icons）→ `skipWaiting()`；`activate` 刪除其他版本 cache → `clients.claim()`。
+- `sw.js`：`VERSION = 'sono-world-v5'`；`install` 時 `cache.addAll(PRECACHE)`（7 個 HTML、CSS、7 個 JS、2 個 JSON、manifest、3 個 icons）→ `skipWaiting()`；`activate` 刪除其他版本 cache → `clients.claim()`。
 - fetch：
   - `mode === 'navigate'` → network-first，成功寫入 cache；失敗時 `caches.match(req)` → 最後 `404.html`。
   - 其他同源 GET → stale-while-revalidate（有 cache 即回，背景更新）。
@@ -148,7 +170,7 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - 視窗 **360 / 768 / 1280** × 深/淺 = 12 組合：`scrollWidth == viewport`、0 error、0 failed request。
 - 桌布：132 卡；filter forest = 24；收藏寫入 `sono.favs` 並 reload 後保留；lightbox 開到、圖 `naturalWidth 1080`、下載 `sono-wallpaper-w032.jpg`。
 - 主題：預設跟系統（headless = light）→ 按 `#themeBtn` → dark、`sono.theme = dark`、reload 後仍 dark。
-- Service Worker：`navigator.serviceWorker.ready` → scope `https://fung2222.github.io/sono/`、active、script `…/sono/sw.js`；`caches.keys()` = `['sono-world-v4']`；precache **21** 個；人工加入 `sono-world-old-test` cache → unregister + reload → 舊 cache 已刪。
+- Service Worker：`navigator.serviceWorker.ready` → scope `https://fung2222.github.io/sono/`、active、script `…/sono/sw.js`；`caches.keys()` = `['sono-world-v5']`（刪 13 張前係 v4）；precache **21** 個；人工加入 `sono-world-old-test` cache → unregister + reload → 舊 cache 已刪。
 - Offline：`context.set_offline(True)` → 導航去不存在 URL → SW 回 **HTTP 404** + 「行到盡頭喇」fallback 頁。
 - Android 真機（Mi A2，Chrome 159，觸控經 CDP `Input.dispatchTouchEvent`）：worlds 6 卡 → 點卡開 stage（FOREST SANCTUARY）→ Play → `state playing / forest-sanctuary` → Stop → `stopped` → Next → `AURORA NIGHT` → Play → `playing / aurora-night` → 返回關閉。
 - Live 截圖 20 張（5 頁 × 深/淺 × 390 / 1280）已 vision 檢查；期間修正 2 項 live 發現問題：
@@ -156,7 +178,7 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
   2. light theme header/tabbar 半透明令下層文字透出 → 提高 `--panel` 不透明度（`0f94fee`，sw v3）
 - Commit 序列：`51e5470`（PR head）→ `63babca`（merge）→ `2f18d29`（sw 404）→ `0f94fee`（panel 不透明度, v3）→ `3fb4d05`（HANDOVER live 驗收）→ 最後一個 commit 修 hero-meta 窄屏間距 + sw v4。
 - 限制：未量度實際音量輸出（只驗證 AudioContext 狀態機、UI 狀態與真實觸控啟動）。
-- **sw v4 上線後複測**：`sw.js` VERSION `sono-world-v4`；`navigator.serviceWorker.ready` scope 正確、active；`caches.keys()` = `['sono-world-v4']`；offline 導航 → HTTP 404 fallback；hero 世界標籤列 390 寬（x 47→343，唔再貼邊）。
+- **sw v4 上線後複測**：`sw.js` VERSION `sono-world-v4`；`navigator.serviceWorker.ready` scope 正確、active；`caches.keys()` = `['sono-world-v5']`（刪 13 張前係 v4）；offline 導航 → HTTP 404 fallback；hero 世界標籤列 390 寬（x 47→343，唔再貼邊）。
 
 ## 8. 未解限制
 
