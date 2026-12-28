@@ -1,0 +1,48 @@
+(function(){
+  'use strict';
+  var doc = document.documentElement;
+  var KEY = 'sono.theme';
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function stored(){
+    try { return localStorage.getItem(KEY) || 'system'; } catch (e) { return 'system'; }
+  }
+  function effective(){
+    var t = stored();
+    if (t === 'dark' || t === 'light') return t;
+    return mq && mq.matches ? 'dark' : 'light';
+  }
+  function apply(){
+    doc.dataset.theme = effective();
+    var b = document.getElementById('themeBtn');
+    if (b) b.setAttribute('aria-label', effective() === 'dark' ? '切換至淺色主題' : '切換至深色主題');
+    document.dispatchEvent(new CustomEvent('sono:theme', { detail: { theme: effective(), pref: stored() } }));
+  }
+  window.SonoTheme = {
+    pref: stored,
+    effective: effective,
+    set: function(t){
+      if (t === 'system' || t === 'dark' || t === 'light') {
+        try { localStorage.setItem(KEY, t); } catch (e) {}
+      }
+      apply();
+    },
+    toggle: function(){ window.SonoTheme.set(effective() === 'dark' ? 'light' : 'dark'); }
+  };
+  document.addEventListener('click', function(ev){
+    var t = ev.target.closest ? ev.target.closest('#themeBtn') : null;
+    if (t) { ev.preventDefault(); window.SonoTheme.toggle(); }
+  });
+  if (mq) {
+    try { mq.addEventListener('change', function(){ if (stored() === 'system') apply(); }); }
+    catch (e) { try { mq.addListener(function(){ if (stored() === 'system') apply(); }); } catch (e2) {} }
+  }
+  window.addEventListener('storage', function(e){ if (e.key === KEY) apply(); });
+  apply();
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+})();

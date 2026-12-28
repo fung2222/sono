@@ -1,0 +1,56 @@
+[
+ {
+  "id": "ocean-dream",
+  "title": "OCEAN DREAM",
+  "cn": "海洋之夢",
+  "line": "潮汐一呼一吸，慢慢把你帶回岸邊。",
+  "image": "assets/wallpapers/w009.jpg",
+  "sound": "海浪與潮聲",
+  "accent": "#0e2a3a"
+ },
+ {
+  "id": "forest-sanctuary",
+  "title": "FOREST SANCTUARY",
+  "cn": "森林聖所",
+  "line": "光穿過濕潤的樹冠，落在長滿蕨類的地上。",
+  "image": "assets/wallpapers/w043.jpg",
+  "sound": "林間風聲與鳥鳴",
+  "accent": "#122a1f"
+ },
+ {
+  "id": "aurora-night",
+  "title": "AURORA NIGHT",
+  "cn": "極光之夜",
+  "line": "寂靜的冰湖上方，極光緩慢流過。",
+  "image": "assets/wallpapers/w076.jpg",
+  "sound": "極光低鳴",
+  "accent": "#141a3a"
+ },
+ {
+  "id": "cosmic-silence",
+  "title": "COSMIC SILENCE",
+  "cn": "宇宙靜默",
+  "line": "在星系之間，一切聲音都變得遙遠。",
+  "image": "assets/wallpapers/w084.jpg",
+  "sound": "深空低頻",
+  "accent": "#0a1030"
+ },
+ {
+  "id": "rainy-retreat",
+  "title": "RAINY RETREAT",
+  "cn": "雨夜靜居",
+  "line": "雨落在竹林與石徑上，世界慢了下來。",
+  "image": "assets/wallpapers/w055.jpg",
+  "sound": "雨聲",
+  "accent": "#0c2226"
+ },
+ {
+  "id": "dreamscape",
+  "title": "DREAMSCAPE",
+  "cn": "夢境",
+  "line": "湖面如鏡，時間停在半空。",
+  "image": "assets/wallpapers/w079.jpg",
+  "sound": "夢境和弦",
+  "accent": "#1b1a2e"
+ }
+]

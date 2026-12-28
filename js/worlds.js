@@ -1,0 +1,162 @@
+(function(){
+  'use strict';
+  var grid = document.getElementById('worldsGrid');
+  var stage = document.getElementById('stage');
+  var worlds = [], idx = -1, lastFocus = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+
+  function iconPlay(){ return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>'; }
+  function iconPause(){ return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.4" height="14" fill="currentColor"/><rect x="13.6" y="5" width="3.4" height="14" fill="currentColor"/></svg>'; }
+  function fmtLeft(ms){
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    var m = Math.floor(s / 60), r = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function render(){
+    grid.innerHTML = worlds.map(function(w){
+      return '<button class="wcard" type="button" data-scene="' + esc(w.id) + '">' +
+        '<img src="' + esc(w.image) + '" alt="' + esc(w.cn) + '" loading="lazy" decoding="async">' +
+        '<span class="wcard-body"><span class="wcard-txt"><span class="wc-en">' + esc(w.title) + '</span><span class="wc-cn2">' + esc(w.cn) + '</span><span class="wc-line">' + esc(w.line) + '</span></span>' +
+        '<span class="enter" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>' +
+      '</button>';
+    }).join('');
+  }
+
+  function current(){ return idx >= 0 ? worlds[idx] : null; }
+
+  function paint(){
+    var w = current(); if (!w) return;
+    $('stageBg').style.backgroundImage = 'url("' + w.image + '")';
+    $('stageCn').textContent = w.cn;
+    $('stageTitle').textContent = w.title;
+    $('stageHint').textContent = w.sound + ' · 按「播放」開始';
+    stage.setAttribute('aria-label', '沉浸世界：' + w.cn);
+    document.title = w.title + ' · SONO WORLD';
+    paintAudioButton();
+    applySleepUI();
+  }
+
+  function paintAudioButton(){
+    var snap = window.SonoAudio ? window.SonoAudio.snapshot() : { state: 'stopped' };
+    var btn = $('stagePlay');
+    var w = current();
+    var playing = snap.state === 'playing' && w && snap.scene === w.id;
+    btn.innerHTML = playing ? iconPause() : iconPlay();
+    btn.setAttribute('aria-label', playing ? '暫停環境聲' : '播放環境聲');
+    btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+  }
+
+  function applySleepUI(){
+    var snap = window.SonoAudio ? window.SonoAudio.snapshot() : { sleepRemaining: 0, sleepMs: 0 };
+    var sel = $('stageSleep');
+    sel.value = String(snap.sleepMs || 0);
+    var c = $('stageCount');
+    c.textContent = snap.sleepRemaining > 0 ? '睡眠計時 · ' + fmtLeft(snap.sleepRemaining) : '';
+  }
+
+  function open(sceneId, push){
+    var i = worlds.findIndex(function(w){ return w.id === sceneId; });
+    if (i < 0) return;
+    idx = i;
+    lastFocus = document.activeElement;
+    stage.hidden = false;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    paint();
+    if (push !== false && history.replaceState) history.replaceState(null, '', '#' + sceneId);
+    var back = $('stageBack'); if (back) back.focus();
+  }
+
+  function close(){
+    window.SonoAudio && window.SonoAudio.stop();
+    stage.hidden = true;
+    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
+    document.title = 'WORLDS · SONO WORLD';
+    if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+    idx = -1;
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+  }
+
+  function step(d){
+    if (idx < 0) return;
+    idx = (idx + d + worlds.length) % worlds.length;
+    window.SonoAudio && window.SonoAudio.stop();
+    paint();
+    if (history.replaceState) history.replaceState(null, '', '#' + worlds[idx].id);
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    if (!grid || !stage) return;
+    fetch('data/worlds.json', { cache: 'no-cache' }).then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(list){
+      worlds = list;
+      render();
+      if (location.hash) {
+        var id = location.hash.slice(1);
+        if (worlds.some(function(w){ return w.id === id; })) open(id, false);
+      }
+    }).catch(function(){
+      grid.innerHTML = '<p class="empty">未能載入世界資料。<button class="btn" type="button" onclick="location.reload()">重試</button></p>';
+    });
+
+    grid.addEventListener('click', function(ev){
+      var b = ev.target.closest ? ev.target.closest('[data-scene]') : null;
+      if (b) open(b.getAttribute('data-scene'));
+    });
+
+    $('stageBack').addEventListener('click', close);
+    $('stageNext').addEventListener('click', function(){ step(1); });
+    $('stagePrev').addEventListener('click', function(){ step(-1); });
+    $('stageStop').addEventListener('click', function(){ window.SonoAudio.stop(); paintAudioButton(); });
+    $('stagePlay').addEventListener('click', function(){
+      var w = current(); if (!w) return;
+      var sn = window.SonoAudio.snapshot();
+      if (sn.scene === w.id && sn.state === 'playing') window.SonoAudio.pause();
+      else if (sn.scene === w.id && sn.state === 'paused') window.SonoAudio.play(w.id);
+      else window.SonoAudio.play(w.id);
+      paintAudioButton();
+    });
+    $('stageVol').addEventListener('input', function(e){ window.SonoAudio.setVolume(Number(e.target.value) / 100); });
+    $('stageSleep').addEventListener('change', function(e){ window.SonoAudio.setSleep(Number(e.target.value)); applySleepUI(); });
+    $('stageFs').addEventListener('click', function(){
+      if (document.fullscreenElement) { document.exitFullscreen && document.exitFullscreen(); }
+      else if (stage.requestFullscreen) { stage.requestFullscreen().catch(function(){}); }
+      else { this.hidden = true; }
+    });
+    document.addEventListener('keydown', function(e){
+      if (stage.hidden) return;
+      if (e.key === 'Escape') { close(); }
+      else if (e.key === 'ArrowRight') { step(1); }
+      else if (e.key === 'ArrowLeft') { step(-1); }
+      else if (e.key === ' ' || e.code === 'Space') {
+        var tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'BUTTON') {
+          e.preventDefault();
+          var w2 = current();
+          if (w2) window.SonoAudio.play(w2.id);
+          paintAudioButton();
+        }
+      }
+    });
+    document.addEventListener('sono:audio', function(){
+      if (stage.hidden) return;
+      paintAudioButton(); applySleepUI();
+    });
+    window.addEventListener('hashchange', function(){
+      var id = location.hash.slice(1);
+      if (!id) { if (!stage.hidden) close(); }
+      else if (!stage.hidden || worlds.some(function(w){ return w.id === id; })) open(id, false);
+    });
+  });
+
+  window.addEventListener('DOMContentLoaded', function(){
+    var vol = document.getElementById('stageVol');
+    if (vol && window.SonoAudio) vol.value = String(Math.round(window.SonoAudio.getVolume() * 100));
+  });
+})();

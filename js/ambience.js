@@ -1,0 +1,79 @@
+(function(){
+  'use strict';
+  var worlds = [], selScene = null;
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+  function iconPlay(){ return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>'; }
+  function iconPause(){ return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.4" height="14" fill="currentColor"/><rect x="13.6" y="5" width="3.4" height="14" fill="currentColor"/></svg>'; }
+  function iconStop(){ return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>'; }
+  function fmtLeft(ms){ var s = Math.max(0, Math.ceil(ms / 1000)), m = Math.floor(s / 60), r = s % 60; return (m<10?'0':'')+m+':'+(r<10?'0':'')+r; }
+  function world(id){ return worlds.filter(function(w){ return w.id === id; })[0]; }
+
+  function render(){
+    $('ambGrid').innerHTML = worlds.map(function(w){
+      return '<button class="amb-card" type="button" data-scene="' + esc(w.id) + '" aria-pressed="false">' +
+        '<img src="' + esc(w.image) + '" alt="' + esc(w.cn) + '" loading="lazy" decoding="async">' +
+        '<span class="ac-body"><span class="ac-txt"><span class="ac-en">' + esc(w.title) + '</span><span class="ac-cn">' + esc(w.cn) + '</span></span>' +
+        '<span class="play-dot" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg></span></span>' +
+      '</button>';
+    }).join('');
+  }
+
+  function paint(snap){
+    snap = snap || window.SonoAudio.snapshot();
+    if (snap.scene) selScene = snap.scene;
+    var w = world(selScene);
+    var playing = snap.state === 'playing', paused = snap.state === 'paused';
+    var pv = $('pvImg');
+    if (w) {
+      if (pv.getAttribute('data-id') !== w.id) { pv.src = w.image; pv.alt = w.cn; pv.setAttribute('data-id', w.id); }
+      $('pvCn').textContent = w.cn; $('pvEn').textContent = w.title;
+    } else {
+      $('pvCn').textContent = '揀一個世界'; $('pvEn').textContent = 'SELECT A WORLD';
+    }
+    $('pStatus').textContent = playing ? ('播放中 · ' + (w ? w.cn : '')) : (paused ? '已暫停' : (w ? '已揀選 · ' + w.cn + '（未播放）' : '未播放'));
+    $('pPlay').innerHTML = playing ? iconPause() : iconPlay();
+    $('pPlay').setAttribute('aria-label', playing ? '暫停' : '播放');
+    $('pStop').innerHTML = iconStop();
+    $('pStop').disabled = (snap.state === 'stopped');
+    document.querySelectorAll('.amb-card').forEach(function(b){
+      b.setAttribute('aria-pressed', (selScene === b.getAttribute('data-scene')) ? 'true' : 'false');
+    });
+    var sel = $('pSleep'); if (sel) sel.value = String(snap.sleepMs || 0);
+    var c = $('pCount'); if (c) c.textContent = snap.sleepRemaining > 0 ? ('睡眠計時 ' + fmtLeft(snap.sleepRemaining)) : '';
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    fetch('data/worlds.json', { cache: 'no-cache' }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(list){
+      worlds = list;
+      var last = null; try { last = localStorage.getItem('sono.scene'); } catch (e) {}
+      selScene = (last && world(last)) ? last : (worlds[0] ? worlds[0].id : null);
+      render();
+      paint();
+    }).catch(function(){
+      $('ambGrid').innerHTML = '<p class="empty">未能載入世界資料。<button class="btn" type="button" onclick="location.reload()">重試</button></p>';
+    });
+
+    $('ambGrid').addEventListener('click', function(ev){
+      var b = ev.target.closest ? ev.target.closest('[data-scene]') : null;
+      if (!b) return;
+      var id = b.getAttribute('data-scene');
+      var snap = window.SonoAudio.snapshot();
+      selScene = id;
+      if (snap.scene === id && snap.state === 'playing') window.SonoAudio.pause();
+      else window.SonoAudio.play(id);
+      paint();
+    });
+    $('pPlay').addEventListener('click', function(){
+      var snap = window.SonoAudio.snapshot();
+      if (snap.state === 'stopped') window.SonoAudio.play(selScene || 'ocean-dream');
+      else window.SonoAudio.toggle();
+      paint();
+    });
+    $('pStop').addEventListener('click', function(){ window.SonoAudio.stop(); paint(); });
+    $('pVol').addEventListener('input', function(e){ window.SonoAudio.setVolume(Number(e.target.value) / 100); });
+    $('pSleep').addEventListener('change', function(e){ window.SonoAudio.setSleep(Number(e.target.value)); paint(); });
+    document.addEventListener('sono:audio', function(e){ paint(e.detail); });
+    var volEl = $('pVol'); if (volEl) volEl.value = String(Math.round(window.SonoAudio.getVolume() * 100));
+  });
+})();
