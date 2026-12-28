@@ -156,6 +156,7 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
   2. light theme header/tabbar 半透明令下層文字透出 → 提高 `--panel` 不透明度（`0f94fee`，sw v3）
 - Commit 序列：`51e5470`（PR head）→ `63babca`（merge）→ `2f18d29`（sw 404）→ `0f94fee`（panel 不透明度, v3）→ `3fb4d05`（HANDOVER live 驗收）→ 最後一個 commit 修 hero-meta 窄屏間距 + sw v4。
 - 限制：未量度實際音量輸出（只驗證 AudioContext 狀態機、UI 狀態與真實觸控啟動）。
+- **sw v4 上線後複測**：`sw.js` VERSION `sono-world-v4`；`navigator.serviceWorker.ready` scope 正確、active；`caches.keys()` = `['sono-world-v4']`；offline 導航 → HTTP 404 fallback；hero 世界標籤列 390 寬（x 47→343，唔再貼邊）。
 
 ## 8. 未解限制
 
