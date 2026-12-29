@@ -756,3 +756,13 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - Confirmed the Chinese-copy script is a targeted colloquial-marker scan, not a complete grammar checker; manual proofreading remains part of acceptance.
 - No app code, data values, audio/image binaries, SW cache version, main branch or production deployment changed.
 - Next: continue aggregate PR release review; maintain the physical-device gate; merge/deploy only after explicit owner approval.
+
+
+### Round 66 — Electronic ambience preview and gapless-loop workstream (2026-12-29)
+- Six 30-second procedural stereo Opus previews were generated outside the repository for all six worlds. They are review assets only; no existing track was replaced and no preview has been committed or deployed.
+- The synth previews are deterministic procedural electronic ambience, not model-generated music. They use no third-party samples. Do not label them as AI-model generated; if integrated, describe them accurately as project-generated procedural synthesis.
+- Preserve the six existing CC0 source-recording tracks and their provenance. Preferred direction is to add the electronic tracks as optional alternatives rather than overwrite the recordings.
+- The current playback engine uses a single hidden HTMLAudioElement with native loop. The source assets have wraparound crossfades, but a media-element seek/decoder boundary can still be audible on some devices. A seamless waveform does not by itself guarantee gapless playback.
+- Next technical POC: decode an audio asset to an AudioBuffer and loop it using AudioBufferSourceNode.loop, while preserving pause/resume, fade cancellation, scene switching, sleep timer, Media Session metadata/actions, lock-screen/background playback, offline caching and low-memory recovery. Retain HTMLMediaElement playback as a fallback if Web Audio is unavailable or fails.
+- Add automated coverage for loop continuity, scene-switch race conditions, pause/resume position, stop/fade cancellation, sleep expiry, decode failure fallback and Media Session state. Existing Playwright tests rely on HTMLMediaElement source properties and play() monkeypatches; update them intentionally rather than weakening assertions.
+- Do not change the default audio mode until owner reviews the previews and Android/iOS physical tests pass. No app code, data manifest, existing audio assets, service-worker version, main branch or production deployment changed in Round 66.
