@@ -1,16 +1,16 @@
 # SONO WORLD 2.0 — Handover（2026-12-29）
 
-> **目前狀態摘要（2026-12-29 Round 42；優先於下方早期歷史紀錄）**
+> **目前狀態摘要（2026-12-29 Round 47；優先於下方早期歷史紀錄）**
 >
-> - 目前工作分支：`feat/sono-world-2.1`。Round 41 最終提交 `ce18d6ad56533f036211cfe2b14058b882853392` 的 CI Run `52453145670` 已完整通過（JavaScript 語法、繁體中文檢查、Chromium、Playwright browser-smoke）。
-> - Round 42 已加入全站減少動態效果支援，以及 SPA 導航後將焦點移至目的頁主標題／指定錨點；相關 Playwright 測試已加入。Round 42 最終文件提交及 CI 狀態請以最新分支 HEAD 和 Actions 為準。
-> - 正式版 `main` 保持 `570374a5e5f4bc33d8723aeb92c9b83ca857353d`；尚未合併、尚未部署。不得自行合併或發布。
-> - 現行架構：五個主要頁面共用 SPA router；單一持續存在的 `HTMLAudioElement` 播放器；六條本地 Ogg Opus 環境聲；Media Session；睡眠計時與頁面恢復檢查。
-> - 現行資料不變量：6 個世界、119 筆桌布、6 條音軌；桌布及世界來源資料未能核實的欄位維持 `null`；六條音軌採 CC0 1.0。
-> - 現行 Service Worker cache：`sono-world-v12`。Round 42 只修改 CSS、SPA router 及測試，不涉及 SW precache；不需 bump cache。
-> - 繁體中文規範：先讀 `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md`。介面使用自然書面語，不使用粵語口語句式；自動掃描不能代替人工語意校對。
-> - Round 41 最終 HEAD 的 GitHub Actions：Run `52453145670`，結果 **success**。Android/iOS 真機鎖屏、背景計時及部署後離線驗收仍未完成。
-> - 下一位 AI：先讀本摘要、2.1 實施計劃、繁體中文規範，再檢查目前分支 HEAD 和 Actions。每輪更新本文件與實施計劃；不需要使用者重複已知限制。
+> - 工作分支：`feat/sono-world-2.1`。Round 41 最終提交 `ce18d6ad56533f036211cfe2b14058b882853392` 的 CI Run `52453145670` 已通過。
+> - Round 42 改善減少動態效果及 SPA 導航焦點；Round 43–47 完善狀態播報、skip link、對話框語意及鍵盤回歸測試。五輪批次 exact-head CI 尚待確認。
+> - 正式版 `main` 維持 `570374a5e5f4bc33d8723aeb92c9b83ca857353d`；未合併、未部署。不得自行合併或發布。
+> - 架構：五個主要頁面共用 SPA router；單一持續存在的 `HTMLAudioElement`；六條本地 Ogg Opus 環境聲；Media Session；睡眠計時及頁面恢復檢查。
+> - 資料不變量：6 個世界、119 筆桌布、6 條 CC0 1.0 音軌；未核實來源欄位維持 `null`。
+> - Service Worker cache：`sono-world-v12`。本輪未改 precache 資源，不需 bump。
+> - 繁體中文規範：先讀 `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md`；採自然書面語，不使用粵語口語句式。
+> - Android/iOS 真機鎖屏、背景計時及部署後離線驗收仍未完成。
+> - 下一位 AI：先讀本摘要、2.1 實施計劃及繁體中文規範，再檢查分支 HEAD 和 Actions。
 
 ## 0. 初始重設計記錄（歷史背景；非目前程式狀態）
 
@@ -629,3 +629,27 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - CI must be checked against the exact final Round 42 HEAD after documentation commits. Intermediate cancelled runs are not evidence of pass/failure.
 - Rollback: revert the test commit, then router commit, then CSS commit in reverse chronological order. Documentation updates should be reverted separately only if rolling back the round record.
 - Next: validate exact-head CI. If green, continue reviewing focus behavior for hash links and modal-to-route interactions, live status announcement verbosity, and contrast/focus visibility. Consolidate Android/iOS lock-screen, background sleep timer, PWA install/offline checks for final acceptance. Do not merge/deploy without explicit owner approval.
+
+
+## 2026-12-29 — Five-round accessibility continuation (Rounds 43–47)
+
+### Round 43: Atomic live announcements
+- Added aria-atomic=true to the daily recommendation, immersive sleep countdown, ambience playback status/countdown and wallpaper result count.
+
+### Round 44: Skip-link focus target
+- Added tabindex=-1 to the main landmark on all five primary pages, allowing the existing skip link to move keyboard focus to main content.
+
+### Round 45: Wallpaper preview dialog semantics
+- Changed the wallpaper preview dialog to use lbTitle as its accessible name and lbDesc as its description.
+
+### Round 46: Immersive dialog semantics
+- Changed the immersive dialog to use the active world heading stageTitle as its accessible name; removed the redundant dynamic aria-label.
+
+### Round 47: Accessibility regression tests
+- Added Playwright tests for skip-link focus and wallpaper preview dialog naming, description, Escape close and focus restoration.
+
+- Commits: R43 `0ea129c`–`78c84d5`; R44 `4548e52`–`ee375c7`; R45 `6e9b030`; R46 `d216135` and `937a40e`; R47 `c1e7490`.
+- All changes remain on `feat/sono-world-2.1`; no changes to main, deployment, audio engine, data records, media assets, licences or Service Worker cache.
+- The Round 42 exact-head CI was still queued/pending during this continuation. A fresh exact-head CI result for the final commit is required; earlier queued/in-progress runs are not a pass.
+- Rollback in reverse order: R47 test commit, R46 immersive dialog semantics, R45 wallpaper dialog semantics, R44 main landmark focusability, R43 atomic announcements.
+- Next AI: inspect the exact branch HEAD and Actions; fix any test regressions before further changes. Production main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; do not merge/deploy without explicit owner approval.
