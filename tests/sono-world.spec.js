@@ -93,7 +93,7 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   const swResponse = await request.get('sw.js');
   expect(swResponse.ok()).toBeTruthy();
   const swSource = await swResponse.text();
-  expect(swSource).toContain("sono-world-v10");
+  expect(swSource).toContain("sono-world-v11");
   expect(swSource).toContain("'js/router.js'");
   expect(swSource).toContain("'js/content.js'");
   expect(swSource).toContain("'data/audio.json'");
