@@ -55,7 +55,11 @@
   window.SonoRoutes = window.SonoRoutes || {};
   window.SonoRoutes.mySpace = { mount: mount };
   if (!window.SonoRouter || !window.SonoRouter.isNavigating) {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
-    else mount();
+    var startMount = function(){
+      var dispose = mount();
+      if (window.SonoRouter) window.SonoRouter.currentDispose = dispose;
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startMount, { once: true });
+    else startMount();
   }
 })();
