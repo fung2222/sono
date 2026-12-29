@@ -141,7 +141,7 @@ test('SPA navigation preserves the document and playing audio across routes and 
       playing: !window.SonoAudio.element.paused,
       loop: window.SonoAudio.element.loop,
       audioElements: document.querySelectorAll('audio').length,
-      src: window.SonoAudio.element.currentSrc,
+      src: window.SonoAudio.element.dataset.trackSrc || '',
       mediaSession: ('mediaSession' in navigator) ? {
         title: navigator.mediaSession.metadata ? navigator.mediaSession.metadata.title : null,
         playbackState: navigator.mediaSession.playbackState
@@ -514,7 +514,7 @@ test('rapid scene changes and stop cannot resurrect stale audio requests', async
   expect(results[2]).toBe(true);
   await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
   expect(await page.evaluate(() => window.SonoAudio.snapshot().scene)).toBe('rainy-retreat');
-  expect(await page.evaluate(() => window.SonoAudio.element.currentSrc)).toContain('rainy-retreat.opus');
+  expect(await page.evaluate(() => window.SonoAudio.element.dataset.trackSrc || '')).toContain('rainy-retreat.opus');
 
   const staleResult = await page.evaluate(async () => {
     const audio = window.SonoAudio.element;
@@ -547,6 +547,29 @@ test('rapid scene changes and stop cannot resurrect stale audio requests', async
   }))).toEqual({ scene: null, source: null });
 });
 
+
+test('audio exposes the active track while using a decoded looping buffer when supported', async ({ page }) => {
+  await page.goto('ambience.html', { waitUntil: 'networkidle' });
+  await page.locator('.amb-card[data-scene="ocean-dream"]').click();
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+
+  const playback = await page.evaluate(() => ({
+    engine: window.SonoAudio.snapshot().engine,
+    gaplessLoop: window.SonoAudio.snapshot().gaplessLoop,
+    loop: window.SonoAudio.element.loop,
+    streamSink: !!window.SonoAudio.element.srcObject,
+    track: window.SonoAudio.element.dataset.trackSrc || ''
+  }));
+  expect(playback.track).toContain('ocean-dream.opus');
+  expect(playback.loop).toBe(true);
+  expect(['web-audio-loop', 'html-audio-fallback']).toContain(playback.engine);
+  if (playback.engine === 'web-audio-loop') {
+    expect(playback.gaplessLoop).toBe(true);
+    expect(playback.streamSink).toBe(true);
+  } else {
+    expect(playback.gaplessLoop).toBe(false);
+  }
+});
 
 test('an error event without a current MediaError cannot poison active playback', async ({ page }) => {
   await page.goto('ambience.html', { waitUntil: 'networkidle' });
@@ -591,7 +614,7 @@ test('a newer play request supersedes an in-progress manual stop fade', async ({
       playResult,
       state: window.SonoAudio.snapshot().state,
       scene: window.SonoAudio.snapshot().scene,
-      source: audio.getAttribute('src')
+      source: audio.dataset.trackSrc || null
     };
   });
 
