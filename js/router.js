@@ -11,8 +11,7 @@
 
   var busy = false;
   function routeFor(url) {
-    var name = url.pathname.split('/').filter(Boolean).pop() || 'index.html';
-    if (name === '') name = 'index.html';
+    var name = url.pathname.endsWith('/') ? 'index.html' : (url.pathname.split('/').filter(Boolean).pop() || 'index.html');
     return ROUTES[name] ? { name: name, config: ROUTES[name] } : null;
   }
 
@@ -52,7 +51,7 @@
     var url = new URL(targetUrl, location.href);
     var route = routeFor(url);
     if (!route || busy) return false;
-    if (url.pathname === location.pathname && url.search === location.search && url.hash === location.hash) return true;
+    if (url.pathname === location.pathname && url.search === location.search) return true;
 
     busy = true;
     var previousMain = document.getElementById('main');
