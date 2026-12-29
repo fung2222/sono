@@ -19,6 +19,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check sw.js
+          node --check js/router.js
+          node --check js/audio.js
+          node --check js/home.js
+          node --check js/worlds.js
+          node --check js/ambience.js
+          node --check js/wallpapers.js
+          node --check js/my-space.js
+          node --check tests/sono-world.spec.js
       - name: Install Playwright
         run: npm install --no-save @playwright/test
       - name: Install Chromium
