@@ -636,7 +636,7 @@ test('recent ambience playback is local, deduplicated and capped at ten', async 
     const playback = await page.evaluate(() => ({
       readyState: window.SonoAudio.element.readyState,
       error: window.SonoAudio.snapshot().error,
-      source: window.SonoAudio.element.currentSrc
+      source: (window.SonoAudio.element.dataset.trackSrc || '')
     }));
     expect(playback.readyState).toBeGreaterThanOrEqual(2);
     expect(playback.error).toBe('');
@@ -784,7 +784,7 @@ test('a new scene selected during sleep-expiry fade cancels the stale auto-stop'
     scene: window.SonoAudio.snapshot().scene,
     sleepEndAt: window.SonoAudio.snapshot().sleepEndAt,
     storedDeadline: localStorage.getItem('sono.sleep.endAt'),
-    source: window.SonoAudio.element.currentSrc
+    source: (window.SonoAudio.element.dataset.trackSrc || '')
   }));
   expect(result.state).toBe('playing');
   expect(result.scene).toBe('forest-sanctuary');
@@ -971,7 +971,7 @@ test('Service Worker precaches the app and supports offline SPA/audio navigation
   await expect(page.locator('.amb-card[data-scene="ocean-dream"]')).toBeVisible();
   await page.locator('.amb-card[data-scene="ocean-dream"]').click();
   await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
-  expect(await page.evaluate(() => window.SonoAudio.element.currentSrc)).toContain('ocean-dream.opus');
+  expect(await page.evaluate(() => (window.SonoAudio.element.dataset.trackSrc || ''))).toContain('ocean-dream.opus');
 
   await page.goto('worlds.html', { waitUntil: 'networkidle' });
   await expect(page.locator('#worldsGrid .wcard').first()).toBeVisible();
