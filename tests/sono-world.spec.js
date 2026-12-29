@@ -359,6 +359,7 @@ test('Service Worker precaches the app and supports offline SPA/audio navigation
   await page.locator('#dailyPick a').click();
   await expect(page.locator('#wpGrid .wp').first()).toBeVisible();
   await expect(page.locator('#lb')).toBeVisible();
+  await page.locator('#lbClose').click();
   await page.locator('.top-nav a[href="ambience.html"]').click();
   await expect(page.locator('.amb-card[data-scene="ocean-dream"]')).toBeVisible();
   await page.locator('.amb-card[data-scene="ocean-dream"]').click();
