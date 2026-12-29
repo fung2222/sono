@@ -795,3 +795,15 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Manifest fields (`lang=zh-HK`, `start_url`, `scope`, `id`, standalone display, portrait orientation, theme/background colours, 192/512 icons) are internally consistent with root deployment under the repository path.
 - All five main pages and 404 include viewport, manifest, theme-color, 192px icon, Apple touch icon, stylesheet, and zh-HK document language. No code changes were justified in this audit-only round.
 - Follow-up: run final release checks for asset/icon dimensions and verify GitHub Pages subpath install/update behavior against the production deployment only after owner approval. Real-device checks remain consolidated at final acceptance.
+
+
+### Round 59 — PWA release-readiness regression coverage (2026-12-29)
+- Added automated checks for Web App Manifest semantics: zh-HK, standalone display, portrait orientation, relative id / start_url / scope, theme/background colours, and the expected 192px / 512px PNG icon declarations.
+- Added checks across all five primary HTML pages for document language, viewport, manifest, theme-colour metadata, 192px favicon, Apple touch icon and stylesheet references.
+- Added binary PNG signature and IHDR dimension checks: icon-192.png must be 192×192; icon-512.png must be 512×512. The Apple touch icon must also be a valid PNG with positive dimensions.
+- Added GitHub Pages subpath URL-resolution assertions from /sono/my-space.html: relative manifest start/scope resolve to /sono/, Service Worker registration resolves to /sono/sw.js, and manifest icon paths remain under /sono/.
+- Added offline navigation coverage for an unknown route: after the production-scope worker controls the page and network is disabled, the navigation must return HTTP 404, render the cached Traditional Chinese 404 page, and expose the home link.
+- Test commit: 5ee903e714dd6b399940389176595eb1bed91495. No runtime, manifest, icon, media, data, licence, Service Worker cache, production main or deployment changes.
+- CI must pass on the final documentation HEAD; test assertions are not accepted until the full browser suite and existing syntax / Traditional Chinese checks pass.
+- Rollback: revert the Round 59 test commit; no runtime rollback is needed because this round adds regression coverage only.
+- Next: inspect the exact-head CI result and fix only any proven failure. Then complete Round 60 release audit and document final Android/iOS installed-PWA, update, offline, background audio, lock-screen and sleep-timer acceptance. No merge/deploy without explicit owner approval.
