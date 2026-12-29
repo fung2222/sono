@@ -93,11 +93,21 @@
       window.SonoRouter.isNavigating = false;
       window.SonoRouter.currentDispose = module.mount();
 
+      var focusTarget = null;
       if (url.hash && route.name !== 'worlds.html') {
         var anchor = document.getElementById(decodeURIComponent(url.hash.slice(1)));
-        if (anchor) anchor.scrollIntoView();
+        if (anchor) {
+          anchor.scrollIntoView();
+          focusTarget = anchor;
+        }
       } else {
         window.scrollTo(0, 0);
+        focusTarget = nextMain.querySelector('h1');
+      }
+      if (focusTarget) {
+        if (!focusTarget.hasAttribute('tabindex')) focusTarget.setAttribute('tabindex', '-1');
+        try { focusTarget.focus({ preventScroll: true }); }
+        catch (focusError) { focusTarget.focus(); }
       }
       return true;
     } catch (error) {
