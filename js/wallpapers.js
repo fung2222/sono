@@ -109,13 +109,16 @@
   function listen(target, type, handler){ target.addEventListener(type, handler, { signal: controller.signal }); }
   function mount(){
     controller = new AbortController();
-    fetch('data/wallpapers.json', { cache: 'no-cache', signal: controller.signal }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(data){
-      items = data || [];
+    var signal = controller.signal;
+    window.SonoContent.load().then(function(data){
+      if (signal.aborted) return;
+      items = data.wallpapers;
       var params = new URLSearchParams(location.search);
       var f = params.get('f'); if (f && CATS.some(function(c){ return c[0] === f; })) filter = f;
       render();
-    }).catch(function(){
-      grid.innerHTML = '<div class="empty">未能載入桌布資料（' + (navigator.onLine ? '網絡或檔案問題' : '似乎離線') + '）。<br><button class="btn" type="button" onclick="location.reload()">重試</button></div>';
+    }).catch(function(error){
+      if (signal.aborted) return;
+      grid.innerHTML = '<div class="empty">內容資料載入失敗：' + esc(error.message) + '<br><button class="btn" type="button" onclick="location.reload()">重試</button></div>';
     });
 
     listen(chips,'click', function(ev){
