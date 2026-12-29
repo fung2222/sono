@@ -1,6 +1,17 @@
 # SONO WORLD 2.0 — Handover（2026-12-29）
 
-## 0. 狀態
+> **目前狀態摘要（2026-12-29 Round 38；優先於下方早期歷史紀錄）**
+>
+> - 目前工作分支：`feat/sono-world-2.1`；最新已驗證程式碼基準：`73e4bad909d3cf41afb84b650c8587a6af66e139`。
+> - 正式版 `main` 保持 `570374a5e5f4bc33d8723aeb92c9b83ca857353d`；尚未合併、尚未部署。不得自行合併或發布。
+> - 現行架構：五個主要頁面共用 SPA router；單一持續存在的 `HTMLAudioElement` 播放器；六條本地 Ogg Opus 環境聲；Media Session；睡眠計時與頁面恢復檢查。
+> - 現行資料不變量：6 個世界、119 筆桌布、6 條音軌；桌布及世界來源資料未能核實的欄位維持 `null`；六條音軌採 CC0 1.0。
+> - 現行 Service Worker cache：`sono-world-v12`。只有修改會被 SW 快取的資源時才評估是否需要 bump，並同步更新測試斷言。
+> - 繁體中文規範：先讀 `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md`。介面使用自然書面語，不使用粵語口語句式；自動掃描不能代替人工語意校對。
+> - Round 37 最終分支 HEAD 的 GitHub Actions：Run `52451568210`，結果 **success**。測試涵蓋 browser-smoke 工作流程；Android/iOS 真機鎖屏及背景計時仍未完成。
+> - 下一位 AI：先讀本摘要、2.1 實施計劃、繁體中文規範，再檢查目前分支 HEAD 和 Actions。每輪更新本文件與實施計劃；不需要使用者重複已知限制。
+
+## 0. 初始重設計記錄（歷史背景；非目前程式狀態）
 
 - 由舊「Sono 桌布 / 遊戲 / 工具」門戶完整重設計為 **SONO WORLD — 沉浸式放鬆空間**。
 - Repo: `fung2222/sono`；Live: https://fung2222.github.io/sono/（GitHub Pages，main 根目錄）
@@ -8,7 +19,7 @@
 - 舊本地工作目錄：`/opt/data/github-repos/sono-pre-redesign-src`（兩個舊檔屬其他 UID，無法刪除，故另存）
 - 對應 commit：見 `docs/HANDOVER.md` 所在 commit / 最終報告
 
-## 1. 新架構
+## 1. 初始重設計架構（歷史快照；現況以本文件頂部摘要及 Round 12–38 紀錄為準）
 
 ```
 / (sono/)
@@ -20,14 +31,14 @@
 ├── 404.html              404 + SW 離線 fallback
 ├── css/sono.css          唯一樣式表（設計系統）
 ├── js/app.js             主題、SW 註冊
-├── js/audio.js           Web Audio 環境聲引擎
+├── js/audio.js           初版 Web Audio 環境聲引擎（已由原生 HTMLAudioElement 取代）
 ├── js/home.js            hero 輪播 + 首頁資料渲染
 ├── js/worlds.js          世界卡 + 全螢幕 stage
 ├── js/ambience.js        環境聲播放器 UI
 ├── js/wallpapers.js      桌布庫 UI + lightbox + 收藏
 ├── js/my-space.js        設定頁
 ├── data/worlds.json      6 個世界定義
-├── data/wallpapers.json  132 筆桌布資料
+├── data/wallpapers.json  初版 132 筆桌布資料（後續篩選為 119 筆）
 ├── assets/wallpapers/w001…w132.jpg
 ├── sw.js                 Service Worker
 ├── manifest.webmanifest  PWA manifest（start_url "./", scope "./"）
@@ -124,7 +135,7 @@
 - 舊壁紙 `images/wallpapers/**`（321 張）、`images/mtr-map.jpg`。
 - 舊 prompt JSON 14 個、`rebuild_news.py`、`SAFE_PRACTICES.md`、`SONO_ARCHITECTURE.md`、`SONO_AUTOMATION_GUIDE.md`、`WEBSITE_ENVIRONMENT.md`、`manifest.json`、`logo.svg`、`sono-wordmark*.svg`。
 
-## 4. Web Audio 環境聲
+## 4. 初版 Web Audio 環境聲（已淘汰；僅供歷史追溯）
 
 - `js/audio.js`：單一 `AudioContext`；`master gain → DynamicsCompressor → destination`。
 - 噪音 buffer（brown / pink / white）一次性生成並 cache（`AudioBufferSourceNode.loop`）。
@@ -137,7 +148,7 @@
   - 換頁（多頁架構）會停止播放，冇跨頁 persistent player。
   - 瀏覽器背景分頁會 suspend timers（計時會跟 wall-clock `Date.now()` 計算，回到前景會即時更新）。
 
-## 5. PWA / Service Worker
+## 5. 初版 PWA / Service Worker（歷史快照；現行版本見頂部摘要及 sw.js）
 
 - `sw.js`：`VERSION = 'sono-world-v5'`；`install` 時 `cache.addAll(PRECACHE)`（7 個 HTML、CSS、7 個 JS、2 個 JSON、manifest、3 個 icons）→ `skipWaiting()`；`activate` 刪除其他版本 cache → `clients.claim()`。
 - fetch：
@@ -147,7 +158,7 @@
 - 更新流程：每次改完 CSS/JS/HTML/資料 **bump `VERSION`**（舊 cache 會喺 activate 清走）。
 - `manifest.webmanifest`：`name: SONO WORLD`、`display: standalone`、`start_url: "./"`、`scope: "./"`、`theme_color: #060b18`、icons 192/512。
 
-## 6. 測試證據（本地，2026-12-29）
+## 6. 初版重設計測試證據（歷史紀錄；不可代替 2.1 最新 CI）
 
 方法：Playwright Chromium headless；`page.route()` 將 `https://fung2222.github.io/sono/**` 映射去本地 repo（無 local server）；`service_workers="block"`（本地測試 SW 除外，live 再驗）；viewport 390×844 及 1280×900；`--autoplay-policy=no-user-gesture-required`。
 
@@ -160,7 +171,7 @@
 - 資料驗證（`scratch/sono_validate.py`）：132 筆 JSON、無重複 id、132 檔全部存在且 PIL 可解碼、尺寸全 1080×1920、無未被引用檔案、無缺引用、無舊詞（games/ tools/ 2048 等）殘留。
 - 截圖：5 頁 × 深/淺 × 手機/桌機 = 20 張 + stage / lightbox / home scroll 等（全部經 `vision_analyze` 逐張檢查並修正 5 輪：hero scrim、tab 指示線、chip 對比、心形 44px、ambience 頁序、stop 停用、孤行文字、hero 底部與 tabbar 重疊）。
 
-## 7. Live 驗收（2026-12-29）
+## 7. SONO WORLD 2.0 初次 Live 驗收（歷史紀錄；不是 2.1 部署驗收）
 
 Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目錄，`/sono/` 子路徑）
 
@@ -180,7 +191,7 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - 限制：未量度實際音量輸出（只驗證 AudioContext 狀態機、UI 狀態與真實觸控啟動）。
 - **sw v4 上線後複測**：`sw.js` VERSION `sono-world-v4`；`navigator.serviceWorker.ready` scope 正確、active；`caches.keys()` = `['sono-world-v5']`（刪 13 張前係 v4）；offline 導航 → HTTP 404 fallback；hero 世界標籤列 390 寬（x 47→343，唔再貼邊）。
 
-## 8. 未解限制
+## 8. 初版限制（部分已解決；目前限制見 Round 32、37 及 2.1 最新紀錄）
 
 - 環境聲合成、換頁即停。
 - 冇搜尋；冇「最近播放」清單。
@@ -196,7 +207,7 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - 回復網站：`git revert <merge commit>` 或 check out 舊 tag `sono-stable-v5.1-20260722-223000`（舊版）。
 
 
-## 10. SONO WORLD 2.1 — implementation handover (2026-12-29)
+## 10. SONO WORLD 2.1 — implementation handover（初始計劃；後續紀錄持續更新）
 
 - Owner authorized implementation, GitHub push, and automated testing; real-device testing is reserved for one final consolidated owner acceptance.
 - Authoritative plan: [SONO WORLD 2.1 implementation plan](SONO-WORLD-2.1-IMPLEMENTATION-PLAN.md).
@@ -556,3 +567,13 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - CI must be rechecked against the final branch head after this round's documentation commits. Earlier success on `49c6305` validates Round 36 only; do not use it as evidence for Round 37.
 - Rollback: revert the five Round 37 copy commits in reverse order; Round 36 lint and style guide remain intact.
 - Next: verify CI on final HEAD, then review the remaining text contextually for tone, clarity and consistency; only after that consider any visual or feature changes. Keep Android/iOS device tests for final consolidated acceptance. No merge/deploy without explicit approval.
+
+
+### 2026-12-29 — Round 38: handover current-state reconciliation
+- Confirmed the current feature-branch HEAD is `73e4bad909d3cf41afb84b650c8587a6af66e139`; GitHub Actions run `52451568210` targets this exact SHA and completed successfully.
+- Reconciled the top of this handover so a new maintainer sees the current SPA/native audio architecture, 6/119/6 content invariants, current Service Worker cache `sono-world-v12`, Chinese editorial gate, production baseline and pending physical-device checks before reading older history.
+- Explicitly labelled the original redesign sections and initial Web Audio/PWA/test/live evidence as historical snapshots. The old Web Audio engine, 132-wallpaper count, old limitations and v5 cache references must not be interpreted as current behavior.
+- No product source, UI, runtime logic, data, assets, cache version, main branch or live deployment changed. Documentation only.
+- Round 38 changes: current-state summary and historical labels in this file; corresponding plan status note and README structure corrections.
+- Rollback: revert the Round 38 documentation commits only. No application rollback is applicable.
+- Next: continue editorial review of visible copy and accessibility text; audit dynamic runtime errors and test coverage for copy-lint scope. Then conduct final consolidated Android/iOS and deployed-PWA acceptance with owner. Keep main and live untouched until explicit approval.
