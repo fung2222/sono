@@ -66,6 +66,13 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   const wallpapers = await wallpapersResponse.json();
   expect(worlds).toHaveLength(6);
   expect(wallpapers).toHaveLength(119);
+
+  // Check every curated wallpaper image, not only the first visible cards.
+  const imagePaths = [...new Set([...worlds, ...wallpapers].map(item => item.image))];
+  const imageResponses = await Promise.all(imagePaths.map(path => request.head(path)));
+  imageResponses.forEach((response, index) => {
+    expect(response.ok(), `wallpaper image must exist: ${imagePaths[index]}`).toBeTruthy();
+  });
   for (const world of worlds) {
     expect(world.source).toBe('由專案擁有人使用 Grok（xAI）生成');
     expect(world.author).toBe('專案擁有人');
