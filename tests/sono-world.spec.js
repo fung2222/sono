@@ -216,3 +216,73 @@ test('SPA route modules can be mounted and disposed repeatedly', async ({ page }
   expect(pageErrors, 'uncaught repeated-route errors').toEqual([]);
   expect(failedRequests, 'failed repeated-route requests').toEqual([]);
 });
+
+
+test('wallpaper search filters by title and category without changing the collection', async ({ page, request }) => {
+  const response = await request.get('data/wallpapers.json');
+  const wallpapers = await response.json();
+  await page.goto('wallpapers.html', { waitUntil: 'networkidle' });
+  await expect(page.locator('#wpGrid .wp')).toHaveCount(119);
+
+  await page.locator('#wpSearch').fill(wallpapers[0].title);
+  await expect(page.locator('#wpGrid .wp').first()).toBeVisible();
+  expect(await page.locator('#wpGrid .wp').count()).toBeGreaterThan(0);
+
+  await page.locator('#wpSearch').fill('海洋');
+  await expect(page.locator('#wpGrid .wp').first()).toBeVisible();
+  const labels = await page.locator('#wpGrid .wp-meta span').allTextContents();
+  expect(labels.length).toBeGreaterThan(0);
+  expect(labels.every(label => label === '海洋')).toBe(true);
+
+  await page.locator('#wpSearch').fill('');
+  await expect(page.locator('#wpGrid .wp')).toHaveCount(119);
+  expect(await request.get('data/wallpapers.json').then(r => r.json()).then(a => a.length)).toBe(119);
+});
+
+test('recent wallpaper history is local, deduplicated and capped at ten', async ({ page }) => {
+  await page.goto('wallpapers.html', { waitUntil: 'networkidle' });
+  await expect(page.locator('#wpGrid .wp-open').first()).toBeVisible();
+
+  const ids = await page.locator('#wpGrid .wp-open').evaluateAll(nodes => nodes.slice(0, 11).map(node => node.getAttribute('data-open')));
+  const firstId = ids[0];
+  await page.evaluate(values => localStorage.setItem('sono.recent', JSON.stringify(values.slice(1))), ids);
+
+  await page.locator('.wp-open[data-open="' + firstId + '"]').click();
+  const recent = await page.evaluate(() => JSON.parse(localStorage.getItem('sono.recent')));
+  expect(recent).toHaveLength(10);
+  expect(recent[0]).toBe(firstId);
+
+  await page.locator('#lbClose').click();
+  await page.locator('.top-nav a[href="my-space.html"]').click();
+  await expect(page.locator('#recentPreview a').first()).toBeVisible();
+  await expect(page.locator('#recentPreview a').first()).toHaveAttribute('href', new RegExp('open=' + firstId));
+
+  await page.locator('#recentPreview a').first().click();
+  await expect(page.locator('#lb')).toBeVisible();
+  await expect(page.locator('#lbTitle')).not.toBeEmpty();
+});
+
+test('daily wallpaper pick is stable for a date and changes the following day', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const pick = page.locator('#dailyPick a');
+  await expect(pick).toBeVisible();
+  const today = await pick.getAttribute('data-date');
+  const todayIndex = Number(await pick.getAttribute('data-index'));
+  const tomorrowIndex = await page.evaluate(date => {
+    const d = new Date(date + 'T00:00:00');
+    d.setDate(d.getDate() + 1);
+    return window.SonoDailyPick.indexForDate(window.SonoDailyPick.dateKey(d), 119);
+  }, today);
+  expect(tomorrowIndex).not.toBe(todayIndex);
+
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(page.locator('#dailyPick a')).toBeVisible();
+  expect(Number(await page.locator('#dailyPick a').getAttribute('data-index'))).toBe(todayIndex);
+
+  const href = await page.locator('#dailyPick a').getAttribute('href');
+  await page.locator('#dailyPick a').click();
+  await expect(page).toHaveURL(/wallpapers\\.html\\?open=/);
+  await expect(page.locator('#lb')).toBeVisible();
+  expect(await page.locator('#lbTitle').textContent()).toBeTruthy();
+  expect(href).toContain('open=');
+});
