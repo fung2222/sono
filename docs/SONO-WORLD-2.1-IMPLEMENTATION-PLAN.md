@@ -379,3 +379,9 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Added a 1 ms Playwright clock advance after simulated resume events so the zero-delay callback is flushed before asserting exactly one 30-second fade interval. Test-only commit: `c89ed834f180bc89d7401b6d30874b270a3d9a7b`.
 - Fresh CI is required before accepting Round 31. Previous run #52445218597: https://github.com/fung2222/sono/actions/runs/52445218597
 - No production behavior, assets, data, cache version, `main`, or deployment changed in this correction.
+
+#### Round 31 CI follow-up — asynchronous assertion fix
+- The rerun of CI #52445961846 reported 36 passed / 1 failed. The test captured the fade interval count before the zero-delay expiry callback executed; its local numeric snapshot remained zero even after the callback later ran.
+- Fixed the harness by persisting the counter on `window`, advancing the Playwright clock 1 ms, and reading the updated counter in a separate page evaluation. Test-only commit: `52a0573392868acf93d111d62f2d57a0ab8b394c`.
+- Await a fresh CI run for this code head before accepting the sleep recovery regression test. Diagnostic run: https://github.com/fung2222/sono/actions/runs/52445961846
+- No application behavior, production assets/data, `main`, or deployment changed. No merge/deploy.
