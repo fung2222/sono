@@ -41,6 +41,7 @@
       volume: volume,
       sleepRemaining: sleepEndAt ? Math.max(0, sleepEndAt - Date.now()) : 0,
       sleepMs: sleepDurationMs,
+      sleepEndAt: sleepEndAt,
       error: lastError
     };
   }
