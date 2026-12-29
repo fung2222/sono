@@ -340,6 +340,19 @@ test('skip link moves focus to the main landmark on every primary page', async (
   }
 });
 
+test('wallpaper category filter keeps keyboard focus after rerender', async ({ page }) => {
+  await page.goto('wallpapers.html', { waitUntil: 'networkidle' });
+  const ocean = page.locator('#chips [data-filter="ocean"]');
+  await expect(ocean).toBeVisible();
+  await ocean.focus();
+  await page.keyboard.press('Enter');
+  const selected = page.locator('#chips [data-filter="ocean"]');
+  await expect(selected).toHaveAttribute('aria-pressed', 'true');
+  await expect(selected).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#chips [data-filter="forest"]')).toBeFocused();
+});
+
 test('wallpaper preview dialog is labelled and restores focus to its opener', async ({ page }) => {
   await page.goto('wallpapers.html', { waitUntil: 'networkidle' });
   const opener = page.locator('#wpGrid .wp-open').first();
