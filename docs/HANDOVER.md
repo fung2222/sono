@@ -765,3 +765,5 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Follow-up: the run created by the implementation-plan commit also targets the preceding SHA. This final handover-only commit is intended to trigger the required exact-HEAD CI; wait for that run before marking Round 57 accepted.
 
 - Exact-HEAD trigger confirmation: the previous workflow was associated with the prior handover SHA, not the current branch tip. Keep the final validation gate tied to the actual latest SHA reported by the branch API.
+
+- CI trigger sequencing note: this workflow integration has consistently reported the preceding commit SHA for rapid sequential documentation pushes. The next check must compare both branch tip and run SHA; if they differ, wait for the workflow triggered by the final push rather than accepting an older green run.
