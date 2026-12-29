@@ -548,6 +548,41 @@ test('rapid scene changes and stop cannot resurrect stale audio requests', async
 });
 
 
+test('procedural electronic mode loops in Web Audio and can switch back to source recordings', async ({ page }) => {
+  await page.goto('ambience.html', { waitUntil: 'networkidle' });
+  await page.locator('#pMode').selectOption('synth');
+  await page.locator('.amb-card[data-scene="ocean-dream"]').click();
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+
+  const synth = await page.evaluate(() => ({
+    mode: window.SonoAudio.snapshot().audioMode,
+    currentMode: window.SonoAudio.snapshot().currentMode,
+    engine: window.SonoAudio.snapshot().engine,
+    gaplessLoop: window.SonoAudio.snapshot().gaplessLoop,
+    track: window.SonoAudio.element.dataset.trackSrc,
+    saved: localStorage.getItem('sono.audio.mode')
+  }));
+  expect(synth.mode).toBe('synth');
+  expect(synth.currentMode).toBe('synth');
+  expect(synth.engine).toBe('web-audio-loop');
+  expect(synth.gaplessLoop).toBe(true);
+  expect(synth.track).toBe('procedural-synth:ocean-dream');
+  expect(synth.saved).toBe('synth');
+
+  await page.locator('#pMode').selectOption('recording');
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().currentMode)).toBe('recording');
+  const recording = await page.evaluate(() => ({
+    mode: window.SonoAudio.snapshot().audioMode,
+    state: window.SonoAudio.snapshot().state,
+    track: window.SonoAudio.element.dataset.trackSrc || '',
+    saved: localStorage.getItem('sono.audio.mode')
+  }));
+  expect(recording.mode).toBe('recording');
+  expect(recording.state).toBe('playing');
+  expect(recording.track).toContain('ocean-dream.opus');
+  expect(recording.saved).toBe('recording');
+});
+
 test('audio exposes the active track while using a decoded looping buffer when supported', async ({ page }) => {
   await page.goto('ambience.html', { waitUntil: 'networkidle' });
   await page.locator('.amb-card[data-scene="ocean-dream"]').click();
