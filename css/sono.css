@@ -325,3 +325,16 @@ input[type="range"].vol.dark::-moz-range-thumb{background:var(--fg)}
 .nf{max-width:520px;margin:0 auto;text-align:center;padding:clamp(60px,12vw,130px) 24px}
 .nf h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,7vw,52px);letter-spacing:.1em;margin:0 0 12px}
 .nf p{color:var(--mut);margin:0 0 24px}
+
+
+/* ---------- accessibility: reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto !important}
+  *,*::before,*::after{
+    scroll-behavior:auto !important;
+    animation-duration:0.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.01ms !important;
+    transition-delay:0ms !important;
+  }
+}
