@@ -652,3 +652,22 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - Acceptance gate: require a green run for the exact latest branch HEAD; if it fails again, inspect detailed Playwright output rather than guessing.
 
 - Added `tests/fixtures/client.html`, a minimal same-origin page with no application script or worker registration, so the test can await legacy-cache seeding before loading the app. Fixture commit: `633b1b58708bffe619a6823615b980a4b3cccb50`.
+
+
+### Round 57 — accepted after deterministic fixture correction
+- Final branch HEAD tested: `86b6cdd0c4be3225245bacbbba042260ebce389f`.
+- Exact GitHub Actions run: [#52465825223](https://github.com/fung2222/sono/actions/runs/52465825223), conclusion `success`.
+- Playwright browser matrix: **50 passed**. JS syntax and Traditional Chinese product-copy checks also passed.
+- Offline PWA acceptance passed: v12 legacy cache was removed, v13 precache included all app routes/core data/six Opus tracks, offline wallpaper and SPA navigation worked, and ocean ambience played offline.
+- Worker update lifecycle test passed: a waiting update did not replace the active worker until the old controlled client closed.
+- Test fixture setup was made deterministic using `tests/fixtures/client.html`; see test correction commits `42e805d` and `633b1b5`.
+- No production main changes and no merge/deploy.
+
+### Round 58 — PWA lifecycle and manifest audit (read-only)
+- Reviewed `sw.js`, `manifest.webmanifest`, `js/app.js`, `js/router.js`, all five primary HTML pages, and `404.html`.
+- Service Worker uses a versioned v13 cache; install precaches the five primary routes, 404 fallback, CSS, core runtime scripts, JSON data, six local Opus tracks, manifest and app icons. Activate removes only obsolete caches with the `sono-world-` prefix.
+- Navigation requests use network-first with cached route/404 fallback; same-origin static GET requests use cache-first and network fallback. Non-GET and cross-origin requests are not intercepted.
+- Update lifecycle intentionally avoids `skipWaiting` and `clients.claim`; the dedicated Playwright test confirms the old controlled client remains on v1 until it closes. Preserve this non-disruptive behavior unless a future product requirement explicitly changes it.
+- Manifest fields (`lang=zh-HK`, `start_url`, `scope`, `id`, standalone display, portrait orientation, theme/background colours, 192/512 icons) are internally consistent with root deployment under the repository path.
+- All five main pages and 404 include viewport, manifest, theme-color, 192px icon, Apple touch icon, stylesheet, and zh-HK document language. No code changes were justified in this audit-only round.
+- Follow-up: run final release checks for asset/icon dimensions and verify GitHub Pages subpath install/update behavior against the production deployment only after owner approval. Real-device checks remain consolidated at final acceptance.
