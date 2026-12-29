@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## 2.1.1 — 品牌圖示統一、版面修正（2026-12-29）
+
+- **圖示統一**：`icon-192.png`、`icon-512.png`、`apple-touch-icon.png`、`favicon-32x32.png`、`favicon-16x16.png` 全部由 `assets/sono-icon.svg`（星球 Icon A）重新輸出；新增 `icon-maskable-512.png`（全出血、內容留 76% 安全區）。`manifest.webmanifest` icons 加入 192／512（any）＋ 512（maskable）；六個 HTML 加 PNG favicon link。SW → `sono-world-v16`（precache 加新圖示）。
+- **桌面 hero 字標**：`WORLD` 因 `letter-spacing` 尾部空白而視覺偏左 → `.hero-title-main` 加 `margin-right:-.2em`，兩行左右對齊。
+- **桌面 header**：改 `grid: 1fr auto 1fr` 令中間主導覽真正置中。
+- **世界 stage「返回」不再停止環境聲**：與「跨頁唔停」一致（`js/worlds.js` close 不再 call stop）。
+- **測試**：新增 PWA PNG 圖示尺寸斷言、六頁 favicon link 斷言、關 stage 後播放持續＋轉頁仍 playing 斷言。
+- **文件**：HANDOVER 頂部 SW 版本同步為 v16；PHYSICAL-DEVICE-ACCEPTANCE 品牌驗收更新。
+
+## 2.1.0 — SONO WORLD 2.1（2026-12-29）
+
+- SPA 導覽（`js/router.js`）：五個既有 URL 直接可入，內部切頁唔 reload，環境聲跨頁持續。
+- 六條 CC0 錄音聲景（`assets/audio/*.opus`，Opus 64kbps，57s loop）＋ 可選電子合成模式；`data/audio.json` 記錄來源／作者／授權；`docs/AUDIO-CREDITS.md`。
+- 播放：Web Audio AudioBuffer 無縫 loop（優先）／HTMLAudio 回退、400ms 淡出／600ms 淡入、Media Session 鎖屏控制、睡眠計時（絕對時間、30 秒淡出）、音量記憶。
+- 桌布：搜尋、每日推薦、最近播放（最多 10 條）。
+- `js/content.js` 開機驗證 6 世界 / 119 桌布 / 6 音軌同 metadata；SW `sono-world-v15`。
+- 測試：`tests/sono-world.spec.js`（Playwright，55 項）＋ GitHub Actions `SONO WORLD browser smoke tests`。
+
 ## 2.0.1 — 站主篩選（2026-12-29）
 
 - 依站主 Roy 親自 review（覺得重複／唔靚）刪 13 張桌布：w017 海底圖書館遺跡、w040 月下竹林、w055 雨林竹徑光柱、w071 挪威峽灣崖瀑、w076 北極光冰湖、w078 小屋上空的極光、w082 水晶峽谷極光、w083 沙丘雪夜極光、w094 太空星雲、w096 彩色星雲、w100 木星風暴帶近距、w106 獵戶座星雲深空、w127 沙漠鏡影。132 → **119**。

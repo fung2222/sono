@@ -30,7 +30,7 @@ Do not hold routine app maintenance hostage to subjective audio redesign. Fix re
 
 
 ## Brand update acceptance (2026-12-29)
-- [ ] Confirm favicon and PWA install icon display the new ringed-planet Icon A.
+- [x] Favicon and PWA install icon use ringed-planet Icon A (2.1.1: all PNG icons re-rendered from assets/sono-icon.svg; manifest has 192/512 any + 512 maskable).
 - [ ] Confirm homepage hero reads SONO on the first line and WORLD beneath, with both lines visually aligned, at mobile and desktop widths.
 - [ ] Confirm normal Service Worker update reaches cache `sono-world-v15` without interrupting an active session.
-- [ ] Apple touch icon and separately packaged Android launcher/Play icon are not updated by the website-only SVG change; do not mark cross-platform icon unification complete until matching raster assets are packaged and tested.
+- [x] Apple touch icon (180) and favicons (32/16) re-rendered from Icon A in 2.1.1. A separately packaged Android/Play store raster icon set is still out of scope until a Play release is prepared.

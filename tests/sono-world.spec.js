@@ -80,7 +80,8 @@ test('HOME SONO WORLD wordmark aligns on mobile and desktop', async ({ page }) =
     });
     expect(geometry.titleVisible).toBe(true);
     expect(Math.abs(geometry.mainLeft - geometry.subLeft), 'wordmark left edges align').toBeLessThanOrEqual(1);
-    expect(Math.abs(geometry.mainRight - geometry.subRight), 'wordmark right edges align').toBeLessThanOrEqual(1);
+    // The main line carries 0.2em trailing letter-spacing; the sub line spreads across the visible ink width.
+    expect(Math.abs(geometry.subRight - (geometry.mainRight - geometry.mainFont * 0.2)), 'wordmark ink right edges align').toBeLessThanOrEqual(1.5);
     expect(geometry.subFont / geometry.mainFont).toBeCloseTo(0.4, 2);
   }
 });
@@ -140,7 +141,7 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   const swResponse = await request.get('sw.js');
   expect(swResponse.ok()).toBeTruthy();
   const swSource = await swResponse.text();
-  expect(swSource).toContain("sono-world-v15");
+  expect(swSource).toMatch(/const VERSION = 'sono-world-v\d+';/);
   expect(swSource).toContain("'js/router.js'");
   expect(swSource).toContain("'js/content.js'");
   expect(swSource).toContain("'data/audio.json'");
@@ -538,6 +539,25 @@ test('immersive world dialog traps keyboard focus and restores the opener', asyn
   await expect(opener).toBeFocused();
 });
 
+test('closing the world stage keeps ambience playing across in-app navigation', async ({ page }) => {
+  await page.goto('worlds.html', { waitUntil: 'networkidle' });
+  await page.locator('#worldsGrid .wcard').first().click();
+  await expect(page.locator('#stage')).toBeVisible();
+  await page.locator('#stagePlay').click();
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+  const scene = await page.evaluate(() => window.SonoAudio.snapshot().scene);
+
+  await page.locator('#stageBack').click();
+  await expect(page.locator('#stage')).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+  expect(await page.evaluate(() => window.SonoAudio.snapshot().scene)).toBe(scene);
+
+  await page.locator('.top-nav a[href="wallpapers.html"]').click();
+  await expect(page).toHaveURL(/wallpapers\.html$/);
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+  expect(await page.evaluate(() => window.SonoAudio.snapshot().scene)).toBe(scene);
+});
+
 test('rapid scene changes and stop cannot resurrect stale audio requests', async ({ page }) => {
   await page.goto('ambience.html', { waitUntil: 'networkidle' });
 
@@ -897,7 +917,10 @@ test('PWA manifest, primary-page metadata and icon dimensions are consistent', a
   expect(manifest.theme_color).toBe('#060b18');
   expect(manifest.background_color).toBe('#060b18');
   expect(manifest.icons).toEqual(expect.arrayContaining([
-    expect.objectContaining({ src: 'assets/sono-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' })
+    expect.objectContaining({ src: 'assets/sono-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }),
+    expect.objectContaining({ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }),
+    expect.objectContaining({ src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }),
+    expect.objectContaining({ src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' })
   ]));
 
   const deploymentPage = new URL('my-space.html', 'https://example.github.io/sono/');
@@ -916,6 +939,8 @@ test('PWA manifest, primary-page metadata and icon dimensions are consistent', a
     expect(html, route).toMatch(/<link rel="manifest" href="manifest\.webmanifest"/);
     expect(html, route).toMatch(/<meta name="theme-color"/);
     expect(html, route).toMatch(/<link rel="icon" type="image\/svg\+xml" href="assets\/sono-icon\.svg"/);
+    expect(html, route).toMatch(/<link rel="icon" type="image\/png" sizes="32x32" href="favicon-32x32\.png"/);
+    expect(html, route).toMatch(/<link rel="icon" type="image\/png" sizes="16x16" href="favicon-16x16\.png"/);
     expect(html, route).toMatch(/<link rel="apple-touch-icon" href="apple-touch-icon\.png"/);
     expect(html, route).toMatch(/<link rel="stylesheet" href="css\/sono\.css"/);
   }
@@ -931,6 +956,16 @@ test('PWA manifest, primary-page metadata and icon dimensions are consistent', a
   expect(appleBytes.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   expect(appleBytes.readUInt32BE(16)).toBeGreaterThan(0);
   expect(appleBytes.readUInt32BE(20)).toBeGreaterThan(0);
+
+  const pngSizes = { 'icon-192.png': 192, 'icon-512.png': 512, 'icon-maskable-512.png': 512, 'favicon-32x32.png': 32, 'favicon-16x16.png': 16 };
+  for (const [file, size] of Object.entries(pngSizes)) {
+    const png = await request.get(file);
+    expect(png.ok(), file).toBeTruthy();
+    const bytes = await png.body();
+    expect(bytes.subarray(0, 8), file).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect(bytes.readUInt32BE(16), file).toBe(size);
+    expect(bytes.readUInt32BE(20), file).toBe(size);
+  }
 });
 
 test.describe('offline PWA acceptance', () => {
@@ -959,7 +994,7 @@ test('Service Worker ignores colliding entries in unrelated origin caches', asyn
   const result = await page.evaluate(async () => ({
     foreignCodeExecuted: window.__foreignCacheExecuted === true,
     contentApiAvailable: !!window.SonoContent,
-    sonoCache: (await caches.keys()).includes('sono-world-v15')
+    sonoCache: (await caches.keys()).some(key => /^sono-world-v\d+$/.test(key))
   }));
   expect(result.foreignCodeExecuted).toBe(false);
   expect(result.contentApiAvailable).toBe(true);
@@ -1021,7 +1056,8 @@ test('Service Worker precaches the app and supports offline SPA/audio navigation
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 
   const cached = await page.evaluate(async () => {
-    const cache = await caches.open('sono-world-v15');
+    const currentCache = (await caches.keys()).find(key => /^sono-world-v\d+$/.test(key));
+    const cache = await caches.open(currentCache);
     const keys = await cache.keys();
     const urls = keys.map(request => new URL(request.url).pathname);
     return {

@@ -1,5 +1,14 @@
 # SONO WORLD 2.1 — Handover（2026-12-29）
 
+## 2.1.1 — 品牌圖示統一、版面修正、文件同步（2026-12-29）
+
+- 圖示：全部 PNG（icon-192 / icon-512 / apple-touch-icon / favicon-32 / favicon-16）由 `assets/sono-icon.svg` 重新輸出；新增 `icon-maskable-512.png`（全出血、內容 76% 安全區）。`manifest.webmanifest` 加入 192/512 any ＋ 512 maskable；六個 HTML 加 32/16 PNG favicon link。SW `sono-world-v16`。
+- 版面：桌面 hero `.hero-title-main{margin-right:-.2em}`（修 `WORLD` 視覺偏左）；桌面 `.site-head` 改 `grid 1fr auto 1fr`（主導覽置中）。
+- 行為：worlds stage `close()` 不再 `SonoAudio.stop()` → 關 stage／轉頁音樂繼續（同 2.1 跨頁持續一致）。
+- 測試：PWA 圖示斷言擴充（PNG 尺寸）、六頁 favicon link、關 stage 後仍 playing 並跨頁持續。
+- GitHub repo description 更新為 2.1 定位、topics 加入 pwa / ambient / relaxation / wallpapers / web-audio / static-site。
+- 未改：音訊引擎、內容資料、路由邏輯、SW 策略。
+
 > ## CURRENT RELEASE STATUS — AUTHORITATIVE
 > - Production repository: `fung2222/sono`; default branch: `main`.
 > - PR #2 is **merged and closed**. Release merge commit: `8030007aaae76eac6f47694d50b7b95bbdfba81a`; merged feature head: `a10330059192f4a9ef12c67f8cb8a966d6c71a31`.
@@ -9,7 +18,7 @@
 > - Latest post-maintenance exact-main CI: Run #439, SHA `f4c65f9db5dc63bcf0f98aae281855014bb9cab6`, **55 tests passed**; JavaScript syntax and Traditional Chinese copy checks passed. [CI Run #439](https://github.com/fung2222/sono/actions/runs/52483717888).
 > - GitHub Pages build/deploy Run #872 for the same SHA completed successfully. [Pages deployment #872](https://github.com/fung2222/sono/actions/runs/52483716494).
 > - Post-release content audit: 6 world records, 119 wallpaper records and 6 audio records; IDs unique; all 131 referenced image/audio assets exist in the repository tree; all six primary HTML pages' local href/src references resolve. No missing references found.
-> - Production code contains Service Worker cache `sono-world-v14`. GitHub Pages publication and the live Service Worker refresh must be confirmed in the browser; web preview retrieval was unavailable during this documentation pass. Do not claim live deployment verification without observing the live page/cache.
+> - Production code contains Service Worker cache `sono-world-v16`. GitHub Pages publication and the live Service Worker refresh must be confirmed in the browser; web preview retrieval was unavailable during this documentation pass. Do not claim live deployment verification without observing the live page/cache.
 > - Owner reports the real-device app operation is currently satisfactory. The sound character differs from the owner's expectation; this is a **deferred creative/audio-production improvement**, not a reason to block the app release. Keep the six existing CC0 source recordings and their provenance unchanged. Future sound redesign may use owner-produced Suno/other audio, but only after reviewing exact track rights, commercial-use terms, attribution and redistribution conditions before adding any generated audio.
 > - Current scope: finish all controllable app/documentation/maintenance work; do not keep expanding audio synthesis. Prioritize correctness, accessibility, responsive UI, offline/PWA, content provenance, security/privacy, maintainability and clear handover. Real-device checks are practical feedback, not a bureaucratic release gate.
 > - Core product invariants: 6 worlds, 119 wallpapers, 6 source audio tracks, 5 main sections; static PWA, no backend/account/framework/CDN. Visual assets are owner-confirmed Grok (xAI) generated; visual `license: null` must remain null unless rights are independently established.
@@ -27,7 +36,7 @@
 > - Round 66：已建立六個 30 秒立體聲電子合成循環預覽（程式化合成、無第三方錄音素材），僅供聲音方向評估；尚未放入 repo、未取代現有音軌、未部署。預覽壓縮包在當前對話附件，不是 repo 檔案。
 > - Round 67–68 已在功能分支加入 Web Audio 優先循環引擎：來源錄音解碼為 AudioBuffer 後以 AudioBufferSourceNode.loop=true 循環；另新增可選「電子合成」模式，使用確定性程序化振盪器即時建立 20 秒循環緩衝區，不使用第三方錄音樣本，並非 AI 音樂模型生成。兩者均經 MediaStreamAudioDestinationNode 輸出至原有單一隱藏 HTMLAudioElement；不支援 Web Audio 時來源錄音回退原生媒體播放器，電子合成則顯示提示。仍須真機驗證 Media Session、背景／鎖屏播放及可聽無縫程度。
 > - 音效合成不等於自動無縫循環；需同時確保循環波形接縫、編碼延遲及播放引擎循環方式。
-> - SW cache：sono-world-v14（Round 68 已更新，令既有安裝版本能取得新播放器與模式選擇介面）。繁體中文規範及人工校對要求不變。
+> - SW cache：sono-world-v16（2.1.1）。繁體中文規範及人工校對要求不變。
 > - Android/iOS 真機鎖屏、背景播放、音訊焦點及正式部署後離線驗收仍未完成。
 > - 下一位 AI：先讀本摘要、Round 65–68、docs/SONO-WORLD-2.1-IMPLEMENTATION-PLAN.md、docs/PHYSICAL-DEVICE-ACCEPTANCE.md；先核對最新 exact-head CI，再檢查兩種聲音模式、Web Audio 引擎、fallback 及手機媒體工作階段；保留六條來源錄音及其授權紀錄。
 >

@@ -72,7 +72,6 @@
   }
 
   function close(){
-    window.SonoAudio && window.SonoAudio.stop();
     stage.hidden = true;
     document.body.style.overflow = '';
     document.documentElement.style.overflow = '';
