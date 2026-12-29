@@ -741,3 +741,7 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - No data, assets, audio engine, licences, Service Worker cache, production main or deployment changed. Main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`. No merge/deploy.
 - Rollback in reverse order: revert the test commit, then the My Space storage listener, then the wallpaper storage listener.
 - Next: validate exact-head CI; continue the PWA/offline and release-readiness audit. Consolidate real Android/iOS installed-PWA, offline, background audio, lock-screen and sleep-timer checks for final acceptance. Do not merge or deploy without explicit owner approval.
+
+
+### Round 56 CI scheduling note
+- The workflow triggered by the first documentation update may target the preceding docs commit rather than the final implementation-plan commit. A fresh exact-HEAD run is required; do not treat cancelled intermediate runs or a run for an earlier SHA as acceptance evidence.
