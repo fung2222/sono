@@ -244,7 +244,7 @@
 
   var manifestPromise = window.SonoContent.load();
   manifestPromise.catch(function (error) {
-    lastError = error.message;
+    lastError = '環境聲資料載入失敗，請重新載入頁面。';
     emit();
   });
 
