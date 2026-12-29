@@ -23,6 +23,7 @@
   var sleepTick = null;
   var sleepEndAt = 0;
   var sleepDurationMs = 0;
+  var sleepExpiryStarted = false;
   var lastError = '';
   var playToken = 0;
 
@@ -122,6 +123,7 @@
     sleepTick = null;
     sleepEndAt = 0;
     sleepDurationMs = 0;
+    sleepExpiryStarted = false;
     if (persist !== false) {
       try {
         localStorage.removeItem('sono.sleep.endAt');
@@ -151,6 +153,8 @@
 
     var remaining = sleepEndAt - Date.now();
     if (remaining <= 0) {
+      if (sleepExpiryStarted) return;
+      sleepExpiryStarted = true;
       sleepTimer = setTimeout(function () {
         sleepTimer = null;
         var token = ++playToken;
@@ -183,6 +187,10 @@
 
   function clearExpiredSleep() {
     if (sleepEndAt && sleepEndAt <= Date.now()) clearSleep();
+  }
+
+  function reconcileSleepDeadline() {
+    if (sleepEndAt) scheduleSleep();
   }
 
   function setSleep(minutes) {
@@ -319,6 +327,12 @@
     audio.volume = volume * fadeGain;
     emit();
   }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) reconcileSleepDeadline();
+  });
+  window.addEventListener('pageshow', reconcileSleepDeadline);
+  window.addEventListener('focus', reconcileSleepDeadline);
 
   audio.addEventListener('error', function () {
     // Ignore queued/synthetic error events unless the current resource exposes a MediaError.
