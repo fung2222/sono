@@ -318,3 +318,12 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - The prior browser failure #52430531964 was against the intermediate `7acb3bd` manifest before the successful generated-asset commit `9b2879a`; strict CC0 validation correctly rejected that intermediate manifest. The final generated manifest passed the asset workflow and the browser rerun.
 - Run URL: https://github.com/fung2222/sono/actions/runs/52430874057. Main/live untouched.
 - Remaining 2.1 scope: wallpaper title/category search, recent audio playback (max 10), deterministic daily wallpaper recommendation. Then add six-track actual browser decode tests and final sleep timer behavior checks. Physical Android lockscreen and iOS Safari codec checks remain mandatory.
+
+
+### 2026-12-29 — Round 17: P1 discovery features and 27-test acceptance
+- Added wallpaper search by title, category ID and localized category label. Search state is reflected in `?q=` and composes with the existing category filter; clearing search restores all 119 records.
+- Added recent ambience playback history in `localStorage` (`sono.recentPlayback`), deduplicated, newest-first, capped at 10. MY SPACE shows recent scenes and links back to the selected scene. Local reset now clears recent playback history as well.
+- Added a daily wallpaper recommendation to HOME. It is derived from the local calendar date and a deterministic date hash; the same date yields the same wallpaper, and adjacent days always differ (step 37 modulo 119). It links directly to the selected wallpaper viewer. No backend or dataset changes.
+- Updated wallpaper metadata count from 132 to the correct 119 and added the search/daily/recent UI styling. Service Worker bumped to `sono-world-v9` so updated UI assets are refreshed.
+- GitHub Actions run #52431755550 completed successfully: **27/27 passed**. Coverage includes 20 route/theme/viewport checks, 6/119/6 content + CC0 + audio asset checks, actual playback of all six Opus tracks in Chromium, SPA continuity/history, repeated route lifecycle, search, recent playback, daily recommendation, and sleep timer expiry/fade. URL: https://github.com/fung2222/sono/actions/runs/52431755550.
+- Main and live deployment remain untouched. Remaining gates: physical Android Chrome lockscreen playback/pause after 3 minutes, physical iOS Safari Opus playback (Safari/iOS 18.4+), and deployed HTTPS offline/PWA acceptance.
