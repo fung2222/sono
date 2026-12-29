@@ -79,7 +79,7 @@
       }
     }).catch(function(error){
       if (signal.aborted) return;
-      if (wbox) wbox.innerHTML = '<p class="empty">內容資料載入失敗：' + esc(error.message) + '</p>';
+      if (wbox) wbox.innerHTML = '<p class="empty">內容載入失敗，請重新載入頁面。' + '</p>';
       if (sbox) sbox.innerHTML = '<p class="empty">暫時未能載入精選桌布。</p>';
       if (dailyBox) dailyBox.innerHTML = '<p class="empty">今日推薦暫時未能載入。</p>';
     });
