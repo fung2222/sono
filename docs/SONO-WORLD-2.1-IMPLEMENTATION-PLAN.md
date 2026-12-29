@@ -650,3 +650,5 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - Updated the offline PWA test to seed the v12 cache on a same-origin fixture page and await completion before loading the app and registering its Service Worker. This avoids relying on an unawaited asynchronous `addInitScript` task.
 - Test-only commit: `42e805d55096d85401f4e91604191ec79cf6ff59`. No runtime changes.
 - Acceptance gate: require a green run for the exact latest branch HEAD; if it fails again, inspect detailed Playwright output rather than guessing.
+
+- Added `tests/fixtures/client.html`, a minimal same-origin page with no application script or worker registration, so the test can await legacy-cache seeding before loading the app. Fixture commit: `633b1b58708bffe619a6823615b980a4b3cccb50`.
