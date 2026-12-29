@@ -22,19 +22,23 @@
 ```
 index.html  worlds.html  ambience.html  wallpapers.html  my-space.html  404.html
 css/sono.css                 設計系統樣式（深色 / 淺色 token）
-js/app.js                    主題、service worker 註冊
-js/audio.js                  HTMLAudioElement 播放引擎（6 條 Opus 音檔）
+js/app.js                    共用啟動、主題、Service Worker 註冊
+js/router.js                 SPA 路由、頁面生命週期與歷史導覽
+js/content.js                六個世界、119 張桌布及六條音軌的資料載入與驗證
+js/audio.js                  單一持續存在的 HTMLAudioElement 播放引擎（6 條 Opus 音檔）
 js/home.js  worlds.js  ambience.js  wallpapers.js  my-space.js
 data/worlds.json             六個世界定義（名稱、圖片、文案、聲音標籤）
 data/wallpapers.json         119 筆桌布資料（id/title/category/image/description/orientation/tags）
 data/audio.json              六條 Opus 音檔及 CC0 來源／作者／授權 metadata
-assets/wallpapers/w001…w132.jpg（部分號碼已由站主篩走）
+assets/wallpapers/w001…w132.jpg（共 119 張；部分編號已移除）
 assets/audio/*.opus          六條循環環境聲音檔（由 Service Worker 預載）
 sw.js                        Service Worker（versioned cache）
 manifest.webmanifest         PWA manifest
 icon-192.png  icon-512.png  apple-touch-icon.png  favicon-16x16.png  favicon-32x32.png
 docs/DESIGN-SYSTEM.md        設計系統
-docs/HANDOVER.md             交接文件（架構、資產清單、測試證據、限制）
+docs/HANDOVER.md             交接文件（現況摘要、歷史紀錄、測試證據、限制）
+docs/SONO-WORLD-2.1-IMPLEMENTATION-PLAN.md  2.1 實施範圍與驗收紀錄
+docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md 繁體中文書面語及品牌文案規範
 ```
 
 ## 環境聲
@@ -51,11 +55,12 @@ docs/HANDOVER.md             交接文件（架構、資產清單、測試證據
 
 ## 開發
 
-本專案沒有建置步驟。經測試及審核後，將變更推送至 `main`，GitHub Pages 便會部署更新。改動檢查清單：
+目前版本採用單一文件的 SPA 導覽：五個既有 HTML 網址仍可直接進入，內部切換由 `js/router.js` 管理；音訊控制器只建立一次，跨頁保留播放狀態。本專案沒有建置步驟。經測試及審核後，將變更推送至 `main`，GitHub Pages 便會部署更新。改動檢查清單：
 
 1. 改 CSS / JS / 圖片後 **bump `sw.js` 的 `VERSION`**（否則舊快取不會更新）。
 2. 加桌布：圖放入 `assets/wallpapers/`，`data/wallpapers.json` 加一筆（`id/title/category/image/description/orientation`），再 bump SW。
-3. 驗證：`curl -s -o /dev/null -w '%{http_code}' https://fung2222.github.io/sono/`。
+3. 驗證：執行 `node scripts/check-chinese-copy.mjs`、JavaScript 語法檢查及 Playwright browser-smoke workflow。
+4. 只有在功能變更獲批准並完成驗收後，才合併至 `main`；`main` 更新後才會觸發 GitHub Pages 部署。
 
 ## 素材
 
