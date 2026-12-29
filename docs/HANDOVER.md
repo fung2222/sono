@@ -704,3 +704,15 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 ### Round 53 CI scheduling note
 - The workflow run triggered by the first documentation commit was cancelled when the implementation-plan documentation commit advanced the branch. The second commit did not produce a separate visible run in the branch run list.
 - Added this note as the final branch commit to ensure a workflow run is associated with the exact final HEAD. Wait for that run to complete before treating Round 53 as accepted.
+
+
+## Round 54 — Wallpaper preview keyboard boundaries (2026-12-29)
+
+- Found a concrete keyboard issue in the wallpaper preview dialog: Left/Right shortcuts navigated between wallpapers even when focus was on the Favorite or Previous/Next buttons. This could interfere with native keyboard interaction on focused controls.
+- Updated the preview key handler to leave arrow-key behavior untouched when focus is on a button, input, select, textarea or editable content. Arrow navigation remains available from the dialog's non-interactive surface.
+- Added Playwright regression coverage for the Favorite and Next controls, unchanged preview title, favorite state update and Escape close.
+- Runtime commit: `b812c852c484939d9d7390adbe43c5496c21c126`; test commit: `2afbcc3f22d71217c487cc3c3a18f301f2ec5c10`.
+- Previous exact-head CI for Round 53 passed: Run `52463349100`, SHA `043f1cd07f7817130d5306d7d9fedaf302a58d7d`. Round 54 exact-head CI is pending and must pass before this round is accepted.
+- No data, media, licences, audio engine, Service Worker cache, main branch or production deployment changed. No merge/deploy.
+- Rollback: revert the test commit first, then the runtime commit.
+- Next: verify the exact final-head CI; then continue targeted keyboard/focus and dynamic accessibility-state audits. Consolidate Android/iOS, lock-screen/background audio, sleep timer and installed/offline PWA checks for final acceptance. Do not merge or deploy without explicit approval.
