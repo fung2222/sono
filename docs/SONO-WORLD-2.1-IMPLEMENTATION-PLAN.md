@@ -385,3 +385,10 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Fixed the harness by persisting the counter on `window`, advancing the Playwright clock 1 ms, and reading the updated counter in a separate page evaluation. Test-only commit: `52a0573392868acf93d111d62f2d57a0ab8b394c`.
 - Await a fresh CI run for this code head before accepting the sleep recovery regression test. Diagnostic run: https://github.com/fung2222/sono/actions/runs/52445961846
 - No application behavior, production assets/data, `main`, or deployment changed. No merge/deploy.
+
+#### Round 31 final CI result and Round 32 audit
+- Final Round 31 browser workflow passed **37/37**, 0 failed, run #52448225310 attempt 2, tested code head `52a0573392868acf93d111b6d30874b270a3d9a7b`. https://github.com/fung2222/sono/actions/runs/52448225310
+- Round 32 read-only audit covered audio/media-session lifecycle, route event listener disposal, pause state synchronization, play-token protection, and sleep-deadline reconciliation. No additional reproducible production defect was found; no speculative code change was introduced.
+- The sleep deadline recovery test now verifies a single 30-second fade after delayed background timeout and multiple resume events. This is browser-automated evidence only; exact locked-device timing is not guaranteed while the OS suspends JavaScript.
+- No merge/deploy; production main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
+- Next: audit repository consistency, asset/licence references, five-page navigation, manifest and Service Worker references. Keep physical Android/iOS checks for final consolidated acceptance.
