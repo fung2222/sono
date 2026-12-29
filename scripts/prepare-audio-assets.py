@@ -152,7 +152,7 @@ def main():
         "",
         "All six tracks are local, loop-ready Ogg Opus assets. Each was trimmed, given a short wraparound crossfade, loudness-normalized for ambience, and encoded at 64 kbps stereo / 48 kHz. Every output is checked to remain below 1 MB and verified as Opus by ffprobe.",
         "",
-        "Two field recordings are dedicated to the public domain by their authors through PDSounds; four sources are CC0 1.0. The source and license pages are linked per track.",
+        "All six source recordings are dedicated under CC0 1.0. The source and license pages are linked per track.",
         "",
         "| Scene | Source | Author | License | License URL | Source date | Local asset |",
         "|---|---|---|---|---|---|---|",
