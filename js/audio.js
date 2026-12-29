@@ -41,7 +41,7 @@
       scene: currentScene,
       volume: volume,
       sleepRemaining: sleepEndAt ? Math.max(0, sleepEndAt - Date.now()) : 0,
-      sleepMs: sleepDurationMs,
+      sleepMs: sleepDurationMs / 60000,
       sleepEndAt: sleepEndAt,
       error: lastError
     };
