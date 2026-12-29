@@ -186,9 +186,11 @@
   }
 
   function stopWithFade(durationMs, clearTimer) {
+    var token = ++playToken;
     if (clearTimer !== false) clearSleep();
     var fade = state === 'playing' ? fadeTo(0, durationMs) : Promise.resolve();
     return fade.then(function () {
+      if (token !== playToken) return false;
       stopSourceNow();
       return true;
     });
