@@ -10,6 +10,7 @@
   };
 
   var busy = false;
+  var activeUrl = new URL(location.href);
   function routeFor(url) {
     var name = url.pathname.endsWith('/') ? 'index.html' : (url.pathname.split('/').filter(Boolean).pop() || 'index.html');
     return ROUTES[name] ? { name: name, config: ROUTES[name] } : null;
@@ -51,7 +52,7 @@
     var url = new URL(targetUrl, location.href);
     var route = routeFor(url);
     if (!route || busy) return false;
-    if (url.pathname === location.pathname && url.search === location.search) return true;
+    if (url.pathname === activeUrl.pathname && url.search === activeUrl.search) return true;
 
     busy = true;
     var previousMain = document.getElementById('main');
@@ -71,6 +72,7 @@
       previousMain.replaceWith(nextMain);
       if (options.push !== false) history.pushState({ sonoWorld: true }, '', url.href);
       else history.replaceState(history.state || { sonoWorld: true }, '', url.href);
+      activeUrl = new URL(url.href);
 
       document.title = parsed.title || route.config.title;
       setDescription(parsed);
