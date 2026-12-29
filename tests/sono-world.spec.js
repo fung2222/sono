@@ -592,6 +592,7 @@ test('sound mode preference is shared by Ambience and Worlds and survives reload
 
   await page.locator('#stageMode').selectOption('recording');
   await expect.poll(() => page.evaluate(() => window.SonoAudio.getMode())).toBe('recording');
+  await page.locator('#stageBack').click();
   await page.reload({ waitUntil: 'networkidle' });
   await page.locator('.wcard').first().click();
   await expect(page.locator('#stageMode')).toHaveValue('recording');
