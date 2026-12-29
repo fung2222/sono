@@ -869,8 +869,7 @@ test('PWA manifest, primary-page metadata and icon dimensions are consistent', a
   expect(manifest.theme_color).toBe('#060b18');
   expect(manifest.background_color).toBe('#060b18');
   expect(manifest.icons).toEqual(expect.arrayContaining([
-    expect.objectContaining({ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }),
-    expect.objectContaining({ src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' })
+    expect.objectContaining({ src: 'assets/sono-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' })
   ]));
 
   const deploymentPage = new URL('my-space.html', 'https://example.github.io/sono/');
@@ -878,8 +877,7 @@ test('PWA manifest, primary-page metadata and icon dimensions are consistent', a
   expect(new URL(manifest.start_url, manifestUrl).pathname).toBe('/sono/');
   expect(new URL(manifest.scope, manifestUrl).pathname).toBe('/sono/');
   expect(new URL('sw.js', deploymentPage).pathname).toBe('/sono/sw.js');
-  expect(new URL('icon-192.png', manifestUrl).pathname).toBe('/sono/icon-192.png');
-  expect(new URL('icon-512.png', manifestUrl).pathname).toBe('/sono/icon-512.png');
+  expect(new URL('assets/sono-icon.svg', manifestUrl).pathname).toBe('/sono/assets/sono-icon.svg');
 
   for (const [route] of routes) {
     const response = await request.get(route);
@@ -894,7 +892,10 @@ test('PWA manifest, primary-page metadata and icon dimensions are consistent', a
     expect(html, route).toMatch(/<link rel="stylesheet" href="css\/sono\.css"/);
   }
 
-  const vectorIcon = await request.get('assets/sono-icon.svg');\n  expect(vectorIcon.ok()).toBeTruthy();\n  expect(vectorIcon.headers()['content-type']).toContain('image/svg+xml');\n  expect(vectorIcon.text()).toContain('<svg');\n
+  const vectorIcon = await request.get('assets/sono-icon.svg');
+  expect(vectorIcon.ok()).toBeTruthy();
+  expect(vectorIcon.headers()['content-type']).toContain('image/svg+xml');
+  expect(vectorIcon.text()).toContain('<svg');\n
   const appleIcon = await request.get('apple-touch-icon.png');
   expect(appleIcon.ok()).toBeTruthy();
   const appleBytes = await appleIcon.body();
