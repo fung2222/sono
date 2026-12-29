@@ -512,3 +512,17 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - CI run #52449086530, attempt 2, was still queued with no jobs allocated at the time of this audit. It targets `0c9496aee94433602e9b3767a937f1c139dbc9f2`; its runtime code and README match the current branch, while the later changes are documentation-only. Do not describe this run as passed until GitHub reports a completed successful result.
 - Rollback: revert the Round 34 handover/plan documentation commits only; no product-code rollback is applicable.
 - Next AI entry point: check the latest feature-branch CI status and diagnose why run #52449086530 remains queued. Then continue the release-readiness audit only where evidence supports it. Keep `main` and live Pages unchanged; do not merge/deploy. Android physical lock-screen behavior, iOS Safari Opus support, and real-device sleep-timer behavior remain final acceptance gates.
+
+
+### 2026-12-29 — Round 35: Traditional Chinese written-language quality gate
+- Added `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md` as the authoritative editorial standard for all user-visible Traditional Chinese copy.
+- Direction: natural modern written Traditional Chinese, appropriate Hong Kong Traditional Chinese vocabulary, no Cantonese colloquial grammar or conversational particles; tone should remain calm, gentle, concise and lightly poetic without becoming ornate or bureaucratic.
+- Defined preferred terminology and examples, including 選擇／按下／找不到／尚未／不會／此裝置, and warned against blind word-for-word replacement.
+- Defined a repeatable review gate covering HTML, JavaScript, JSON, dynamic errors, empty states, controls, accessibility labels and metadata; review grammar, semantics, punctuation, terminology consistency, brand tone and regression behavior.
+- Automation requirement: add a warning-oriented scan for known colloquial markers and terminology drift, with contextual review and documented allowlist for false positives. A keyword scan must not be represented as full grammar or semantic proofreading.
+- Initial read-only scan found Cantonese colloquial strings in README and visible copy across `index.html`, `worlds.html`, `ambience.html`, `wallpapers.js`, and `my-space.html` / `my-space.js`. Data descriptions in `data/worlds.json` and `data/audio.json` did not trigger the initial marker scan. This is only a preliminary lexical scan, not a complete grammar verdict.
+- No product copy, code, content data, assets, cache version or deployment was changed in this round. The next round should apply the style guide to all user-visible strings in a controlled pass, then add a maintainable automated warning check and regression tests.
+- Guide commit: `c186a67b67d0f3bf89aabccbd486b31e0b417aa7`.
+- CI for the preceding Round 34 documentation commit `2718f16` passed: run #52449403251, browser-smoke success. The preceding runtime/README code head `e570151cf7325bded17fceed578888d7840a4bf4` also passed run #52449093317: **37 passed, 0 failed**. New guide/docs commits require their own CI completion before being marked green.
+- Production baseline remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; no merge/deploy. Physical Android/iOS acceptance remains reserved for final release gate.
+- Next AI entry point: read the style guide first, inventory every user-visible Chinese string, revise into consistent written Traditional Chinese without changing behavior, add a contextual warning-based lint/test with a reviewed allowlist, then run the full browser suite. Keep main/live untouched until explicit approval.
