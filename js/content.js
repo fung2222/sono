@@ -66,6 +66,7 @@
         ['title', 'cn', 'file', 'mimeType', 'codec', 'licenseUrl', 'source', 'author', 'addedAt'].forEach(function (field) {
           if (typeof track[field] !== 'string' || !track[field]) fail('audio ' + track.id + ' missing ' + field);
         });
+        if (track.license !== 'CC0 1.0 Universal') fail('audio ' + track.id + ' must use verified CC0 1.0');
         if (track.codec !== 'opus' || track.loop !== true || typeof track.durationSec !== 'number') {
           fail('audio ' + track.id + ' has invalid playback metadata');
         }
