@@ -14,7 +14,7 @@
 <script>(function(){try{var t=localStorage.getItem('sono.theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();</script>
 </head>
 <body>
-<a class="skip" href="#main">跳去主要內容</a>
+<a class="skip" href="#main">前往主要內容</a>
 <header class="site-head">
   <a class="brand" href="index.html" aria-label="SONO WORLD 首頁"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-word">SONO WORLD</span></a>
   <nav class="top-nav" aria-label="主導覽">
@@ -33,7 +33,7 @@
 <div class="page-head">
   <p class="eyebrow">Ambience</p>
   <h1>環境聲</h1>
-  <p class="lead">六種錄製環境聲音 —— 只會喺你撳下播放後開始。</p>
+  <p class="lead">六種實地錄製的環境聲，按下播放鍵後即可聆聽。</p>
 </div>
 <section class="section" style="padding-top:26px">
   <div class="amb-grid" id="ambGrid"></div>
@@ -42,7 +42,7 @@
   <div class="player-card">
     <div class="player-visual">
       <img id="pvImg" src="assets/wallpapers/w009.jpg" alt="" decoding="async">
-      <div class="pv-text"><p class="cn" id="pvCn">揀一個世界</p><p class="en" id="pvEn">SELECT A WORLD</p></div>
+      <div class="pv-text"><p class="cn" id="pvCn">選擇一個世界</p><p class="en" id="pvEn">SELECT A WORLD</p></div>
     </div>
     <div class="player-body">
       <p class="player-status" id="pStatus" aria-live="polite">未播放</p>
@@ -61,7 +61,7 @@
         </select>
         <span class="stage-count" id="pCount" style="color:var(--mut)" aria-live="polite"></span>
       </div>
-      <p class="p-note">切換場景會先淡出上一個聲源，再播放新場景，唔會疊聲。睡眠計時到期後會用 30 秒慢慢淡出。</p>
+      <p class="p-note">切換場景時，系統會先淡出上一個聲源，再播放新的聲景，避免聲音重疊。睡眠計時結束時，音量會在 30 秒內逐漸降低。</p>
     </div>
   </div>
 </section>
