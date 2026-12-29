@@ -228,7 +228,7 @@ test('wallpaper search filters by title and category without changing the collec
   await expect(page.locator('#wpGrid .wp').first()).toBeVisible();
   expect(await page.locator('#wpGrid .wp').count()).toBeGreaterThan(0);
 
-  await page.locator('#wpSearch').fill('海洋');
+  await page.locator('#wpSearch').fill('ocean');
   await expect(page.locator('#wpGrid .wp').first()).toBeVisible();
   const labels = await page.locator('#wpGrid .wp-meta span').allTextContents();
   expect(labels.length).toBeGreaterThan(0);
