@@ -37,7 +37,3 @@ build/
 logo-proposals.html
 drafts/
 private/
-
-# Local Playwright HTTPS certificate (generated at test time)
-tests/dev-key.pem
-tests/dev-cert.pem
