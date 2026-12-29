@@ -321,7 +321,8 @@
   }
 
   audio.addEventListener('error', function () {
-    if (!audio.src) return;
+    // Ignore queued/synthetic error events unless the current resource exposes a MediaError.
+    if (!audio.src || !audio.error) return;
     state = 'stopped';
     lastError = '聲景音訊無法解碼或播放；請確認瀏覽器支援 Ogg Opus。';
     emit();
