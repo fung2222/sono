@@ -854,3 +854,11 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 2. Recheck PR #2 is Draft/Open/unmerged and production main unchanged.
 3. Prepare an isolated HTTPS preview only with separate explicit deployment approval.
 4. Then hand over the device checklist. No merge/deploy without explicit owner approval.
+
+
+### Release publication — 2026-12-29
+- Owner authorized merge and production publication before physical-device testing.
+- PR #2 squash-merged into `main`: merge commit `8030007aaae76eac6f47694d50b7b95bbdfba81a`; merged head `a10330059192f4a9ef12c67f8cb8a966d6c71a31`.
+- Exact-head browser CI passed before merge (Push #430 and PR #431).
+- GitHub Pages publication must be confirmed from the live site and updated SW cache v14. Do not assume the production browser has refreshed its cached assets until the deployed page and service worker are observed.
+- Next: owner tests the live app on their phone, focusing on both sound modes, mode persistence, lock-screen/background playback, audio interruption/recovery, sleep timer and audible loop transitions. Record practical defects and fix them directly; avoid expanding the process into redundant manual gates.
