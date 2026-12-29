@@ -78,6 +78,7 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   const tracks = await audioResponse.json();
   expect(tracks).toHaveLength(6);
   for (const track of tracks) {
+    expect(track.license).toBe('CC0 1.0 Universal');
     expect(track.codec).toBe('opus');
     expect(track.loop).toBe(true);
     expect(track.premium).toBe(false);
