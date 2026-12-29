@@ -372,3 +372,10 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - No merge/deploy; main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
 - Rollback: revert `f45b97c`, `936936d`, `5bdaeb0` in reverse order.
 - Next: validate CI, update evidence, continue release audit. Keep physical-device checks as release gates.
+
+
+#### Round 31 CI follow-up — test harness correction
+- The first CI attempt and retry reported 36 passed / 1 failed. The sole failure was the new background-throttle test observing the fade interval before its queued zero-delay expiry callback ran; this was a test scheduling race, not a demonstrated application failure.
+- Added a 1 ms Playwright clock advance after simulated resume events so the zero-delay callback is flushed before asserting exactly one 30-second fade interval. Test-only commit: `c89ed834f180bc89d7401b6d30874b270a3d9a7b`.
+- Fresh CI is required before accepting Round 31. Previous run #52445218597: https://github.com/fung2222/sono/actions/runs/52445218597
+- No production behavior, assets, data, cache version, `main`, or deployment changed in this correction.
