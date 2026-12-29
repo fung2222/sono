@@ -538,3 +538,10 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - No runtime behavior, content records, images, audio assets, licences, PWA cache version or production deployment changed. Text-only changes do not require a Service Worker cache bump.
 - Rollback: revert the Round 36 copy commits and lint/workflow commits in reverse chronological order. Preserve Round 35 style guide and the earlier application work.
 - Next: confirm the latest Actions run targets the final branch head and passes the copy lint plus full Playwright suite; inspect any lint hit as a contextual editorial issue, not by blind replacement. Continue a second semantic/grammar pass over all user-facing copy and dynamic error messages. Keep Android/iOS physical acceptance for the final consolidated gate. Do not merge or deploy.
+
+
+#### Round 36 CI follow-up — README residual wording
+- The first copy-lint run failed on README line 42 because the initial edit left a second colloquial phrase: 播放資料及來源記錄放喺. This was not a Playwright or application runtime failure; the new lint correctly caught remaining colloquial wording.
+- Corrected it to 播放資料及來源記錄存放於 in commit 97c213a620bd5a9427041b5069e50c53f5fc51f1. The earlier README correction had already changed 音檔放喺 to 音檔存放於.
+- CI run #52450733319 tested the preceding head 20a8402b82e96a14c03e2af9d08e82a769a21a5e and failed on that remaining phrase. It does not test the corrected commit. Require a fresh green run on the exact final head before claiming acceptance.
+- No application logic or runtime behavior changed. Continue to keep main and live untouched.
