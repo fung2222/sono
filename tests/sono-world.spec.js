@@ -416,6 +416,33 @@ test('sleep timer persists an absolute deadline and fades to stop after expiry',
 
 
 
+test('a new scene selected during sleep-expiry fade cancels the stale auto-stop', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-29T12:00:00Z') });
+  await page.goto('ambience.html', { waitUntil: 'networkidle' });
+  await page.evaluate(() => window.SonoAudio.play('ocean-dream'));
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+
+  await page.evaluate(() => window.SonoAudio.setSleep(0.001));
+  await page.clock.fastForward(60);
+  await page.evaluate(() => window.SonoAudio.play('forest-sanctuary'));
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+
+  const result = await page.evaluate(() => ({
+    state: window.SonoAudio.snapshot().state,
+    scene: window.SonoAudio.snapshot().scene,
+    sleepEndAt: window.SonoAudio.snapshot().sleepEndAt,
+    storedDeadline: localStorage.getItem('sono.sleep.endAt'),
+    source: window.SonoAudio.element.currentSrc
+  }));
+  expect(result.state).toBe('playing');
+  expect(result.scene).toBe('forest-sanctuary');
+  expect(result.sleepEndAt).toBe(0);
+  expect(result.storedDeadline).toBeNull();
+  expect(result.source).toContain('forest-sanctuary.opus');
+});
+
+
+
 test.describe('offline PWA acceptance', () => {
 test.use({ serviceWorkers: 'allow' });
 
