@@ -367,6 +367,30 @@ test('wallpaper preview dialog is labelled and restores focus to its opener', as
   await expect(opener).toBeFocused();
 });
 
+test('unfavoriting from preview refreshes the favorites filter after close', async ({ page }) => {
+  await page.goto('wallpapers.html', { waitUntil: 'networkidle' });
+  const firstCard = page.locator('#wpGrid .wp').first();
+  const id = await firstCard.locator('.wp-fav').getAttribute('data-fav');
+  await firstCard.locator('.wp-fav').click();
+  await page.locator('#chips [data-filter="favs"]').click();
+  const favoriteCard = page.locator('#wpGrid [data-open="' + id + '"]');
+  await expect(favoriteCard).toBeVisible();
+  await favoriteCard.click();
+
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const favorite = page.locator('#lbFav');
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true');
+  await favorite.click();
+  await expect(favorite).toHaveAttribute('aria-pressed', 'false');
+  await expect(dialog).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('#wpGrid .empty')).toContainText('尚未收藏任何桌布');
+  await expect(page.locator('#chips [data-filter="favs"]')).toBeFocused();
+});
+
 test('wallpaper preview arrow shortcuts do not hijack focused controls', async ({ page }) => {
   await page.goto('wallpapers.html', { waitUntil: 'networkidle' });
   await page.locator('#wpGrid .wp-open').first().click();
