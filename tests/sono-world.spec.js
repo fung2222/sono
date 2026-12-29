@@ -127,6 +127,7 @@ test('SPA navigation preserves the document and playing audio across routes and 
       src: window.SonoAudio.element.currentSrc
     };
   });
+  expect(initialAudio.snapshot.volume).toBeCloseTo(0.7, 2);
   expect(initialAudio.playing).toBe(true);
   expect(initialAudio.loop).toBe(true);
   expect(initialAudio.src).toContain('ocean-dream.opus');
