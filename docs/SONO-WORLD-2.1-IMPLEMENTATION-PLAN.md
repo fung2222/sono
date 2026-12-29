@@ -5,7 +5,7 @@
 - Scope: P0-1 to P0-3, P1-4 to P1-5, P2-6. Real-device testing is the final owner acceptance step.
 - This is the authoritative scope contract. Scope changes require explicit owner approval.
 
-> **Current execution status (Round 38, 2026-12-29):** implementation remains on `feat/sono-world-2.1`; latest verified head before this documentation-only round is `73e4bad909d3cf41afb84b650c8587a6af66e139`, CI run `52451568210` succeeded. Production `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`, and has not been merged or deployed. Current SW cache is `sono-world-v12`; data invariants are 6 worlds / 119 wallpapers / 6 CC0 Opus tracks. Read `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md` for the mandatory Traditional Chinese written-language standard. Android/iOS physical acceptance and deployed PWA/offline acceptance remain pending. Older batch notes below are implementation history, not necessarily current state.
+> **Current execution status (Round 41, 2026-12-29):** implementation remains on `feat/sono-world-2.1`; Round 40 HEAD `76af37f5dc20224bc425f1cd73f447f23369dad3` passed CI Run `52452717346`. Round 41 adds keyboard focus containment and focus restoration to the immersive-world dialog, plus an accessible description and Playwright regression test. Latest documentation head is `b8a0bf6396978138a1ca36eb40aea6d57d9f0037`; exact-head CI is pending. Production `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`, not merged or deployed. Current SW cache is `sono-world-v12`; data invariants are 6 worlds / 119 wallpapers / 6 CC0 Opus tracks. Read `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md` for the mandatory Traditional Chinese written-language standard. Android/iOS physical acceptance and deployed PWA/offline acceptance remain pending. Older batch notes below are implementation history, not necessarily current state.
 
 ## 1. Goals
 1. Preserve one audio session across the five existing sections.
@@ -491,3 +491,16 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - No playback engine, navigation, data, assets, cache, main or deployment changes. UI/accessibility text, lint scope and tests only.
 - Round 40 exact-head CI pending; previous Round 39 success is not evidence for this round.
 - Next: confirm exact-head CI; inspect modal focus management, dynamic aria state, keyboard and reduced-motion behavior. Consolidate physical Android/iOS and deployed PWA acceptance at the end. No merge/deploy without explicit approval.
+
+
+## Round 41 — Immersive dialog keyboard accessibility
+
+- Round 40 final source head `76af37f` passed CI Run `52452717346`.
+- Closed a keyboard accessibility gap in the immersive-world overlay: focus now remains inside the modal while open, wrapping from last to first on Tab and first to last on Shift+Tab. Escape closes the overlay and restores focus to its opener.
+- Added `aria-describedby="stageHint"` to associate the dynamic scene instruction / playback status with the dialog.
+- Added a Playwright test for initial focus, both wrap directions, Escape close and focus restoration.
+- Commits: `7dfb493` (focus trap), `0fe7308` (test), `7c86946` (dialog description). Handover commit: `b8a0bf6`.
+- Exact latest-head CI is pending; no pass claim until the run targets the final SHA and succeeds.
+- No playback logic, navigation, data, assets, Service Worker cache, production main or deployment changed. Main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
+- Rollback: revert `7c86946`, `0fe7308`, `7dfb493` in reverse order.
+- Next: validate exact-head CI, then audit route-change focus, live status announcements and reduced-motion behavior. Android/iOS and deployed PWA/offline checks remain final acceptance gates. Do not merge/deploy without explicit owner approval.
