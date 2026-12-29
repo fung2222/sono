@@ -22,7 +22,7 @@ for (const [route, label] of routes) {
         });
         page.on('requestfailed', request => failedRequests.push(request.url()));
         page.on('response', response => {
-          if (response.url().startsWith('http://127.0.0.1:4173/') && response.status() >= 400) {
+          if (response.url().startsWith('https://localhost:4173/') && response.status() >= 400) {
             badResponses.push(response.status() + ' ' + response.url());
           }
         });
@@ -352,4 +352,43 @@ test('service worker keeps the ambience route and Opus playback available offlin
 
   expect(pageErrors, 'offline route page errors').toEqual([]);
   expect(failedRequests, 'offline route failed requests').toEqual([]);
+});
+
+
+test('Service Worker precaches the app and supports offline SPA/audio navigation', async ({ page, context }) => {
+  const failedRequests = [];
+  page.on('requestfailed', request => failedRequests.push(request.url()));
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+
+  const cached = await page.evaluate(async () => {
+    const cache = await caches.open('sono-world-v9');
+    const keys = await cache.keys();
+    const urls = keys.map(request => new URL(request.url).pathname);
+    return {
+      routes: ['/', '/index.html', '/worlds.html', '/ambience.html', '/wallpapers.html', '/my-space.html'].every(path => urls.includes(path)),
+      content: urls.includes('/js/content.js') && urls.includes('/data/audio.json'),
+      audio: ['ocean-dream', 'forest-sanctuary', 'aurora-night', 'cosmic-silence', 'rainy-retreat', 'dreamscape'].every(id => urls.includes('/assets/audio/' + id + '.opus'))
+    };
+  });
+  expect(cached.routes).toBe(true);
+  expect(cached.content).toBe(true);
+  expect(cached.audio).toBe(true);
+
+  await context.setOffline(true);
+  await page.locator('#dailyPick a').click();
+  await expect(page.locator('#lb')).toBeVisible();
+  await page.locator('.top-nav a[href="ambience.html"]').click();
+  await expect(page.locator('.amb-card[data-scene="ocean-dream"]')).toBeVisible();
+  await page.locator('.amb-card[data-scene="ocean-dream"]').click();
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+  expect(await page.evaluate(() => window.SonoAudio.element.currentSrc)).toContain('ocean-dream.opus');
+
+  await page.goto('worlds.html', { waitUntil: 'networkidle' });
+  await expect(page.locator('#worldsGrid .wcard').first()).toBeVisible();
+  expect(failedRequests).toEqual([]);
+  await context.setOffline(false);
 });
