@@ -23,6 +23,7 @@
   var sleepEndAt = 0;
   var sleepDurationMs = 0;
   var lastError = '';
+  var playToken = 0;
 
   try {
     var savedVolumeRaw = localStorage.getItem('sono.volume');
@@ -121,6 +122,7 @@
   }
 
   function stopSourceNow() {
+    playToken++;
     cancelFade();
     try { audio.pause(); } catch (e) {}
     audio.removeAttribute('src');
@@ -214,8 +216,10 @@
 
   function play(sceneId) {
     if (!sceneId) return Promise.resolve(false);
+    var token = ++playToken;
     lastError = '';
     return manifestPromise.then(function (data) {
+      if (token !== playToken) return false;
       var track = data.audio.find(function (item) { return item.id === sceneId; });
       if (!track) throw new Error('找不到聲景音訊：' + sceneId);
       try { localStorage.setItem('sono.scene', sceneId); } catch (e) {}
@@ -224,6 +228,7 @@
       if (currentScene === sceneId && state === 'paused') {
         audio.volume = volume * fadeGain;
         return audio.play().then(function () {
+          if (token !== playToken) return false;
           state = 'playing';
           recordRecent(sceneId);
           emit();
@@ -233,6 +238,7 @@
 
       var transition = state === 'playing' ? fadeTo(0, 400) : Promise.resolve();
       return transition.then(function () {
+        if (token !== playToken) return false;
         cancelFade();
         try { audio.pause(); } catch (e) {}
         audio.removeAttribute('src');
@@ -244,17 +250,20 @@
         audio.load();
         setMediaMetadata(track);
         return audio.play();
-      }).then(function () {
+      }).then(function (played) {
+        if (token !== playToken || played === false) return false;
         state = 'playing';
         recordRecent(sceneId);
         fadeGain = 0;
         emit();
         return fadeTo(1, 600).then(function () {
+          if (token !== playToken) return false;
           emit();
           return true;
         });
       });
     }).catch(function (error) {
+      if (token !== playToken) return false;
       state = 'stopped';
       lastError = error && error.message ? error.message : '音訊載入失敗';
       audio.volume = 0;
@@ -264,7 +273,8 @@
   }
 
   function pause() {
-    if (state !== 'playing') return;
+    if (state !== 'playing' && state !== 'loading') return;
+    playToken++;
     cancelFade();
     try { audio.pause(); } catch (e) {}
     state = 'paused';
