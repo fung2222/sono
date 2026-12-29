@@ -144,11 +144,16 @@
           e.preventDefault(); first.focus();
         }
       } else if (e.key === 'Escape') { close(); }
-      else if (e.key === 'ArrowRight') { step(1); }
-      else if (e.key === 'ArrowLeft') { step(-1); }
-      else if (e.key === ' ' || e.code === 'Space') {
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        var active = document.activeElement;
+        var tag = (active && active.tagName) || '';
+        var editing = active && (active.isContentEditable || active.closest('[contenteditable="true"]'));
+        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && tag !== 'BUTTON' && !editing) {
+          step(e.key === 'ArrowRight' ? 1 : -1);
+        }
+      } else if (e.key === ' ' || e.code === 'Space') {
         var tag = (document.activeElement && document.activeElement.tagName) || '';
-        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'BUTTON') {
+        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && tag !== 'BUTTON') {
           e.preventDefault();
           var w2 = current();
           if (w2) window.SonoAudio.play(w2.id);
