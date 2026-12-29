@@ -473,6 +473,60 @@ test('sleep timer persists an absolute deadline and fades to stop after expiry',
 
 
 
+
+test('sleep timer reconciles an expired deadline after background timer throttling', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-29T12:00:00Z') });
+  await page.goto('ambience.html', { waitUntil: 'networkidle' });
+  await page.evaluate(() => window.SonoAudio.play('ocean-dream'));
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+
+  await page.evaluate(() => {
+    const nativeSetTimeout = window.setTimeout.bind(window);
+    let delayedFirstTimer = false;
+    window.setTimeout = function (callback, delay) {
+      if (!delayedFirstTimer && delay > 0 && delay < 1000) {
+        delayedFirstTimer = true;
+        return nativeSetTimeout(function () {}, 1000000);
+      }
+      return nativeSetTimeout.apply(window, arguments);
+    };
+    window.SonoAudio.setSleep(0.001);
+  });
+
+  await page.clock.runFor(100);
+  const overdue = await page.evaluate(() => ({
+    state: window.SonoAudio.snapshot().state,
+    remaining: window.SonoAudio.snapshot().sleepRemaining,
+    deadline: window.SonoAudio.snapshot().sleepEndAt
+  }));
+  expect(overdue.state).toBe('playing');
+  expect(overdue.remaining).toBe(0);
+  expect(overdue.deadline).toBeGreaterThan(0);
+
+  const fades = await page.evaluate(() => {
+    const nativeSetInterval = window.setInterval.bind(window);
+    let fadeIntervals = 0;
+    window.setInterval = function (callback, delay) {
+      if (delay === 30) fadeIntervals++;
+      return nativeSetInterval.apply(window, arguments);
+    };
+    document.dispatchEvent(new Event('visibilitychange'));
+    window.dispatchEvent(new Event('pageshow'));
+    window.dispatchEvent(new Event('focus'));
+    return fadeIntervals;
+  });
+  expect(fades).toBe(1);
+
+  await page.clock.runFor(30000);
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('stopped');
+  const after = await page.evaluate(() => ({
+    deadline: window.SonoAudio.snapshot().sleepEndAt,
+    source: window.SonoAudio.element.getAttribute('src')
+  }));
+  expect(after.deadline).toBe(0);
+  expect(after.source).toBeNull();
+});
+
 test('a new scene selected during sleep-expiry fade cancels the stale auto-stop', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-29T12:00:00Z') });
   await page.goto('ambience.html', { waitUntil: 'networkidle' });
