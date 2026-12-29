@@ -662,3 +662,16 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - A fresh workflow on the corrected exact HEAD is required. Do not claim acceptance until all browser tests pass.
 - No production code, audio assets, content data, licence metadata, Service Worker cache, main branch or deployment changed. No merge/deploy.
 - Next: verify exact-head CI; then resume the five-round audit only after green CI. Keep Android/iOS, lock-screen, background timer and installed/offline PWA checks for consolidated final acceptance.
+
+## 2026-12-29 — Accessibility continuation (Rounds 48–51)
+
+- R48: Added ambience scene-selection/playback/stop regression coverage. CI showed the test incorrectly expected no initial selection; the first scene is selected by default while playback is stopped.
+- R49: Improved the initial player button accessible name to「播放環境聲」.
+- R50: Audited all five primary HTML pages for zh-HK document language, viewport metadata, skip link, main landmark and one H1. No structural defect or code change was needed.
+- R51: Corrected the ambience initial-state assertion and expanded skip-link keyboard testing to all five primary pages.
+- Commits: R48 test 59f06fce1f167f33faf12597c44077ef828a4cf8; R49 6e6c274f87a448916d1a6e7ebdb6b23275594e44; R51 83cb39f960ca7196ec03fdb765fc14e5e45425d7.
+- Exact-head CI Run 52460714188 passed for 83cb39f960ca7196ec03fdb765fc14e5e45425d7: 44 browser tests passed; JavaScript syntax checks passed; Traditional Chinese copy marker scan passed for 20 files.
+- The failed run 52460356618 was caused by the incorrect initial-selection expectation in the new test, not an app regression. The corrected exact-head run is green.
+- No production main changes, merge, deployment, audio engine/data/assets/licence or Service Worker/cache changes. Main remains 570374a5e5f4bc33d8723aeb92c9b83ca857353d.
+- Rollback in reverse order: 83cb39f (test corrections and expanded skip-link coverage), 6e6c274 (player accessible label), 59f06fc (ambience scene test). Round 50 was audit-only.
+- Next AI entry point: check current branch HEAD and Actions before touching files. Continue only with a specific accessibility defect or useful regression gap; avoid duplicating existing coverage. Final acceptance still requires consolidated Android/iOS installed-PWA, offline navigation, background audio, lock-screen controls and sleep-timer checks. Do not merge or deploy without explicit owner approval.
