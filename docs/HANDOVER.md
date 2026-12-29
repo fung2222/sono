@@ -349,3 +349,10 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Main and production Pages remain untouched. Branch remains `feat/sono-world-2.1`. Physical Android lockscreen playback/pause for 3 minutes, iOS Safari Opus decode, and actual deployed HTTPS/offline acceptance remain the release gates. Do not merge/deploy until those device checks are recorded.
 
 - Follow-up rerun #52433720865 (attempt 2) also passed **28/28** in 20.1s after the docs update; confirms the same offline PWA acceptance remains stable. https://github.com/fung2222/sono/actions/runs/52433720865
+
+
+### 2026-12-29 — Round 21: current-head release-gate audit
+- Current-head rerun #52433720865 completed successfully: **28/28 passed**. https://github.com/fung2222/sono/actions/runs/52433720865. This confirms the offline-test lightbox close fix and latest documentation state; offline PWA test passed.
+- Confirmed GitHub `main` remains exactly at baseline `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; work remains isolated on `feat/sono-world-2.1` (head at audit: `814ed2665b6ac6615a3712c46fd6a6025174e10b`). No merge, Pages deployment, or production change was performed.
+- Added `docs/PHYSICAL-DEVICE-ACCEPTANCE.md` with Android Chrome lockscreen/3-minute playback, pause/resume, scene switch, sleep timer, offline checks and iOS Safari codec checks. Safari Ogg Opus requires iOS/Safari 18.4+; older versions must be reported before selecting another codec.
+- Remaining release gates are real-device Android lockscreen playback and iOS Safari decode (if iOS is a target), plus verification on the deployed HTTPS Pages origin. Keep main/live unchanged until those are recorded.
