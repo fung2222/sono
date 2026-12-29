@@ -93,12 +93,14 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   const swResponse = await request.get('sw.js');
   expect(swResponse.ok()).toBeTruthy();
   const swSource = await swResponse.text();
-  expect(swSource).toContain("sono-world-v11");
+  expect(swSource).toContain("sono-world-v12");
   expect(swSource).toContain("'js/router.js'");
   expect(swSource).toContain("'js/content.js'");
   expect(swSource).toContain("'data/audio.json'");
   expect(swSource).toContain("'assets/audio/ocean-dream.opus'");
   expect(swSource).toContain("ignoreSearch: true");
+  expect(swSource).not.toContain("skipWaiting");
+  expect(swSource).not.toContain("clients.claim");
   expect(swSource).toContain("k.startsWith('sono-world-') && k !== VERSION");
 });
 
@@ -500,7 +502,7 @@ test('Service Worker ignores colliding entries in unrelated origin caches', asyn
   const result = await page.evaluate(async () => ({
     foreignCodeExecuted: window.__foreignCacheExecuted === true,
     contentApiAvailable: !!window.SonoContent,
-    sonoCache: (await caches.keys()).includes('sono-world-v11')
+    sonoCache: (await caches.keys()).includes('sono-world-v12')
   }));
   expect(result.foreignCodeExecuted).toBe(false);
   expect(result.contentApiAvailable).toBe(true);
@@ -516,7 +518,7 @@ test('Service Worker precaches the app and supports offline SPA/audio navigation
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 
   const cached = await page.evaluate(async () => {
-    const cache = await caches.open('sono-world-v11');
+    const cache = await caches.open('sono-world-v12');
     const keys = await cache.keys();
     const urls = keys.map(request => new URL(request.url).pathname);
     return {
