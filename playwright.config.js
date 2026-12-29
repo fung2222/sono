@@ -5,14 +5,15 @@ module.exports = defineConfig({
   fullyParallel: true,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4173/',
+    baseURL: 'https://localhost:4173/',
     browserName: 'chromium',
     headless: true,
+    ignoreHTTPSErrors: true,
     trace: 'retain-on-failure'
   },
   webServer: {
-    command: 'python3 -m http.server 4173 --bind 127.0.0.1',
-    url: 'http://127.0.0.1:4173/index.html',
+    command: 'openssl req -x509 -newkey rsa:2048 -keyout tests/dev-key.pem -out tests/dev-cert.pem -days 1 -nodes -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" && node tests/https-server.js',
+    url: 'https://localhost:4173/index.html',
     reuseExistingServer: !process.env.CI,
     timeout: 15000
   }
