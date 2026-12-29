@@ -399,3 +399,13 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Verified GitHub directory counts: 6 Opus audio assets and 119 wallpaper image assets. The six audio filenames correspond to audio metadata and the Service Worker precache list. Content validation enforces 6 worlds / 119 wallpapers / 6 audio tracks, required provenance fields, Opus codec, CC0 1.0 and matching world/audio IDs.
 - README-only commit: `4158bf4bb43e37aeb7b0b9303bea11a81ea1aaac`. No runtime changes, no cache version bump required, no merge/deploy.
 - Next: check final-head CI and finish static path consistency audit for all page scripts, styles, manifest icons and Service Worker precache paths. Main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
+
+
+### Round 34 — five-page and PWA reference audit
+- Verified all local HTML `src`/`href` references on the five main pages resolve to tracked files; no broken local references found.
+- Verified manifest PWA icons (`icon-192.png`, `icon-512.png`) and Apple Touch Icon exist.
+- Compared Service Worker precache entries against the complete recursive Git tree (168 tracked files). All explicit file entries exist; `./` is the expected root navigation alias for `index.html`. Six Opus files, JSON data, page scripts, stylesheet and icons all have matching paths.
+- No CSS local `url(...)` references or concrete broken assets found. No runtime change, asset/data change, cache version bump, merge or deployment.
+- Audit baseline: `e570151cf7325bded17fceed578888d7840a4bf4`. Main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
+- CI #52449086530 attempt 2 was still queued with no jobs allocated; it targets `0c9496aee94433602e9b3767a937f1c139dbc9f2` (runtime code unchanged by subsequent docs-only commits). Check/diagnose before claiming green.
+- Next: diagnose queued CI, continue evidence-based release audit, and preserve final physical Android/iOS acceptance gates. Do not merge/deploy without explicit approval.
