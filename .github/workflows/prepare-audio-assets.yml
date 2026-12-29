@@ -40,6 +40,7 @@ jobs:
               path = Path(record['file'])
               assert path.is_file(), path
               assert path.stat().st_size < 1_000_000, (path, path.stat().st_size)
+              assert record['license'] == 'CC0 1.0 Universal'
               assert record['codec'] == 'opus'
               assert record['loop'] is True
               assert record['premium'] is False
