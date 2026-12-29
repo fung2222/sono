@@ -31,25 +31,32 @@
     controller = new AbortController();
     slides();
 
+    var signal = controller.signal;
     var wbox = document.getElementById('homeWorlds');
-    if (wbox) fetch('data/worlds.json', { cache: 'no-cache', signal: controller.signal }).then(function(r){ if (!r.ok) throw new Error(); return r.json(); }).then(function(worlds){
-      wbox.innerHTML = worlds.map(function(w){
-        return '<a class="world-card" href="worlds.html#' + esc(w.id) + '">' +
-          '<img src="' + esc(w.image) + '" alt="' + esc(w.cn) + '" loading="lazy" decoding="async">' +
-          '<span class="wc-body"><span class="wc-title">' + esc(w.title) + '</span><span class="wc-cn">' + esc(w.cn) + '</span></span>' +
-        '</a>';
-      }).join('');
-    }).catch(function(){ wbox.innerHTML = '<p class="empty">未能載入世界資料。</p>'; });
-
     var sbox = document.getElementById('homeStrip');
-    if (sbox) fetch('data/wallpapers.json', { cache: 'no-cache', signal: controller.signal }).then(function(r){ if (!r.ok) throw new Error(); return r.json(); }).then(function(items){
-      var seen = {}, picks = [];
-      items.forEach(function(it){ if (!seen[it.category] && it.category !== 'nature') { seen[it.category] = 1; picks.push(it); } });
-      if (picks.length < 8) picks = picks.concat(items.slice(0, 8 - picks.length));
-      sbox.innerHTML = picks.slice(0, 9).map(function(it){
-        return '<a href="wallpapers.html?f=' + esc(it.category) + '"><img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy" decoding="async"></a>';
-      }).join('');
-    }).catch(function(){ sbox.innerHTML = ''; });
+    if (wbox || sbox) window.SonoContent.load().then(function(data){
+      if (signal.aborted) return;
+      if (wbox) {
+        wbox.innerHTML = data.worlds.map(function(w){
+          return '<a class="world-card" href="worlds.html#' + esc(w.id) + '">' +
+            '<img src="' + esc(w.image) + '" alt="' + esc(w.cn) + '" loading="lazy" decoding="async">' +
+            '<span class="wc-body"><span class="wc-title">' + esc(w.title) + '</span><span class="wc-cn">' + esc(w.cn) + '</span></span>' +
+          '</a>';
+        }).join('');
+      }
+      if (sbox) {
+        var seen = {}, picks = [];
+        data.wallpapers.forEach(function(it){ if (!seen[it.category] && it.category !== 'nature') { seen[it.category] = 1; picks.push(it); } });
+        if (picks.length < 8) picks = picks.concat(data.wallpapers.slice(0, 8 - picks.length));
+        sbox.innerHTML = picks.slice(0, 9).map(function(it){
+          return '<a href="wallpapers.html?f=' + esc(it.category) + '"><img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy" decoding="async"></a>';
+        }).join('');
+      }
+    }).catch(function(error){
+      if (signal.aborted) return;
+      if (wbox) wbox.innerHTML = '<p class="empty">內容資料載入失敗：' + esc(error.message) + '</p>';
+      if (sbox) sbox.innerHTML = '<p class="empty">暫時未能載入精選桌布。</p>';
+    });
     return function(){ controller.abort(); if (t) clearInterval(t); };
   }
   window.SonoRoutes = window.SonoRoutes || {};
