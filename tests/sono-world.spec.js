@@ -753,3 +753,27 @@ test('Service Worker precaches the app and supports offline SPA/audio navigation
   await context.setOffline(false);
 });
 });
+
+test('ambience scene selection state stays in sync with playback and stop', async ({ page }) => {
+  await page.goto('ambience.html', { waitUntil: 'networkidle' });
+  const ocean = page.locator('.amb-card[data-scene="ocean-dream"]');
+  const forest = page.locator('.amb-card[data-scene="forest-sanctuary"]');
+
+  await expect(ocean).toHaveAttribute('aria-pressed', 'false');
+  await expect(forest).toHaveAttribute('aria-pressed', 'false');
+
+  await ocean.click();
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+  await expect(ocean).toHaveAttribute('aria-pressed', 'true');
+  await expect(forest).toHaveAttribute('aria-pressed', 'false');
+
+  await forest.click();
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().scene)).toBe('forest-sanctuary');
+  await expect(forest).toHaveAttribute('aria-pressed', 'true');
+  await expect(ocean).toHaveAttribute('aria-pressed', 'false');
+
+  await page.locator('#pStop').click();
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('stopped');
+  await expect(page.locator('#pStop')).toBeDisabled();
+  await expect(forest).toHaveAttribute('aria-pressed', 'true');
+});
