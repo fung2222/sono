@@ -33,6 +33,9 @@ jobs:
           node --check js/my-space.js
           node --check tests/sono-world.spec.js
           node --check playwright.config.js
+          node --check scripts/check-chinese-copy.mjs
+      - name: Check Traditional Chinese product copy
+        run: node scripts/check-chinese-copy.mjs
       - name: Install Playwright
         run: npm install --no-save @playwright/test
       - name: Install Chromium
