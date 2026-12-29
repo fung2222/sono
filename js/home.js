@@ -34,6 +34,7 @@
     var signal = controller.signal;
     var wbox = document.getElementById('homeWorlds');
     var sbox = document.getElementById('homeStrip');
+    var dailyBox = document.getElementById('dailyPick');
     if (wbox || sbox) window.SonoContent.load().then(function(data){
       if (signal.aborted) return;
       if (wbox) {
@@ -52,10 +53,20 @@
           return '<a href="wallpapers.html?f=' + esc(it.category) + '"><img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy" decoding="async"></a>';
         }).join('');
       }
+      if (dailyBox && data.wallpapers.length) {
+        var today = dateKey(new Date());
+        var dailyIndex = indexForDate(today, data.wallpapers.length);
+        var daily = data.wallpapers[dailyIndex];
+        dailyBox.innerHTML = '<a class="daily-card" href="wallpapers.html?open=' + esc(daily.id) + '" data-date="' + today + '" data-index="' + dailyIndex + '">' +
+          '<img src="' + esc(daily.image) + '" alt="' + esc(daily.title) + '" loading="lazy" decoding="async">' +
+          '<span class="daily-card-copy"><span class="eyebrow">TODAY · ' + today + '</span><h3>' + esc(daily.title) + '</h3><p>' + esc(categoryName(daily.category)) + ' · 9:16 直幅桌布</p><span class="daily-cta">查看今日推薦 →</span></span>' +
+        '</a>';
+      }
     }).catch(function(error){
       if (signal.aborted) return;
       if (wbox) wbox.innerHTML = '<p class="empty">內容資料載入失敗：' + esc(error.message) + '</p>';
       if (sbox) sbox.innerHTML = '<p class="empty">暫時未能載入精選桌布。</p>';
+      if (dailyBox) dailyBox.innerHTML = '<p class="empty">今日推薦暫時未能載入。</p>';
     });
     return function(){ controller.abort(); if (t) clearInterval(t); };
   }
