@@ -224,3 +224,9 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - The earlier failed run #52430531964 used the stale pre-generation manifest with Public Domain labels; it is superseded by the successful current-head run. Do not weaken CC0 validation.
 - SW v8, syntax checks and repeated route lifecycle tests pass. Main/live untouched.
 - Remaining physical gates: Android lockscreen playback and pause/resume after 3 minutes, iOS Safari Ogg Opus decode (Safari/iOS 18.4+), and deployed HTTPS offline behavior. Next: P1 wallpaper search, recent list max 10, deterministic daily pick.
+
+
+### 2026-12-29 — Round 14: Batch B browser verification
+- Final generated audio manifest/assets passed browser workflow #52430874057: 23/23 tests. Coverage includes SPA continuity/history, route lifecycle stress, responsive/theme matrix, content metadata, six Opus asset existence/size/codec metadata, and SW v8 precache assertions.
+- Previous failure was on pre-generation manifest commit `7acb3bd`; final generated commit `9b2879a` has all six CC0 labels and passed the asset workflow.
+- Remaining P1-4 features: wallpaper title/category search, recent playback history capped at 10, date-deterministic daily wallpaper recommendation. Add browser checks for these and real Opus playback. Physical Android/iOS validation remains outstanding.
