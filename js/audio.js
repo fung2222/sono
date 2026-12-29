@@ -25,7 +25,8 @@
   var lastError = '';
 
   try {
-    var savedVolume = Number(localStorage.getItem('sono.volume'));
+    var savedVolumeRaw = localStorage.getItem('sono.volume');
+    var savedVolume = savedVolumeRaw === null ? NaN : Number(savedVolumeRaw);
     if (Number.isFinite(savedVolume)) volume = Math.max(0, Math.min(1, savedVolume));
   } catch (e) {}
 
