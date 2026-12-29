@@ -757,3 +757,7 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - No content data, media assets, audio engine, licences, main branch or production deployment changed. Main baseline remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`. No merge/deploy.
 - Rollback in reverse order: revert the test commit, then the Service Worker cache-version commit. If this branch is eventually released, keep v13; do not roll the deployed cache namespace backward without a deliberate migration plan.
 - Next: inspect update/offline edge cases and release metadata; consolidate Android/iOS installed-PWA, offline, background audio, lock-screen and sleep-timer checks for final acceptance. Do not merge or deploy without explicit owner approval.
+
+
+### Round 57 CI scheduling note
+- The first documentation-triggered run targets the HANDOVER commit preceding the implementation-plan update. A fresh run on the final branch HEAD is required; cancelled intermediate runs do not count as test failures or acceptance.
