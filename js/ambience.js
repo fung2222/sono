@@ -44,7 +44,7 @@
   }
 
   var controller = null;
-  function listen(target, type, handler){ listen(target,type, handler, { signal: controller.signal }); }
+  function listen(target, type, handler){ target.addEventListener(type, handler, { signal: controller.signal }); }
   function mount(){
     controller = new AbortController();
     fetch('data/worlds.json', { cache: 'no-cache', signal: controller.signal }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(list){
@@ -57,7 +57,7 @@
       $('ambGrid').innerHTML = '<p class="empty">未能載入世界資料。<button class="btn" type="button" onclick="location.reload()">重試</button></p>';
     });
 
-    $('ambGrid'listen(),'click', function(ev){
+    listen($('ambGrid'),'click', function(ev){
       var b = ev.target.closest ? ev.target.closest('[data-scene]') : null;
       if (!b) return;
       var id = b.getAttribute('data-scene');
@@ -67,15 +67,15 @@
       else window.SonoAudio.play(id);
       paint();
     });
-    $('pPlay'listen(),'click', function(){
+    listen($('pPlay'),'click', function(){
       var snap = window.SonoAudio.snapshot();
       if (snap.state === 'stopped') window.SonoAudio.play(selScene || 'ocean-dream');
       else window.SonoAudio.toggle();
       paint();
     });
-    $('pStop'listen(),'click', function(){ window.SonoAudio.stop(); paint(); });
-    $('pVol'listen(),'input', function(e){ window.SonoAudio.setVolume(Number(e.target.value) / 100); });
-    $('pSleep'listen(),'change', function(e){ window.SonoAudio.setSleep(Number(e.target.value)); paint(); });
+    listen($('pStop'),'click', function(){ window.SonoAudio.stop(); paint(); });
+    listen($('pVol'),'input', function(e){ window.SonoAudio.setVolume(Number(e.target.value) / 100); });
+    listen($('pSleep'),'change', function(e){ window.SonoAudio.setSleep(Number(e.target.value)); paint(); });
     listen(document,'sono:audio', function(e){ paint(e.detail); });
     var volEl = $('pVol'); if (volEl) volEl.value = String(Math.round(window.SonoAudio.getVolume() * 100));
     return function(){ controller.abort(); };
