@@ -409,3 +409,15 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Audit baseline: `e570151cf7325bded17fceed578888d7840a4bf4`. Main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
 - CI #52449086530 attempt 2 was still queued with no jobs allocated; it targets `0c9496aee94433602e9b3767a937f1c139dbc9f2` (runtime code unchanged by subsequent docs-only commits). Check/diagnose before claiming green.
 - Next: diagnose queued CI, continue evidence-based release audit, and preserve final physical Android/iOS acceptance gates. Do not merge/deploy without explicit approval.
+
+
+### Round 35 — Traditional Chinese written-language quality gate
+- Added `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md` as the source of truth for user-visible Chinese copy.
+- Language standard: natural, modern written Traditional Chinese with Hong Kong-appropriate vocabulary; exclude Cantonese colloquial grammar and conversational particles. Preserve SONO's calm, gentle, concise and lightly poetic voice.
+- Standardized product terminology and examples; do not use blind word replacement. Rewrite by meaning and context.
+- Future implementation work: inventory every visible/dynamic Chinese string in HTML, JavaScript and JSON; revise all copy; add a warning-based colloquial-marker/terminology scan with documented contextual exceptions; include tests and run the full browser suite.
+- Automated marker scans are triage only, not complete grammar or semantic review. Review grammar, meaning, tone, punctuation and consistency manually.
+- Preliminary lexical scan identified colloquial copy in README and several user-facing pages/modules; worlds/audio data descriptions had no matches in this first marker set. Full editorial review remains outstanding.
+- No runtime, visible copy, content data, assets, cache version or deployment changed in Round 35. Guide commit `c186a67b67d0f3bf89aabccbd486b31e0b417aa7`; handover commit `71f9bb01eec691b3353324dff28d142adeb55bb0`.
+- Round 34 docs CI #52449403251 passed (browser-smoke success); current new documentation commits still require fresh CI.
+- Main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; no merge/deploy. Next AI must read the style guide first and complete a controlled full-site copy edit plus automated warning lint. Physical Android/iOS checks remain final acceptance gates.
