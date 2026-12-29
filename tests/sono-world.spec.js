@@ -583,6 +583,20 @@ test('procedural electronic mode loops in Web Audio and can switch back to sourc
   expect(recording.saved).toBe('recording');
 });
 
+test('sound mode preference is shared by Ambience and Worlds and survives reload', async ({ page }) => {
+  await page.goto('ambience.html', { waitUntil: 'networkidle' });
+  await page.locator('#pMode').selectOption('synth');
+  await page.locator('.top-nav a[href="worlds.html"]').click();
+  await page.locator('.wcard').first().click();
+  await expect(page.locator('#stageMode')).toHaveValue('synth');
+
+  await page.locator('#stageMode').selectOption('recording');
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.getMode())).toBe('recording');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('.wcard').first().click();
+  await expect(page.locator('#stageMode')).toHaveValue('recording');
+});
+
 test('audio exposes the active track while using a decoded looping buffer when supported', async ({ page }) => {
   await page.goto('ambience.html', { waitUntil: 'networkidle' });
   await page.locator('.amb-card[data-scene="ocean-dream"]').click();
