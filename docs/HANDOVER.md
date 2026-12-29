@@ -248,3 +248,11 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Test-only commit: 74ae83d2e16d25d9da5ee15d1159f333e627f241. New CI run is triggered by push; result must be checked before claiming the matrix passes.
 - No application source, media assets, production data, main branch, or live deployment changed.
 - Next: confirm CI result, then continue Batch A with explicit route lifecycle and persistent shared shell.
+
+
+### 2026-12-29 — Round 5 verification result
+- Corrected responsive assertions passed in GitHub Actions run #52426032994: **21 passed**, including all 20 route × viewport × theme combinations and the 6-world / 119-wallpaper invariant test.
+- Run URL: https://github.com/fung2222/sono/actions/runs/52426032994 (completed, success).
+- This is direct-entry/responsive smoke coverage only. SPA navigation, playback continuity, audio decoding, sleep timer, Media Session, and offline media precache remain untested/unimplemented.
+- No application source/assets/data or main/live deployment changed in this round.
+- Next: implement Batch A with explicit mount/dispose route modules and persistent app shell; add same-document/back-forward/audio-state acceptance before considering Batch A complete.
