@@ -69,5 +69,7 @@ jobs:
             echo "No generated audio changes."
           else
             git commit -m "assets: add six verified looped Opus ambiences"
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
