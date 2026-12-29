@@ -187,6 +187,15 @@
       if (ev.key === 'ArrowRight') stepLb(1);
       else if (ev.key === 'ArrowLeft') stepLb(-1);
     });
+    listen(window,'storage', function(ev){
+      if (ev.key !== FAV_KEY && ev.key !== null) return;
+      if (lb.open) {
+        paintFavs();
+        if (filter === 'favs') lb.setAttribute('data-refresh-favs', 'true');
+        return;
+      }
+      render();
+    });
     listen(window,'sono:theme', function(){ /* no-op: CSS handles theme */ });
     return function(){ controller.abort(); if (lb && lb.open && lb.close) lb.close(); };
   }
