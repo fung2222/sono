@@ -199,3 +199,14 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - GitHub Actions #52428340539 succeeded: **23/23 passed**. https://github.com/fung2222/sono/actions/runs/52428340539
 - Main/live untouched; no wallpaper/world data or audio assets changed. Live HTTPS/offline acceptance remains pending deployment.
 - Next: Batch B audio assets and engine. Verify CC0/public-domain source metadata, create six looped Opus files, then implement persistent native HTMLAudio + Media Session; physical iOS codec check remains a release gate.
+
+
+### 2026-12-29 — Rounds 12–15: CC0 audio and common content layer
+- Added a reproducible audio source manifest, FFmpeg loop-preparation script and dedicated GitHub Actions workflow. Handled Wikimedia 429 rate limiting with pacing/retries and rebased generated commits onto the latest branch.
+- Final six audio sources are all CC0 1.0 (initial two Public Domain candidates were replaced to honor the stricter project rule). `docs/AUDIO-CREDITS.md` records source, author, license URL and source date; unknown dates remain explicitly unknown.
+- Generated six crossfaded Ogg Opus loops, all below 1 MB: 474,283 / 406,805 / 605,216 / 671,853 / 399,942 / 545,599 bytes; 47–57s, 64 kbps stereo, 48 kHz. Generated asset commit `9b2879a`.
+- Replaced synthetic Web Audio with one persistent native HTMLAudio element, no overlapping sources, 400ms fade-out / 600ms fade-in, Media Session metadata and play/pause/stop handlers, local volume, absolute sleep deadline and 30-second expiry fade.
+- Added `js/content.js` shared loader/validation for 6 worlds, 119 wallpapers, 6 audio tracks. Added metadata keys to all three datasets; unknown existing wallpaper/world provenance is null rather than invented. All `premium` values remain false; audio validation enforces CC0 1.0.
+- Service Worker bumped to `sono-world-v8`, precaching content loader, audio manifest and six local Opus tracks; query routes use ignoreSearch fallback.
+- Browser run #52430531964 failed because it checked out the older audio manifest with two pre-replacement Public Domain candidates. The new CC0-only generation then succeeded and pushed `9b2879a`; rerun browser acceptance on current branch before accepting this batch.
+- Main/live untouched. Next: fresh browser validation, fix any playback or Media Session issue, then P1 wallpaper search/recent/daily recommendation. Real Android lockscreen and iOS Safari codec tests remain outstanding.
