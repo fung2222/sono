@@ -767,3 +767,10 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Exact-HEAD trigger confirmation: the previous workflow was associated with the prior handover SHA, not the current branch tip. Keep the final validation gate tied to the actual latest SHA reported by the branch API.
 
 - CI trigger sequencing note: this workflow integration has consistently reported the preceding commit SHA for rapid sequential documentation pushes. The next check must compare both branch tip and run SHA; if they differ, wait for the workflow triggered by the final push rather than accepting an older green run.
+
+
+### Round 57 test-fixture correction
+- The first exact-head run (`52465239376`, SHA `4eb236f315e48401c131bfddf427ee9dad98598b`) failed in the browser smoke matrix; JavaScript syntax and Traditional Chinese copy checks passed. The workflow step summary did not expose the failing assertion, so the root cause is not claimed as proven.
+- Hardened the legacy-cache setup: the test now opens a same-origin fixture page and awaits creation of `sono-world-v12` before navigating to the app page that registers the production Service Worker. This removes the known async `addInitScript` race from the test setup.
+- Test-only correction commit: `42e805d55096d85401f4e91604191ec79cf6ff59`. No runtime code or production behavior changed.
+- Require a fresh green CI on the exact final documentation HEAD before accepting Round 57. If it still fails, inspect the detailed Playwright failure output before making another change.
