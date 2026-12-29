@@ -545,3 +545,14 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Corrected it to 播放資料及來源記錄存放於 in commit 97c213a620bd5a9427041b5069e50c53f5fc51f1. The earlier README correction had already changed 音檔放喺 to 音檔存放於.
 - CI run #52450733319 tested the preceding head 20a8402b82e96a14c03e2af9d08e82a769a21a5e and failed on that remaining phrase. It does not test the corrected commit. Require a fresh green run on the exact final head before claiming acceptance.
 - No application logic or runtime behavior changed. Continue to keep main and live untouched.
+
+
+### 2026-12-29 — Round 37: Traditional Chinese semantic and sentence-flow pass
+- Reviewed the rewritten visible copy across all five main pages, 404 page, primary JavaScript modules, content JSON and the Traditional Chinese style guide. The lexical scan found no colloquial Cantonese grammar in product UI strings; matches in the style guide are intentional examples and are not in the lint scope.
+- Refined five sentences that were grammatically acceptable but mechanically repetitive or less natural in product context: world introduction, ambience introduction, wallpaper instruction, wallpaper empty state, and My Space empty state. Wording now favors concise written Traditional Chinese and avoids repetitive 「即可」 constructions.
+- Current copy examples: 「每個世界皆以全螢幕場景呈現。環境聲不會自動播放；按下「播放」後，便可開始聆聽。」; 「選擇桌布後，可放大預覽、收藏或下載。」
+- This is a text-only pass. No runtime logic, navigation, audio behavior, content inventory, media, licences, cache version, production main, merge or deployment changed.
+- Round 37 commits: `abacebd9cabfb774d48666409e2da42612ad0370`, `b9d6d139ee47b6b8bd940d1ea62773cefcdc6e2a`, `a9f9aff0b40a67b68e5c7faf53fa7d3b8102a663`, `cc6fb1298a156b873ce441136bac3d640c2f2e0a`, `f083a4580f3b93926631c1392a4b09a6f44a2f80`.
+- CI must be rechecked against the final branch head after this round's documentation commits. Earlier success on `49c6305` validates Round 36 only; do not use it as evidence for Round 37.
+- Rollback: revert the five Round 37 copy commits in reverse order; Round 36 lint and style guide remain intact.
+- Next: verify CI on final HEAD, then review the remaining text contextually for tone, clarity and consistency; only after that consider any visual or feature changes. Keep Android/iOS device tests for final consolidated acceptance. No merge/deploy without explicit approval.
