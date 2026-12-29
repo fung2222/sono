@@ -331,6 +331,30 @@ test('rapid scene changes and stop cannot resurrect stale audio requests', async
 });
 
 
+test('an error event without a current MediaError cannot poison active playback', async ({ page }) => {
+  await page.goto('ambience.html', { waitUntil: 'networkidle' });
+  await page.evaluate(() => window.SonoAudio.play('ocean-dream'));
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+
+  const result = await page.evaluate(() => {
+    const audio = window.SonoAudio.element;
+    const hadError = !!audio.error;
+    audio.dispatchEvent(new Event('error'));
+    return {
+      hadError,
+      mediaError: !!audio.error,
+      state: window.SonoAudio.snapshot().state,
+      scene: window.SonoAudio.snapshot().scene,
+      message: window.SonoAudio.snapshot().error
+    };
+  });
+  expect(result.hadError).toBe(false);
+  expect(result.mediaError).toBe(false);
+  expect(result.state).toBe('playing');
+  expect(result.scene).toBe('ocean-dream');
+  expect(result.message).toBe('');
+});
+
 test('a newer play request supersedes an in-progress manual stop fade', async ({ page }) => {
   await page.goto('ambience.html', { waitUntil: 'networkidle' });
   await page.evaluate(() => window.SonoAudio.play('ocean-dream'));
