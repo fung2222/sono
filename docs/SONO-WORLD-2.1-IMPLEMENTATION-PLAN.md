@@ -5,6 +5,8 @@
 - Scope: P0-1 to P0-3, P1-4 to P1-5, P2-6. Real-device testing is the final owner acceptance step.
 - This is the authoritative scope contract. Scope changes require explicit owner approval.
 
+> **Current execution status (Round 38, 2026-12-29):** implementation remains on `feat/sono-world-2.1`; latest verified head before this documentation-only round is `73e4bad909d3cf41afb84b650c8587a6af66e139`, CI run `52451568210` succeeded. Production `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`, and has not been merged or deployed. Current SW cache is `sono-world-v12`; data invariants are 6 worlds / 119 wallpapers / 6 CC0 Opus tracks. Read `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md` for the mandatory Traditional Chinese written-language standard. Android/iOS physical acceptance and deployed PWA/offline acceptance remain pending. Older batch notes below are implementation history, not necessarily current state.
+
 ## 1. Goals
 1. Preserve one audio session across the five existing sections.
 2. Replace synthetic audio with six provenance-verified recorded loops.
@@ -461,3 +463,11 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - CI on final HEAD: pending; the previous passing run was for Round 36 head `49c6305`, not this round.
 - Next: validate exact final HEAD through CI; continue editorial consistency review. Final Android/iOS physical acceptance remains pending. No merge/deploy until explicit approval.
 - Rollback: revert the five Round 37 copy commits in reverse chronological order.
+
+
+## Round 38 — Handover and implementation-plan reconciliation
+- Updated the handover's opening status summary to reflect the current SPA, persistent native audio, 6/119/6 data invariants, SW v12, Chinese copy gate, exact CI evidence and no-merge/no-deploy rule.
+- Marked initial redesign architecture, Web Audio, early PWA behavior, first browser/live tests and obsolete limitations as historical snapshots. Their historical details are retained for traceability, but must not be used as current-state instructions.
+- Added the same current-state warning to this implementation plan. The original main baseline and original plan scope remain unchanged.
+- Documentation-only; no runtime, asset, data or production change. Current CI evidence is Round 37 run #52451568210; a new CI run will be triggered by these documentation commits.
+- Next: review dynamic error/accessibility strings and copy-lint coverage; then consolidate final physical Android/iOS and deployed PWA/offline acceptance. Do not merge/deploy without explicit approval.
