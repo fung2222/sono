@@ -270,3 +270,8 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 ### 2026-12-29 — Round 22: preview requirement for physical testing
 - Physical acceptance checklist now explicitly requires an isolated HTTPS preview of `feat/sono-world-2.1`; the current production Pages URL still serves unchanged `main` and cannot validate 2.1.
 - No deployment or Pages setting changed. Do not overwrite production to create a test URL; establish a separate preview origin first.
+
+
+### 2026-12-29 — Round 23: latest head CI green
+- Latest branch-head run #52434222975 passed **28/28** after documentation changes: https://github.com/fung2222/sono/actions/runs/52434222975.
+- Main remains baseline SHA `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; no merge/deploy. Physical tests still require a separate HTTPS preview origin.
