@@ -147,13 +147,22 @@
   }
 
   function scheduleSleep() {
-    if (sleepTimer) clearTimeout(sleepTimer);
-    if (sleepTick) clearInterval(sleepTick);
-    if (!sleepEndAt) return;
+    if (!sleepEndAt) {
+      if (sleepTimer) clearTimeout(sleepTimer);
+      if (sleepTick) clearInterval(sleepTick);
+      sleepTimer = null;
+      sleepTick = null;
+      return;
+    }
 
     var remaining = sleepEndAt - Date.now();
+    if (remaining <= 0 && sleepExpiryStarted) return;
+    if (sleepTimer) clearTimeout(sleepTimer);
+    if (sleepTick) clearInterval(sleepTick);
+    sleepTimer = null;
+    sleepTick = null;
+
     if (remaining <= 0) {
-      if (sleepExpiryStarted) return;
       sleepExpiryStarted = true;
       sleepTimer = setTimeout(function () {
         sleepTimer = null;
