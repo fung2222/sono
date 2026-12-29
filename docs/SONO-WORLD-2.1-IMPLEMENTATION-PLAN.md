@@ -931,3 +931,9 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - Implemented a shared SVG brand mark for favicon, page-header mark and PWA manifest; changed homepage hero title to two lines and bumped SW cache to `sono-world-v15` with the SVG in precache.
 - Updated PWA automated assertions for the vector manifest icon. Legacy PNG assets remain for compatibility; matching Apple touch PNG and separately packaged Android TWA/Play listing icon remain outside this change and must not be reported as updated.
 - Next: verify exact-head CI and Pages deployment, then owner checks title proportions and installed icon on a physical device.
+
+
+### 2026-12-29 — Hero title alignment correction
+- Corrected malformed escaped-newline CSS from the previous title implementation.
+- WORLD is now rendered as five decorative glyph spans in a full-width flex row, so its first and last letters align with the SONO line edges. Accessible heading label remains “SONO WORLD”.
+- Verify CI/Pages and visual proportions at mobile and desktop widths before closing the item.

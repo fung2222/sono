@@ -1027,3 +1027,10 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Bumped Service Worker cache to `sono-world-v15` and precached the new SVG asset.
 - Legacy PNG icon files and Apple touch icon remain for compatibility; iOS home-screen artwork still needs a matching raster export. The separately packaged Android Play/TWA launcher icon is not stored in this website repository and is not changed by this commit.
 - Pending exact-head browser CI and Pages deployment, plus physical-device review. No audio, content, data or playback logic changed.
+
+
+### 2026-12-29 — Hero title alignment correction
+- Follow-up inspection found the prior hero-title CSS had literal escaped newline characters between child selectors, preventing the SONO/WORLD-specific rules from being parsed as intended.
+- Corrected the stylesheet with real rule boundaries and changed WORLD to five individual decorative glyph spans distributed with flex spacing across the SONO title width. This makes the two visible lines align by their left and right edges rather than relying on fragile text justification.
+- Kept the accessible heading name “SONO WORLD”; no other page content or audio behavior changed.
+- Pending exact-head browser CI and Pages deployment, followed by visual review on narrow and wide screens.
