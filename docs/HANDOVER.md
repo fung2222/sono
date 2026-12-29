@@ -977,3 +977,14 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - The content-invariant test now checks every unique curated wallpaper image path using HTTP HEAD, in addition to checking all six Opus audio files and metadata.
 - GitHub Pages build and deploy Run #872 for the same SHA succeeded.
 - The only observed workflow warning was the upstream Node.js 20 deprecation notice for GitHub-hosted actions; it did not fail the workflow. Review action runtime upgrades in a future maintenance pass rather than mixing them into the current product release.
+
+
+### 2026-12-29 — GitHub Actions runtime maintenance
+- Verified the previous main browser workflow and Pages deployment had both completed successfully on SHA `af10b4fc522fb16c3b1366ae6a1b108d3a0a8854`: browser smoke Run #441 and Pages Run #874.
+- Investigated the previously observed Node.js 20 deprecation warning. The workflow used `actions/checkout@v4` and `actions/setup-node@v4`, whose action runtimes were responsible for the warning; the project test runtime remains explicitly Node.js 20.
+- Checked the official action release metadata and tagged `action.yml` files: `actions/checkout@v7.0.1` and `actions/setup-node@v7.2.0` both declare `runs.using: node24`.
+- Updated only `.github/workflows/sono-world-browser.yml` to use those exact stable action versions. Kept the project test runtime at Node.js 20 to avoid changing application/test compatibility assumptions.
+- Workflow-only commit: `4d3d313f5bf3ad5bf7d62a3b9b10e73ebe56e45d`.
+- Exact-head browser CI Run #? and Pages deployment Run #? were queued at the time of this entry; check both against the final documentation-updated main SHA before declaring this maintenance round complete.
+- No application source, data, visual/audio assets, audio metadata, Service Worker cache version, or product behavior changed.
+- Next: verify browser CI and Pages deployment for the final main SHA; if successful, retain this Node 24 action-runtime setup and continue only with concrete defects or maintenance findings. Real-device sound acceptance remains the owner's task; sound redesign remains deferred.
