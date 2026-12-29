@@ -286,6 +286,21 @@ test('wallpaper search filters by title and category without changing the collec
   expect(await request.get('data/wallpapers.json').then(r => r.json()).then(a => a.length)).toBe(119);
 });
 
+test('audio controls expose clear accessible labels and safe playback status', async ({ page }) => {
+  await page.goto('ambience.html', { waitUntil: 'networkidle' });
+
+  await expect(page.locator('#pPlay')).toHaveAttribute('aria-label', '播放環境聲');
+  await expect(page.locator('#pStop')).toHaveAttribute('aria-label', '停止環境聲');
+
+  await page.locator('.amb-card[data-scene="ocean-dream"]').click();
+  await page.locator('#pPlay').click();
+  await expect(page.locator('#pPlay')).toHaveAttribute('aria-label', '暫停環境聲');
+
+  await page.goto('worlds.html', { waitUntil: 'networkidle' });
+  await page.locator('#worldsGrid .wcard').first().click();
+  await expect(page.locator('#stagePlay')).toHaveAttribute('aria-label', '播放環境聲');
+});
+
 test('rapid scene changes and stop cannot resurrect stale audio requests', async ({ page }) => {
   await page.goto('ambience.html', { waitUntil: 'networkidle' });
 
