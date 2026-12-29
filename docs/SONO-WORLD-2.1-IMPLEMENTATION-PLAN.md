@@ -882,3 +882,10 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - Audited content counts, unique IDs, all referenced media paths and local HTML links: no missing references found (6 worlds, 119 wallpapers, 6 audio tracks, 131 referenced media files).
 - Enabled browser smoke workflow on `main` pushes and manual dispatch, in addition to the feature branch and PR triggers.
 - Sound redesign is deferred; preserve the six current CC0 source tracks and their provenance until a future owner-approved replacement has its rights verified.
+
+
+### 2026-12-29 — Final post-maintenance verification
+- Added automated existence checks for every unique curated wallpaper image reference.
+- Main SHA `f4c65f9db5dc63bcf0f98aae281855014bb9cab6`: browser smoke Run #439 passed **55 tests**; syntax and Traditional Chinese copy checks passed.
+- GitHub Pages build/deploy Run #872 succeeded for the same SHA.
+- A Node.js 20 deprecation notice was emitted by upstream GitHub Actions; no test failure resulted.
