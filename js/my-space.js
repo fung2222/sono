@@ -19,7 +19,7 @@
     var f = favs(), its = items.filter(function(x){ return f.indexOf(x.id) >= 0; });
     $('favCount').textContent = its.length + ' 張';
     var box = $('favPreview');
-    if (!its.length) { box.innerHTML = '<div class="empty" style="grid-column:1/-1">尚未收藏桌布。前往「WALLPAPERS」並按下心形圖示，即可查看收藏。 <a class="btn" href="wallpapers.html">查看桌布</a></div>'; return; }
+    if (!its.length) { box.innerHTML = '<div class="empty" style="grid-column:1/-1">尚未收藏桌布。前往「WALLPAPERS」，按下桌布上的心形圖示後，收藏內容便會顯示於此。 <a class="btn" href="wallpapers.html">查看桌布</a></div>'; return; }
     box.innerHTML = its.slice(0, 8).map(function(it){
       return '<a href="wallpapers.html?f=favs" aria-label="' + esc(it.title) + '"><img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy"></a>';
     }).join('');
