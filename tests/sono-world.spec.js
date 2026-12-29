@@ -57,6 +57,34 @@ for (const [route, label] of routes) {
   }
 }
 
+
+test('HOME SONO WORLD wordmark aligns on mobile and desktop', async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('index.html', { waitUntil: 'networkidle' });
+    const geometry = await page.evaluate(() => {
+      const title = document.querySelector('.hero-title');
+      const main = document.querySelector('.hero-title-main');
+      const sub = document.querySelector('.hero-title-sub');
+      const mainStyle = getComputedStyle(main);
+      const subStyle = getComputedStyle(sub);
+      const a = main.getBoundingClientRect();
+      const b = sub.getBoundingClientRect();
+      return {
+        mainLeft: a.left, mainRight: a.right,
+        subLeft: b.left, subRight: b.right,
+        mainFont: parseFloat(mainStyle.fontSize),
+        subFont: parseFloat(subStyle.fontSize),
+        titleVisible: title.getBoundingClientRect().width > 0
+      };
+    });
+    expect(geometry.titleVisible).toBe(true);
+    expect(Math.abs(geometry.mainLeft - geometry.subLeft), 'wordmark left edges align').toBeLessThanOrEqual(1);
+    expect(Math.abs(geometry.mainRight - geometry.subRight), 'wordmark right edges align').toBeLessThanOrEqual(1);
+    expect(geometry.subFont / geometry.mainFont).toBeCloseTo(0.55, 2);
+  }
+});
+
 test('content invariants remain six worlds and 119 wallpapers', async ({ request }) => {
   const worldsResponse = await request.get('data/worlds.json');
   const wallpapersResponse = await request.get('data/wallpapers.json');
@@ -112,7 +140,7 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   const swResponse = await request.get('sw.js');
   expect(swResponse.ok()).toBeTruthy();
   const swSource = await swResponse.text();
-  expect(swSource).toContain("sono-world-v14");
+  expect(swSource).toContain("sono-world-v15");
   expect(swSource).toContain("'js/router.js'");
   expect(swSource).toContain("'js/content.js'");
   expect(swSource).toContain("'data/audio.json'");
@@ -895,7 +923,7 @@ test('PWA manifest, primary-page metadata and icon dimensions are consistent', a
   const vectorIcon = await request.get('assets/sono-icon.svg');
   expect(vectorIcon.ok()).toBeTruthy();
   expect(vectorIcon.headers()['content-type']).toContain('image/svg+xml');
-  expect(vectorIcon.text()).toContain('<svg');
+  expect(await vectorIcon.text()).toContain('<svg');
 
   const appleIcon = await request.get('apple-touch-icon.png');
   expect(appleIcon.ok()).toBeTruthy();
@@ -931,7 +959,7 @@ test('Service Worker ignores colliding entries in unrelated origin caches', asyn
   const result = await page.evaluate(async () => ({
     foreignCodeExecuted: window.__foreignCacheExecuted === true,
     contentApiAvailable: !!window.SonoContent,
-    sonoCache: (await caches.keys()).includes('sono-world-v14')
+    sonoCache: (await caches.keys()).includes('sono-world-v15')
   }));
   expect(result.foreignCodeExecuted).toBe(false);
   expect(result.contentApiAvailable).toBe(true);
@@ -993,7 +1021,7 @@ test('Service Worker precaches the app and supports offline SPA/audio navigation
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 
   const cached = await page.evaluate(async () => {
-    const cache = await caches.open('sono-world-v14');
+    const cache = await caches.open('sono-world-v15');
     const keys = await cache.keys();
     const urls = keys.map(request => new URL(request.url).pathname);
     return {

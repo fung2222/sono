@@ -1036,3 +1036,13 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Pending exact-head browser CI and Pages deployment, followed by visual review on narrow and wide screens.
 
 - CI follow-up: the first icon assertion update contained one literal escaped newline in the test file, caught by the JavaScript syntax gate before browser tests ran. Replaced it with a real line break; rerun is pending on the latest commit.
+
+
+## 2026-12-29 — SONO WORLD wordmark responsive verification follow-up
+
+- Current production HEAD: `2a2f03efeac8fd57abd61f5332912ec00230a21a`; Pages deployment #886 succeeded for this SHA.
+- HOME wordmark markup uses SONO as the main line and WORLD as five distributed glyphs. CSS sets WORLD to 0.55 of SONO's font size and stretches both line boxes to the same width.
+- Responsive CSS review: title uses `clamp(54px,12vw,100px)`, centered intrinsic width with a 20px viewport-side safety margin; mobile hero reserves bottom-tab space and desktop uses the same centered wordmark geometry.
+- Browser CI #453 on this HEAD: syntax and Traditional Chinese checks passed; Playwright reported 51 passed / 4 failed. The four failures are stale PWA assertions after the cache version was intentionally bumped from v14 to v15, plus the SVG response assertion forgot to await Playwright's async `text()` method. They are test maintenance defects, not evidence of a wordmark layout failure.
+- Follow-up commit updates those assertions and adds explicit 390×844 mobile and 1280×900 desktop wordmark geometry checks (left/right edges within 1 CSS px; WORLD font size 0.55× SONO). Re-run exact-HEAD CI and Pages deployment before claiming automated acceptance.
+- Remaining icon scope: the header brand mark and favicon use `assets/sono-icon.svg`; Apple touch icon remains the existing PNG and the manifest currently advertises SVG only. Do not claim all install surfaces use one identical raster asset yet.
