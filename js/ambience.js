@@ -43,8 +43,11 @@
     var c = $('pCount'); if (c) c.textContent = snap.sleepRemaining > 0 ? ('睡眠計時 ' + fmtLeft(snap.sleepRemaining)) : '';
   }
 
-  document.addEventListener('DOMContentLoaded', function(){
-    fetch('data/worlds.json', { cache: 'no-cache' }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(list){
+  var controller = null;
+  function listen(target, type, handler){ listen(target,type, handler, { signal: controller.signal }); }
+  function mount(){
+    controller = new AbortController();
+    fetch('data/worlds.json', { cache: 'no-cache', signal: controller.signal }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(list){
       worlds = list;
       var last = null; try { last = localStorage.getItem('sono.scene'); } catch (e) {}
       selScene = (last && world(last)) ? last : (worlds[0] ? worlds[0].id : null);
@@ -54,7 +57,7 @@
       $('ambGrid').innerHTML = '<p class="empty">未能載入世界資料。<button class="btn" type="button" onclick="location.reload()">重試</button></p>';
     });
 
-    $('ambGrid').addEventListener('click', function(ev){
+    $('ambGrid'listen(),'click', function(ev){
       var b = ev.target.closest ? ev.target.closest('[data-scene]') : null;
       if (!b) return;
       var id = b.getAttribute('data-scene');
@@ -64,16 +67,23 @@
       else window.SonoAudio.play(id);
       paint();
     });
-    $('pPlay').addEventListener('click', function(){
+    $('pPlay'listen(),'click', function(){
       var snap = window.SonoAudio.snapshot();
       if (snap.state === 'stopped') window.SonoAudio.play(selScene || 'ocean-dream');
       else window.SonoAudio.toggle();
       paint();
     });
-    $('pStop').addEventListener('click', function(){ window.SonoAudio.stop(); paint(); });
-    $('pVol').addEventListener('input', function(e){ window.SonoAudio.setVolume(Number(e.target.value) / 100); });
-    $('pSleep').addEventListener('change', function(e){ window.SonoAudio.setSleep(Number(e.target.value)); paint(); });
-    document.addEventListener('sono:audio', function(e){ paint(e.detail); });
+    $('pStop'listen(),'click', function(){ window.SonoAudio.stop(); paint(); });
+    $('pVol'listen(),'input', function(e){ window.SonoAudio.setVolume(Number(e.target.value) / 100); });
+    $('pSleep'listen(),'change', function(e){ window.SonoAudio.setSleep(Number(e.target.value)); paint(); });
+    listen(document,'sono:audio', function(e){ paint(e.detail); });
     var volEl = $('pVol'); if (volEl) volEl.value = String(Math.round(window.SonoAudio.getVolume() * 100));
-  });
+    return function(){ controller.abort(); };
+  }
+  window.SonoRoutes = window.SonoRoutes || {};
+  window.SonoRoutes.ambience = { mount: mount };
+  if (!window.SonoRouter || !window.SonoRouter.isNavigating) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
+    else mount();
+  }
 })();
