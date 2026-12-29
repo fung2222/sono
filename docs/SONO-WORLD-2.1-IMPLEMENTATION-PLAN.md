@@ -443,3 +443,9 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 5. Do not merge or deploy until the user explicitly approves.
 
 **Rollback:** revert the Round 36 copy, lint and workflow commits in reverse chronological order. Retain the Round 35 style guide.
+
+
+### Round 36 CI follow-up — lint finding corrected
+- Copy lint correctly caught a second colloquial phrase in README (播放資料及來源記錄放喺) after the first README correction. Fixed to 播放資料及來源記錄存放於 in 97c213a620bd5a9427041b5069e50c53f5fc51f1.
+- Run #52450733319 failed on the previous head 20a8402b82e96a14c03e2af9d08e82a769a21a5e; this is a confirmed lint finding, not a browser test failure. A new run on the corrected head is required.
+- No runtime changes, no cache bump, no merge/deploy. Main remains 570374a5e5f4bc33d8723aeb92c9b83ca857353d.
