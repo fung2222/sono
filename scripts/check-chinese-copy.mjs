@@ -14,6 +14,7 @@ const files = [
   'wallpapers.html',
   'my-space.html',
   'js/app.js',
+  'js/router.js',
   'js/audio.js',
   'js/content.js',
   'js/home.js',
