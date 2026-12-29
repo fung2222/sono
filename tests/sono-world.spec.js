@@ -77,7 +77,7 @@ test('SPA navigation preserves the document and playing audio across routes and 
   await page.evaluate(() => { window.__sonoDocumentMarker = 'same-document'; });
 
   await page.locator('.top-nav a[href="ambience.html"]').click();
-  await expect(page).toHaveURL(/ambience\\.html$/);
+  await expect(page).toHaveURL(/ambience\.html$/);
   await expect(page.locator('.top-nav a[aria-current="page"]')).toHaveText('AMBIENCE');
   await expect(page.locator('.amb-card').first()).toBeVisible();
   await page.locator('.amb-card').first().click();
@@ -89,7 +89,7 @@ test('SPA navigation preserves the document and playing audio across routes and 
   });
 
   await page.locator('.top-nav a[href="wallpapers.html"]').click();
-  await expect(page).toHaveURL(/wallpapers\\.html$/);
+  await expect(page).toHaveURL(/wallpapers\.html$/);
   await expect(page.locator('#wpGrid .wp').first()).toBeVisible();
   await expect.poll(() => page.evaluate(() => ({
     marker: window.__sonoDocumentMarker,
@@ -104,18 +104,18 @@ test('SPA navigation preserves the document and playing audio across routes and 
   });
 
   await page.locator('.top-nav a[href="my-space.html"]').click();
-  await expect(page).toHaveURL(/my-space\\.html$/);
+  await expect(page).toHaveURL(/my-space\.html$/);
   await expect(page.locator('#favCount')).toBeVisible();
   expect(await page.evaluate(() => window.__sonoDocumentMarker)).toBe('same-document');
   expect(await page.evaluate(() => window.SonoAudio === window.__sonoAudioRef)).toBe(true);
 
   await page.goBack();
-  await expect(page).toHaveURL(/wallpapers\\.html$/);
+  await expect(page).toHaveURL(/wallpapers\.html$/);
   await expect(page.locator('#wpGrid')).toBeVisible();
   expect(await page.evaluate(() => window.__sonoDocumentMarker)).toBe('same-document');
 
   await page.goForward();
-  await expect(page).toHaveURL(/my-space\\.html$/);
+  await expect(page).toHaveURL(/my-space\.html$/);
   await expect(page.locator('#favCount')).toBeVisible();
   expect(await page.evaluate(() => window.SonoAudio === window.__sonoAudioRef)).toBe(true);
   expect(pageErrors, 'uncaught SPA navigation errors').toEqual([]);
