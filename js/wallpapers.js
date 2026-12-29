@@ -105,8 +105,11 @@
       history.replaceState(null, '', location.pathname + q);
     }
   }
-  document.addEventListener('DOMContentLoaded', function(){
-    fetch('data/wallpapers.json', { cache: 'no-cache' }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(data){
+  var controller = null;
+  function listen(target, type, handler){ target.addEventListener(type, handler, { signal: controller.signal }); }
+  function mount(){
+    controller = new AbortController();
+    fetch('data/wallpapers.json', { cache: 'no-cache', signal: controller.signal }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(data){
       items = data || [];
       var params = new URLSearchParams(location.search);
       var f = params.get('f'); if (f && CATS.some(function(c){ return c[0] === f; })) filter = f;
@@ -115,27 +118,34 @@
       grid.innerHTML = '<div class="empty">未能載入桌布資料（' + (navigator.onLine ? '網絡或檔案問題' : '似乎離線') + '）。<br><button class="btn" type="button" onclick="location.reload()">重試</button></div>';
     });
 
-    chips.addEventListener('click', function(ev){
+    listen(chips,'click', function(ev){
       var b = ev.target.closest ? ev.target.closest('[data-filter]') : null;
       if (b) setFilter(b.getAttribute('data-filter'));
     });
-    grid.addEventListener('click', function(ev){
+    listen(grid,'click', function(ev){
       var t = ev.target;
       if (!t.closest) return;
       var f = t.closest('[data-fav]'); if (f) { toggleFav(f.getAttribute('data-fav')); if (filter === 'favs') render(); return; }
       var o = t.closest('[data-open]'); if (o) { openLb(o.getAttribute('data-open')); return; }
       var fl = t.closest('[data-filter]'); if (fl) setFilter(fl.getAttribute('data-filter'));
     });
-    $('lbClose').addEventListener('click', closeLb);
-    $('lbPrev').addEventListener('click', function(){ stepLb(-1); });
-    $('lbNext').addEventListener('click', function(){ stepLb(1); });
-    $('lbFav').addEventListener('click', function(){ if (cur >= 0) { toggleFav(list[cur].id); if (filter === 'favs') { /* keep open on the item */ } } });
-    lb.addEventListener('click', function(ev){ if (ev.target === lb) closeLb(); });
-    document.addEventListener('keydown', function(ev){
+    listen($('lbClose'),'click', closeLb);
+    listen($('lbPrev'),'click', function(){ stepLb(-1); });
+    listen($('lbNext'),'click', function(){ stepLb(1); });
+    listen($('lbFav'),'click', function(){ if (cur >= 0) { toggleFav(list[cur].id); if (filter === 'favs') { /* keep open on the item */ } } });
+    listen(lb,'click', function(ev){ if (ev.target === lb) closeLb(); });
+    listen(document,'keydown', function(ev){
       if (!lb.hasAttribute('open')) return;
       if (ev.key === 'ArrowRight') stepLb(1);
       else if (ev.key === 'ArrowLeft') stepLb(-1);
     });
-    window.addEventListener('sono:theme', function(){ /* no-op: CSS handles theme */ });
-  });
+    listen(window,'sono:theme', function(){ /* no-op: CSS handles theme */ });
+    return function(){ controller.abort(); if (lb && lb.open && lb.close) lb.close(); };
+  }
+  window.SonoRoutes = window.SonoRoutes || {};
+  window.SonoRoutes.wallpapers = { mount: mount };
+  if (!window.SonoRouter || !window.SonoRouter.isNavigating) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
+    else mount();
+  }
 })();
