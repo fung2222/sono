@@ -21,6 +21,7 @@ jobs:
           node-version: 20
       - name: Check JavaScript syntax
         run: |
+          node --check js/app.js
           node --check sw.js
           node --check js/router.js
           node --check js/content.js

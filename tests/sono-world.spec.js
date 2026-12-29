@@ -93,7 +93,7 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   const swResponse = await request.get('sw.js');
   expect(swResponse.ok()).toBeTruthy();
   const swSource = await swResponse.text();
-  expect(swSource).toContain("sono-world-v9");
+  expect(swSource).toContain("sono-world-v10");
   expect(swSource).toContain("'js/router.js'");
   expect(swSource).toContain("'js/content.js'");
   expect(swSource).toContain("'data/audio.json'");
@@ -324,3 +324,32 @@ test('sleep timer persists an absolute deadline and fades to stop after expiry',
   expect(after.source).toBeNull();
 });
 
+
+
+test('service worker keeps the ambience route and Opus playback available offline', async ({ page }) => {
+  const pageErrors = [];
+  const failedRequests = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('requestfailed', request => failedRequests.push(request.url()));
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.waitForFunction(async () => {
+    if (!('serviceWorker' in navigator)) return false;
+    const registration = await navigator.serviceWorker.getRegistration();
+    return !!(registration && registration.active && registration.active.state === 'activated');
+  });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+
+  await page.context().setOffline(true);
+  await page.goto('ambience.html', { waitUntil: 'networkidle' });
+  await expect(page.locator('.amb-card[data-scene="ocean-dream"]')).toBeVisible();
+  await page.locator('.amb-card[data-scene="ocean-dream"]').click();
+  await expect.poll(() => page.evaluate(() =>
+    window.SonoAudio.snapshot().state === 'playing' &&
+    window.SonoAudio.element.currentSrc.indexOf('ocean-dream.opus') >= 0
+  )).toBe(true);
+
+  expect(pageErrors, 'offline route page errors').toEqual([]);
+  expect(failedRequests, 'offline route failed requests').toEqual([]);
+});
