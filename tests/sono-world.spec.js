@@ -239,27 +239,35 @@ test('wallpaper search filters by title and category without changing the collec
   expect(await request.get('data/wallpapers.json').then(r => r.json()).then(a => a.length)).toBe(119);
 });
 
-test('recent wallpaper history is local, deduplicated and capped at ten', async ({ page }) => {
-  await page.goto('wallpapers.html', { waitUntil: 'networkidle' });
-  await expect(page.locator('#wpGrid .wp-open').first()).toBeVisible();
+test('recent ambience playback is local, deduplicated and capped at ten', async ({ page }) => {
+  await page.goto('ambience.html', { waitUntil: 'networkidle' });
+  const scenes = ['ocean-dream', 'forest-sanctuary', 'aurora-night', 'cosmic-silence', 'rainy-retreat', 'dreamscape'];
+  for (const scene of scenes) {
+    await page.locator('.amb-card[data-scene="' + scene + '"]').click();
+    await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+    await expect.poll(() => page.evaluate(() => window.SonoAudio.getRecent()[0])).toBe(scene);
+    const playback = await page.evaluate(() => ({
+      readyState: window.SonoAudio.element.readyState,
+      error: window.SonoAudio.snapshot().error,
+      source: window.SonoAudio.element.currentSrc
+    }));
+    expect(playback.readyState).toBeGreaterThanOrEqual(2);
+    expect(playback.error).toBe('');
+    expect(playback.source).toContain(scene + '.opus');
+  }
 
-  const ids = await page.locator('#wpGrid .wp-open').evaluateAll(nodes => nodes.slice(0, 11).map(node => node.getAttribute('data-open')));
-  const firstId = ids[0];
-  await page.evaluate(values => localStorage.setItem('sono.recent', JSON.stringify(values.slice(1))), ids);
+  await page.locator('.amb-card[data-scene="ocean-dream"]').click();
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.getRecent()[0])).toBe('ocean-dream');
+  const recent = await page.evaluate(() => window.SonoAudio.getRecent());
+  expect(recent).toHaveLength(6);
+  expect(new Set(recent).size).toBe(6);
 
-  await page.locator('.wp-open[data-open="' + firstId + '"]').click();
-  const recent = await page.evaluate(() => JSON.parse(localStorage.getItem('sono.recent')));
-  expect(recent).toHaveLength(10);
-  expect(recent[0]).toBe(firstId);
-
-  await page.locator('#lbClose').click();
   await page.locator('.top-nav a[href="my-space.html"]').click();
-  await expect(page.locator('#recentPreview a').first()).toBeVisible();
-  await expect(page.locator('#recentPreview a').first()).toHaveAttribute('href', new RegExp('open=' + firstId));
-
-  await page.locator('#recentPreview a').first().click();
-  await expect(page.locator('#lb')).toBeVisible();
-  await expect(page.locator('#lbTitle')).not.toBeEmpty();
+  await expect(page.locator('#recentPlayback .recent-item').first()).toBeVisible();
+  await expect(page.locator('#recentPlayback .recent-item').first()).toHaveAttribute('href', /scene=ocean-dream/);
+  await page.locator('#recentPlayback .recent-item').first().click();
+  await expect(page).toHaveURL(/ambience\.html\?scene=ocean-dream$/);
+  await expect(page.locator('.amb-card[data-scene="ocean-dream"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('daily wallpaper pick is stable for a date and changes the following day', async ({ page }) => {
