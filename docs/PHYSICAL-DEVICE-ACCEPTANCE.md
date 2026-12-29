@@ -1,42 +1,29 @@
-# SONO WORLD 2.1 — Physical Device Acceptance
+# SONO WORLD 2.1 — Practical Device Notes & Owner Feedback
 
-Status: implementation branch only. The current production Pages URL still serves `main` and does **not** contain this 2.1 branch. A separate HTTPS preview origin must be prepared before physical testing; do not use the production URL as evidence for 2.1. Do not merge to `main` or replace the production deployment just to obtain a test URL.
+## Current status
+- SONO WORLD 2.1 has been merged into `main` (release commit `8030007aaae76eac6f47694d50b7b95bbdfba81a`).
+- Release source includes Service Worker cache `sono-world-v14`.
+- Owner reports real-device use is currently satisfactory. No outstanding device blocker has been reported.
+- Sound character differs from the owner's expectation. Defer sound redesign; this is a creative/content decision for a later iteration, not a release blocker. The owner may create replacement soundtracks with Suno or another tool. Before importing any track, verify the exact plan/track terms for commercial use, redistribution, attribution, ownership and generated-content rights. Do not assume all plans grant identical rights.
 
-## Android Chrome
+## Optional practical checks (only if a real issue appears)
+- [ ] Confirm the app has refreshed to SW cache `sono-world-v14` after normal browser update/reopen.
+- [ ] If audio is used, note the selected mode (來源錄音 / 電子合成), device/browser, whether playback was interrupted, and whether the issue is sound quality, loop seam, background playback or controls.
+- [ ] Confirm offline routes/assets only if offline use is part of the owner's normal workflow.
+- [ ] Record any actual UI defect with page, action, expected result and actual result. Do not repeat tests that already work without a reason.
 
-- [ ] Confirm the tested page is an isolated HTTPS preview of the feature branch, not the unchanged production main URL.
-- [ ] In AMBIENCE, switch between 來源錄音 and 電子合成; confirm the selected mode persists when navigating to WORLDS and back, and after reload.
-- [ ] Repeat mode switching while audio is playing and while paused. Confirm the previous scene fades out, the new mode starts without overlapping audio, and paused state is preserved.
-- [ ] In electronic mode, inspect SonoAudio.snapshot() in remote DevTools: expect audioMode=currentMode=synth, engine=web-audio-loop, gaplessLoop=true, and track marker procedural-synth:<scene-id>.
-- [ ] In source mode, record whether the engine reports web-audio-loop or html-audio-fallback; compare audible loop boundaries. The fallback is not guaranteed gapless.
+## Audio future-work boundary
+- Keep current six CC0 source recordings and their attribution/provenance records intact until a replacement is approved.
+- Do not spend more rounds polishing procedural synthesis just to approximate the owner's desired sound.
+- Future audio refresh should be a separate, track-by-track production task: choose sound direction, create/obtain source tracks, verify rights, prepare loop edits and fades, check loudness and loop seams, update credits and cache version, then test listening quality.
+- If using Suno or another generator, check the exact subscription tier and the terms applicable on the date each track is generated. Keep proof of the applicable terms and generation date with the asset record.
 
-- [ ] Open the live HTTPS site and wait for the Service Worker to become ready.
-- [ ] Open AMBIENCE, play OCEAN DREAM, then navigate to WALLPAPERS and MY SPACE. Audio must continue without restarting.
-- [ ] Lock the screen and leave playback running for at least 3 minutes.
-- [ ] Use the lock-screen pause control; confirm audio pauses.
-- [ ] Use the lock-screen play control; confirm the same scene resumes.
-- [ ] Switch to another ambience scene. Confirm the old source fades out before the new source fades in; no overlapping tracks.
-- [ ] Set a short sleep timer. Confirm the track fades out over approximately 30 seconds and stops.
-- [ ] Confirm volume, selected scene, and sleep countdown remain consistent while navigating the five tabs.
-- [ ] Load the site once while online, then enable airplane mode. Confirm cached routes, the audio manifest, and all six audio files remain available.
+## Device context to record if needed
+- Device model, OS version, browser version.
+- App URL and observed Service Worker cache version.
+- Page/feature and reproduction steps.
+- Console/network error if available.
+- Audio mode and engine diagnostic only when investigating playback.
 
-## iOS Safari
-
-- [ ] Repeat the two sound modes and mode-switching checks. Electronic mode requires Web Audio; if unsupported, confirm the app reports that limitation instead of silently playing a source recording under the synth label.
-- [ ] Record the reported engine and gaplessLoop state for each mode.
-
-- [ ] Record the exact iOS version and Safari version.
-- [ ] Test on iOS 18.4 or later for Ogg Opus playback. WebKit added Ogg Opus support in Safari 18.4 ([official WebKit release notes](https://webkit.org/blog/16574/webkit-features-in-safari-18-4/)); older iOS versions may not decode these files.
-- [ ] Repeat play, scene switch, lock-screen pause/resume, 3-minute background playback, and sleep-timer checks.
-- [ ] If the device cannot decode Ogg Opus, stop and report the exact iOS/Safari version. Do not silently substitute another codec or container; agree on the compatibility format first.
-
-## Evidence to record
-
-- Device model, OS version, browser version, date/time; selected sound mode; reported engine (web-audio-loop / html-audio-fallback); gaplessLoop diagnostic; audible loop-boundary result.
-- Pass/fail for each checkbox.
-- Any playback interruptions, lock-screen control failures, failed network requests, console errors, or offline cache misses.
-- Do not mark unsupported browser behavior as passed merely because `canPlayType()` returns a value. The test must actually play a local Opus asset.
-
-## Release rule
-
-Automated Chromium tests are not a substitute for real Android lock-screen testing or iOS Safari codec testing. First provide an isolated HTTPS preview origin for this branch; then record the device evidence. The current production URL still serves main and is not valid evidence for the new audio engine or electronic mode. Keep the branch unmerged and the production site unchanged until the relevant physical-device checks have been completed and reviewed.
+## Release / maintenance rule
+Do not hold routine app maintenance hostage to subjective audio redesign. Fix reproducible functional defects directly, run the relevant automated checks, update `docs/HANDOVER.md` and this file, then push. Avoid unnecessary manual approval gates.
