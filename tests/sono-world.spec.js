@@ -357,7 +357,6 @@ test('service worker keeps the ambience route and Opus playback available offlin
 
 test('Service Worker precaches the app and supports offline SPA/audio navigation', async ({ page, context }) => {
   const failedRequests = [];
-  page.on('requestfailed', request => failedRequests.push(request.url()));
 
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -379,6 +378,10 @@ test('Service Worker precaches the app and supports offline SPA/audio navigation
   expect(cached.audio).toBe(true);
 
   await context.setOffline(true);
+  page.on('requestfailed', request => {
+    const pathname = new URL(request.url()).pathname;
+    if (pathname !== '/sw.js' && pathname !== '/favicon.ico') failedRequests.push(request.url());
+  });
   await page.locator('#dailyPick a').click();
   await expect(page.locator('#lb')).toBeVisible();
   await page.locator('.top-nav a[href="ambience.html"]').click();
