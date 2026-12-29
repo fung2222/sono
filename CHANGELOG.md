@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2.1.12 — 主畫面圖示去邊框（2026-12-29）
+
+- maskable 512 改為背景全出血、星球圖案放大到 93%（之前縮到 76% → 主畫面見到一圈深色邊）。
+- SW → `sono-world-v30`。
+
 ## 2.1.11 — Service Worker 完全即時更新（2026-12-29）
 
 - GitHub Pages 會送 `cache-control: max-age=600`（10 分鐘）：之前 network-first 分支用 `fetch(req)` 仍可能食到瀏覽器 HTTP cache 舊檔。
