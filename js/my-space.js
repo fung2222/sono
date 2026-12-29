@@ -42,7 +42,7 @@
   function paintAudio(){
     var s = window.SonoAudio ? window.SonoAudio.snapshot() : null;
     $('audioState').textContent = s && s.error ? '播放錯誤' : (s ? (s.state === 'playing' ? '播放中' : s.state === 'paused' ? '已暫停' : '未播放') : '—');
-    $('audioScene').textContent = s && s.error ? s.error : (s && s.scene ? s.scene : '—');
+    $('audioScene').textContent = s && s.error ? '環境聲暫時無法播放' : (s && s.scene ? s.scene : '—');
     var v = $('setVol'); if (v && s) v.value = String(Math.round(s.volume * 100));
   }
   var controller = null;
