@@ -481,3 +481,13 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Text/presentation-only changes. No route, data, audio behavior, asset, SW cache, main or deployment changes.
 - Round 37 baseline CI #52451568210 passed at `73e4bad`; CI for final Round 39 head remains pending.
 - Next: require green exact-head CI; then perform final Android/iOS and deployed PWA/offline acceptance. Do not merge/deploy without explicit approval.
+
+
+## Round 40 — Accessibility labels and safe playback errors
+- Confirmed Round 39 final HEAD `53d8aec` CI Run #52452062010 passed.
+- Removed remaining raw audio exception details from the immersive-world hint, ambience player status and MY SPACE audio detail. Technical error details remain in the audio controller for diagnostics.
+- Made play/pause/stop accessible names explicit and added Playwright coverage for labels and state changes.
+- Included `js/router.js` in the Traditional Chinese copy marker scan.
+- No playback engine, navigation, data, assets, cache, main or deployment changes. UI/accessibility text, lint scope and tests only.
+- Round 40 exact-head CI pending; previous Round 39 success is not evidence for this round.
+- Next: confirm exact-head CI; inspect modal focus management, dynamic aria state, keyboard and reduced-motion behavior. Consolidate physical Android/iOS and deployed PWA acceptance at the end. No merge/deploy without explicit approval.
