@@ -509,6 +509,63 @@ test('Service Worker ignores colliding entries in unrelated origin caches', asyn
   expect(result.sonoCache).toBe(true);
 });
 
+test('Service Worker update waits for an existing controlled client to close', async ({ page, context }) => {
+  let workerVersion = 'v1';
+  await context.route('**/sw-lifecycle/sw.js', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    headers: { 'Cache-Control': 'no-cache' },
+    body: `
+      const VERSION = '${' + 'workerVersion' + '}';
+      self.addEventListener('install', event => event.waitUntil(Promise.resolve()));
+      self.addEventListener('message', event => {
+        if (event.data === 'version' && event.ports[0]) event.ports[0].postMessage(VERSION);
+      });
+    `.replace("const VERSION = '${workerVersion}';", "const VERSION = '" + workerVersion + "';")
+  }));
+
+  await page.goto('/sw-lifecycle/client.html', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => navigator.serviceWorker.register('/sw-lifecycle/sw.js', { scope: '/sw-lifecycle/' }));
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+
+  const activeBeforeUpdate = await page.evaluate(() => new Promise(resolve => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = event => resolve(event.data);
+    navigator.serviceWorker.controller.postMessage('version', [channel.port2]);
+  }));
+  expect(activeBeforeUpdate).toBe('v1');
+
+  workerVersion = 'v2';
+  await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration('/sw-lifecycle/');
+    await registration.update();
+  });
+  await expect.poll(() => page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration('/sw-lifecycle/');
+    return !!registration && !!registration.waiting;
+  })).toBe(true);
+
+  const stillControlledByOldWorker = await page.evaluate(() => new Promise(resolve => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = event => resolve(event.data);
+    navigator.serviceWorker.controller.postMessage('version', [channel.port2]);
+  }));
+  expect(stillControlledByOldWorker).toBe('v1');
+
+  await page.close();
+  const nextPage = await context.newPage();
+  await nextPage.goto('/sw-lifecycle/client.html', { waitUntil: 'domcontentloaded' });
+  await expect.poll(() => nextPage.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  const activeAfterOldClientClosed = await nextPage.evaluate(() => new Promise(resolve => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = event => resolve(event.data);
+    navigator.serviceWorker.controller.postMessage('version', [channel.port2]);
+  }));
+  expect(activeAfterOldClientClosed).toBe('v2');
+});
+
 test('Service Worker precaches the app and supports offline SPA/audio navigation', async ({ page, context }) => {
   const failedRequests = [];
 
