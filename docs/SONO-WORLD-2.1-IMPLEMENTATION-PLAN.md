@@ -190,3 +190,12 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - First SPA test run had a test-only regex escaping issue (21 pass, 1 failed at URL matcher); fixed and reran. Final CI #52427418803: **22/22 passed**. https://github.com/fung2222/sono/actions/runs/52427418803
 - Latest verified test commit: `72b4fc2a8e0880fceac6f700775d468b61ee0eb5`. No content dataset/assets changed; main and live site remain untouched.
 - Next: stress repeated route transitions and dispose behavior, then continue 2.1 Batch B native audio assets/Media Session, followed by content loader/search/recent/daily/sleep timer. Real-device lockscreen and Opus compatibility are still outstanding.
+
+
+### 2026-12-29 — Rounds 10–11: lifecycle stress and offline router cache
+- Added repeated SPA route cycling test across all five route modules; confirms disposer presence, same JS document identity, and no page errors or failed requests.
+- Added `js/router.js` to SW precache; bumped SW cache to `sono-world-v7`. Query-string pages now fall back to their cached base HTML using `ignoreSearch: true`, supporting offline filter routes.
+- Added static SW checks and `node --check` for all JavaScript modules and the browser test file.
+- GitHub Actions #52428340539 succeeded: **23/23 passed**. https://github.com/fung2222/sono/actions/runs/52428340539
+- Main/live untouched; no wallpaper/world data or audio assets changed. Live HTTPS/offline acceptance remains pending deployment.
+- Next: Batch B audio assets and engine. Verify CC0/public-domain source metadata, create six looped Opus files, then implement persistent native HTMLAudio + Media Session; physical iOS codec check remains a release gate.
