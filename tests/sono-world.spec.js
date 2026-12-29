@@ -66,6 +66,12 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   const wallpapers = await wallpapersResponse.json();
   expect(worlds).toHaveLength(6);
   expect(wallpapers).toHaveLength(119);
+  for (const world of worlds) {
+    expect(world.source).toBe('由專案擁有人使用 Grok（xAI）生成');
+    expect(world.author).toBe('專案擁有人');
+    // Owner-confirmed AI image provenance does not establish a distribution licence.
+    expect(world.license).toBeNull();
+  }
   for (const wallpaper of wallpapers) {
     expect(wallpaper.source).toBe('由專案擁有人使用 Grok（xAI）生成');
     expect(wallpaper.author).toBe('專案擁有人');
