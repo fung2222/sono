@@ -230,3 +230,12 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Final generated audio manifest/assets passed browser workflow #52430874057: 23/23 tests. Coverage includes SPA continuity/history, route lifecycle stress, responsive/theme matrix, content metadata, six Opus asset existence/size/codec metadata, and SW v8 precache assertions.
 - Previous failure was on pre-generation manifest commit `7acb3bd`; final generated commit `9b2879a` has all six CC0 labels and passed the asset workflow.
 - Remaining P1-4 features: wallpaper title/category search, recent playback history capped at 10, date-deterministic daily wallpaper recommendation. Add browser checks for these and real Opus playback. Physical Android/iOS validation remains outstanding.
+
+
+### 2026-12-29 — Round 17: P1 discovery and 27/27 browser acceptance
+- Wallpaper search now filters title/category/localized category text and preserves `q` alongside category filters. The full 119-item dataset remains unchanged.
+- Recent playback now stores the last ambience scenes in localStorage, deduplicated and capped at 10; MY SPACE can replay a recent scene. Local reset clears this history.
+- HOME daily pick uses a deterministic local-date hash; stable within the day and guaranteed to change on the following day. It opens the selected wallpaper directly. No backend or wallpaper data changes.
+- Corrected wallpaper metadata copy to 119 and bumped SW cache to `sono-world-v9`.
+- GitHub Actions #52431755550: **27/27 passed**. Tests cover all six actual Opus playback paths, CC0/size/provenance, SPA audio continuity, repeated route lifecycle, search, recent playback, daily pick, sleep timer fade, and 20 responsive/theme direct-route cases. https://github.com/fung2222/sono/actions/runs/52431755550
+- Main/live untouched. Physical Android lockscreen, iOS Safari Ogg Opus, and deployed HTTPS offline acceptance remain mandatory release gates.
