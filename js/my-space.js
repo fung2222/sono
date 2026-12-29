@@ -71,6 +71,9 @@
     if (window.SonoAudio) paintAudio();
     listen(document,'sono:audio', paintAudio);
     listen(document,'sono:recent', paintRecent);
+    listen(window,'storage', function(ev){
+      if (ev.key === FAV_KEY || ev.key === null) paintFavs();
+    });
     var v = $('setVol');
     if (v && window.SonoAudio) {
       v.value = String(Math.round(window.SonoAudio.getVolume() * 100));
