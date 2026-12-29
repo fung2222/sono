@@ -71,7 +71,7 @@
     }
     listen($('resetBtn'),'click', function(){
       if (!window.confirm('確定清除本機設定？（主題、收藏、音量、睡眠計時）')) return;
-      try { ['sono.theme', 'sono.favs', 'sono.volume', 'sono.scene'].forEach(function(k){ localStorage.removeItem(k); }); } catch (e) {}
+      try { ['sono.theme', 'sono.favs', 'sono.recent', 'sono.volume', 'sono.scene'].forEach(function(k){ localStorage.removeItem(k); }); } catch (e) {}
       if (window.SonoAudio) window.SonoAudio.stop();
       location.reload();
     });
