@@ -256,3 +256,10 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - This is direct-entry/responsive smoke coverage only. SPA navigation, playback continuity, audio decoding, sleep timer, Media Session, and offline media precache remain untested/unimplemented.
 - No application source/assets/data or main/live deployment changed in this round.
 - Next: implement Batch A with explicit mount/dispose route modules and persistent app shell; add same-document/back-forward/audio-state acceptance before considering Batch A complete.
+
+
+### 2026-12-29 — Round 6: strengthen browser smoke assertions
+- Extended each of the 20 direct-route combinations to wait for network idle and assert no uncaught page errors, browser console errors, failed requests, same-origin HTTP errors, or horizontal overflow.
+- Test commit: c363c5f63744d414636aadd23b9d825929168dcd. CI result pending; do not claim this expanded matrix passes until run completion.
+- No product runtime, assets, or data changed. Main/live untouched.
+- Next: resolve this CI run; then begin Batch A route lifecycle and persistent shell work.
