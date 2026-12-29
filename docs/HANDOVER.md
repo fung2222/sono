@@ -230,3 +230,13 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - This round made no application source, asset, or content-data changes; no automated or browser tests were run. The existing branch remains documentation-only beyond the initial plan.
 - Next execution step: create the browser-test workflow/harness first, then implement Batch A against its checks. If the environment cannot run that harness, keep the branch unmerged and request the user's consolidated physical-device acceptance only after a verifiable CI run.
 - Rollback baseline remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; no main-branch changes.
+
+
+### 2026-12-29 — Round 4: browser smoke-test foundation
+- Added `.github/workflows/sono-world-browser.yml` to run Chromium tests on every push to `feat/sono-world-2.1` and on pull requests targeting main.
+- Added `playwright.config.js` using a local Python static server; corrected its base URL to the repository root (GitHub Pages' `/sono/` prefix does not apply to the local test server).
+- Added `tests/sono-world.spec.js`: 5 direct-entry routes × 2 viewport widths (390/1280) × 2 themes (light/dark), checking shared navigation, page main region, active route, theme application, and uncaught page errors. Added data invariants for 6 worlds and 119 wallpapers.
+- GitHub Actions run #5 was created for head commit `e4e6ca481f5e4c1f8d2b1b28605be8e493750150` and was still queued when this log was written. No pass/fail claim is made until the run completes.
+- This is a smoke-test foundation only. It does not yet test SPA navigation continuity, AudioContext/audio-element persistence, lockscreen playback, sleep timer, or offline precache. Those tests must be added with their implementation.
+- No application runtime code, media assets, or production content data changed. Branch only; main and live deployment untouched.
+- Next: inspect and resolve the first CI result, then extend the browser harness to cover in-app route navigation and persistent playback before implementing the SPA shell.
