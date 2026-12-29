@@ -360,3 +360,15 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - No merge/deploy; `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`. Production Pages untouched.
 - Rollback: revert test commit `39c518d`, then implementation commit `8308eee`.
 - Next: deterministically verify/reconcile sleep expiry after background timer throttling; continue final audit. Android lock-screen continuity, iOS Safari Opus, and locked/background sleep timer remain physical release gates.
+
+
+### 2026-12-29 — Round 31: sleep timer recovery after background throttling
+- Added resume-time sleep deadline reconciliation on visible `visibilitychange`, `pageshow`, and `focus`. The absolute persisted deadline remains the source of truth.
+- Added one-shot expiry guard to prevent duplicate 30-second fades from repeated resume events and ensure an already queued expiry callback is not cancelled.
+- Added deterministic Playwright test: suppress initial sleep timeout, advance beyond deadline, simulate page resume events, assert one fade interval, then assert stopped state and cleared deadline.
+- Commits: `5bdaeb0e1e0fa4a001290b98d61df18c4ed94cbd`, `936936dafe7cee940ebb595171b84e81a1219ded`, `f45b97cc3f3b85d8d39c9734bcfaafa8f728e082`.
+- CI #52445218597 targets the final code head; result pending at documentation time. https://github.com/fung2222/sono/actions/runs/52445218597
+- Limitation: background recovery cannot guarantee execution at the exact deadline while the OS fully suspends JavaScript. The page starts the fade when it resumes. Real Android/iOS verification remains mandatory.
+- No merge/deploy; main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
+- Rollback: revert `f45b97c`, `936936d`, `5bdaeb0` in reverse order.
+- Next: validate CI, update evidence, continue release audit. Keep physical-device checks as release gates.
