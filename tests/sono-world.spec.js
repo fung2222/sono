@@ -239,6 +239,31 @@ test('wallpaper search filters by title and category without changing the collec
   expect(await request.get('data/wallpapers.json').then(r => r.json()).then(a => a.length)).toBe(119);
 });
 
+test('rapid scene changes and stop cannot resurrect stale audio requests', async ({ page }) => {
+  await page.goto('ambience.html', { waitUntil: 'networkidle' });
+
+  const results = await page.evaluate(() => Promise.all([
+    window.SonoAudio.play('ocean-dream'),
+    window.SonoAudio.play('forest-sanctuary'),
+    window.SonoAudio.play('rainy-retreat')
+  ]));
+  expect(results[2]).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+  expect(await page.evaluate(() => window.SonoAudio.snapshot().scene)).toBe('rainy-retreat');
+  expect(await page.evaluate(() => window.SonoAudio.element.currentSrc)).toContain('rainy-retreat.opus');
+
+  await page.evaluate(async () => {
+    const pending = window.SonoAudio.play('cosmic-silence');
+    const stopping = window.SonoAudio.stop();
+    await Promise.all([pending, stopping]);
+  });
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('stopped');
+  expect(await page.evaluate(() => ({
+    scene: window.SonoAudio.snapshot().scene,
+    source: window.SonoAudio.element.getAttribute('src')
+  }))).toEqual({ scene: null, source: null });
+});
+
 test('recent ambience playback is local, deduplicated and capped at ten', async ({ page }) => {
   await page.goto('ambience.html', { waitUntil: 'networkidle' });
   const scenes = ['ocean-dream', 'forest-sanctuary', 'aurora-night', 'cosmic-silence', 'rainy-retreat', 'dreamscape'];
