@@ -256,3 +256,5 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Fixed the offline test sequence by closing the wallpaper lightbox before clicking the AMBIENCE nav link. This was a test pointer-interception issue, not an app defect.
 - GitHub Actions run #52433540719 passed **28/28** in 17.7s: https://github.com/fung2222/sono/actions/runs/52433540719. Covers 20 responsive/theme/direct-route cases, route lifecycle/audio continuity, all six real Opus playback paths, content/search/recent/daily/sleep acceptance, and offline cached route/audio navigation.
 - Main/live untouched. Physical Android lockscreen playback and iOS Safari Opus decode, plus deployed HTTPS/offline verification, remain mandatory before release.
+
+- Stability rerun #52433720865, attempt 2, passed **28/28** in 20.1s: https://github.com/fung2222/sono/actions/runs/52433720865. No application changes were made after the first 28/28 pass; this is a second confirmation of the offline/PWA suite.
