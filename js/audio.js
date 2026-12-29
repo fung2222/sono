@@ -33,6 +33,13 @@
   var activeBufferGain = null;
   var decodedBuffers = Object.create(null);
   var engine = 'html-audio-fallback';
+  var audioMode = 'recording';
+  var currentMode = 'recording';
+  var synthBufferCache = Object.create(null);
+  try {
+    var savedMode = localStorage.getItem('sono.audio.mode');
+    if (savedMode === 'synth') audioMode = savedMode;
+  } catch (e) {}
 
   function stopBufferSource() {
     if (activeBufferSource) {
@@ -80,16 +87,100 @@
     });
   }
 
-  function playWithWebAudio(track, url, token) {
+  function createProceduralBuffer(sceneId) {
+    if (synthBufferCache[sceneId]) return synthBufferCache[sceneId];
+
+    var duration = 20;
+    var sampleRate = 22050;
+    var length = duration * sampleRate;
+    var buffer = audioContext.createBuffer(2, length, sampleRate);
+    var seed = 2166136261;
+    for (var c = 0; c < sceneId.length; c++) {
+      seed ^= sceneId.charCodeAt(c);
+      seed = Math.imul(seed, 16777619);
+    }
+    function random() {
+      seed += 0x6D2B79F5;
+      var value = seed;
+      value = Math.imul(value ^ (value >>> 15), value | 1);
+      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    }
+
+    var recipes = {
+      'ocean-dream': { pads: [55, 82.4, 110, 164.8], lfo: 2, texture: 34, textureLow: 45, textureHigh: 850, chimes: false },
+      'forest-sanctuary': { pads: [110, 146.8, 196, 293.7], lfo: 3, texture: 42, textureLow: 180, textureHigh: 3200, chimes: true },
+      'aurora-night': { pads: [110, 164.8, 220, 329.6], lfo: 1, texture: 26, textureLow: 260, textureHigh: 2400, chimes: false },
+      'cosmic-silence': { pads: [41.2, 55, 82.4, 110], lfo: 1, texture: 20, textureLow: 35, textureHigh: 520, chimes: false },
+      'rainy-retreat': { pads: [49, 73.4, 98], lfo: 4, texture: 52, textureLow: 120, textureHigh: 4200, chimes: false },
+      'dreamscape': { pads: [130.8, 164.8, 196, 261.6], lfo: 2, texture: 24, textureLow: 320, textureHigh: 2600, chimes: true }
+    };
+    var recipe = recipes[sceneId] || recipes['ocean-dream'];
+    var tones = [];
+    recipe.pads.forEach(function (frequency, index) {
+      tones.push({
+        cycles: Math.max(1, Math.round(frequency * duration)),
+        phase: random() * Math.PI * 2,
+        amplitude: 0.038 / (1 + index * 0.22)
+      });
+    });
+    for (var i = 0; i < recipe.texture; i++) {
+      var frequency = recipe.textureLow + random() * (recipe.textureHigh - recipe.textureLow);
+      tones.push({
+        cycles: Math.max(1, Math.round(frequency * duration)),
+        phase: random() * Math.PI * 2,
+        amplitude: (0.0038 / Math.sqrt(recipe.texture)) * (0.65 + random() * 0.7)
+      });
+    }
+
+    var chimeTones = [523.25, 659.25, 783.99, 1046.5].map(function (frequency, index) {
+      return { cycles: Math.max(1, Math.round(frequency * duration)), amplitude: 0.018 / (index + 1) };
+    });
+    for (var channel = 0; channel < 2; channel++) {
+      var output = buffer.getChannelData(channel);
+      var channelOffset = channel ? 0.17 : 0;
+      for (var sample = 0; sample < length; sample++) {
+        var phasePosition = sample / length;
+        var value = 0;
+        for (var toneIndex = 0; toneIndex < tones.length; toneIndex++) {
+          var tone = tones[toneIndex];
+          value += tone.amplitude * Math.sin(2 * Math.PI * tone.cycles * phasePosition + tone.phase + channelOffset);
+        }
+        var tide = 0.82 + 0.18 * Math.sin(2 * Math.PI * recipe.lfo * phasePosition + channelOffset);
+        value *= tide;
+
+        if (recipe.chimes) {
+          var seconds = sample / sampleRate;
+          for (var pulse = 0; pulse < 4; pulse++) {
+            var elapsed = seconds - (1.5 + pulse * 5);
+            if (elapsed >= 0 && elapsed < 3.8) {
+              var envelope = Math.exp(-elapsed * 1.15);
+              for (var note = 0; note < chimeTones.length; note++) {
+                var chime = chimeTones[note];
+                value += chime.amplitude * envelope * Math.sin(2 * Math.PI * chime.cycles * elapsed / duration + channelOffset + note * 0.31);
+              }
+            }
+          }
+        }
+        output[sample] = Math.tanh(value * 2.1) * 0.72;
+      }
+    }
+    synthBufferCache = {};
+    synthBufferCache[sceneId] = buffer;
+    return buffer;
+  }
+
+  function playWithWebAudio(track, url, token, mode, sceneId) {
     return ensureWebAudio().then(function (available) {
       if (!available || token !== playToken) return false;
-      return decodeTrack(url).then(function (buffer) {
+      var bufferPromise = mode === 'synth' ? Promise.resolve(createProceduralBuffer(sceneId)) : decodeTrack(url);
+      return bufferPromise.then(function (buffer) {
         if (token !== playToken) return false;
         stopBufferSource();
         try { audio.pause(); } catch (e) {}
         audio.removeAttribute('src');
         audio.srcObject = mediaDestination.stream;
-        audio.dataset.trackSrc = url;
+        audio.dataset.trackSrc = mode === 'synth' ? 'procedural-synth:' + sceneId : url;
         audio.loop = true;
         audio.volume = 0;
 
@@ -102,10 +193,11 @@
         activeBufferSource = source;
         activeBufferGain = gain;
         source.start(0);
-        setMediaMetadata(track);
+        setMediaMetadata(track, mode);
         return Promise.resolve(audio.play()).then(function () {
           if (token !== playToken) return false;
           engine = 'web-audio-loop';
+          currentMode = mode;
           return true;
         }).catch(function () {
           stopBufferSource();
@@ -135,8 +227,9 @@
     audio.loop = true;
     audio.volume = 0;
     audio.load();
-    setMediaMetadata(track);
+    setMediaMetadata(track, 'recording');
     engine = 'html-audio-fallback';
+    currentMode = 'recording';
     return Promise.resolve(audio.play());
   }
 
@@ -161,7 +254,9 @@
       sleepEndAt: sleepEndAt,
       error: lastError,
       engine: engine,
-      gaplessLoop: !!(activeBufferSource && activeBufferSource.loop)
+      gaplessLoop: !!(activeBufferSource && activeBufferSource.loop),
+      audioMode: audioMode,
+      currentMode: currentMode
     };
   }
 
@@ -172,11 +267,11 @@
     } catch (e) {}
   }
 
-  function setMediaMetadata(track) {
+  function setMediaMetadata(track, mode) {
     if (!('mediaSession' in navigator) || typeof window.MediaMetadata !== 'function') return;
     try {
       navigator.mediaSession.metadata = new window.MediaMetadata({
-        title: track.cn + ' · ' + track.title,
+        title: track.cn + ' · ' + track.title + (mode === 'synth' ? ' · 電子合成' : ''),
         artist: 'SONO WORLD',
         album: 'Ambient Worlds'
       });
@@ -377,8 +472,8 @@
       if (!track) throw new Error('找不到聲景音訊：' + sceneId);
       try { localStorage.setItem('sono.scene', sceneId); } catch (e) {}
 
-      if (currentScene === sceneId && state === 'playing') return true;
-      if (currentScene === sceneId && state === 'paused') {
+      if (currentScene === sceneId && state === 'playing' && currentMode === audioMode) return true;
+      if (currentScene === sceneId && state === 'paused' && currentMode === audioMode) {
         audio.volume = volume * fadeGain;
         var resumeContext = activeBufferSource && audioContext && audioContext.state === 'suspended'
           ? audioContext.resume()
@@ -406,8 +501,9 @@
         currentScene = sceneId;
         state = 'loading';
         var url = new URL(track.file, document.baseURI).href;
-        return playWithWebAudio(track, url, token).then(function (usedWebAudio) {
+        return playWithWebAudio(track, url, token, audioMode, sceneId).then(function (usedWebAudio) {
           if (token !== playToken || usedWebAudio) return usedWebAudio;
+          if (audioMode === 'synth') throw new Error('Web Audio is required for procedural synthesis.');
           return playWithMediaElement(track, url, token);
         });
       }).then(function (played) {
@@ -425,7 +521,7 @@
     }).catch(function (error) {
       if (token !== playToken) return false;
       state = 'stopped';
-      lastError = '音訊載入失敗，請稍後再試。';
+      lastError = audioMode === 'synth' ? '此瀏覽器暫不支援電子合成音訊，請改用來源錄音。' : '音訊載入失敗，請稍後再試。';
       audio.volume = 0;
       emit();
       return false;
@@ -456,6 +552,23 @@
     var last = null;
     try { last = localStorage.getItem('sono.scene'); } catch (e) {}
     return play(last || 'ocean-dream');
+  }
+
+  function setMode(value) {
+    var next = value === 'synth' ? 'synth' : 'recording';
+    if (next === audioMode) return Promise.resolve(true);
+    audioMode = next;
+    try { localStorage.setItem('sono.audio.mode', audioMode); } catch (e) {}
+    var scene = currentScene;
+    var wasPaused = state === 'paused';
+    emit();
+    if (scene && (state === 'playing' || wasPaused)) {
+      return play(scene).then(function (played) {
+        if (played && wasPaused) pause();
+        return played;
+      });
+    }
+    return Promise.resolve(true);
   }
 
   function setVolume(value) {
@@ -496,6 +609,8 @@
     toggle: toggle,
     setVolume: setVolume,
     getVolume: function () { return volume; },
+    setMode: setMode,
+    getMode: function () { return audioMode; },
     setSleep: setSleep,
     snapshot: snapshot,
     getRecent: getRecent,
