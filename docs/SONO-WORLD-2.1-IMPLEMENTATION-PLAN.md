@@ -5,7 +5,7 @@
 - Scope: P0-1 to P0-3, P1-4 to P1-5, P2-6. Real-device testing is the final owner acceptance step.
 - This is the authoritative scope contract. Scope changes require explicit owner approval.
 
-> **Current execution status (Round 41, 2026-12-29):** implementation remains on `feat/sono-world-2.1`; Round 40 HEAD `76af37f5dc20224bc425f1cd73f447f23369dad3` passed CI Run `52452717346`. Round 41 adds keyboard focus containment and focus restoration to the immersive-world dialog, plus an accessible description and Playwright regression test. Latest documentation head is `b8a0bf6396978138a1ca36eb40aea6d57d9f0037`; exact-head CI is pending. Production `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`, not merged or deployed. Current SW cache is `sono-world-v12`; data invariants are 6 worlds / 119 wallpapers / 6 CC0 Opus tracks. Read `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md` for the mandatory Traditional Chinese written-language standard. Android/iOS physical acceptance and deployed PWA/offline acceptance remain pending. Older batch notes below are implementation history, not necessarily current state.
+> **Current execution status (Round 42, 2026-12-29):** implementation remains on `feat/sono-world-2.1`. Round 41 final head `ce18d6ad56533f036211cfe2b14058b882853392` passed CI Run `52453145670` (syntax, Traditional Chinese copy lint, Chromium and full Playwright browser-smoke). Round 42 adds global reduced-motion support and moves keyboard focus to the destination heading/anchor after SPA navigation, including browser history; regression tests are included. Latest Round 42 documentation head: `8fdd9d135462b40bb5a38e0e70541e11ddb107de`; exact-head CI must be verified. Production `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`, not merged or deployed. Current SW cache is `sono-world-v12`; data invariants are 6 worlds / 119 wallpapers / 6 CC0 Opus tracks. Read `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md` for the mandatory Traditional Chinese written-language standard. Android/iOS physical acceptance and deployed PWA/offline acceptance remain pending. Older batch notes below are implementation history, not necessarily current state.
 
 ## 1. Goals
 1. Preserve one audio session across the five existing sections.
@@ -504,3 +504,15 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - No playback logic, navigation, data, assets, Service Worker cache, production main or deployment changed. Main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
 - Rollback: revert `7c86946`, `0fe7308`, `7dfb493` in reverse order.
 - Next: validate exact-head CI, then audit route-change focus, live status announcements and reduced-motion behavior. Android/iOS and deployed PWA/offline checks remain final acceptance gates. Do not merge/deploy without explicit owner approval.
+
+
+## Round 42 — Reduced motion and SPA navigation focus
+
+- Round 41 final head `ce18d6a` passed CI Run `52453145670`, including full browser-smoke.
+- Added global reduced-motion CSS: smooth scrolling disabled and CSS transitions/animations reduced to 0.01ms, including hero and card effects.
+- SPA navigation now focuses the destination page's `h1`, including browser back/forward. Hash navigation focuses its target after scrolling. Uses `tabindex=-1` only when necessary and `focus({preventScroll:true})` with fallback.
+- Added Playwright regression coverage for internal route focus, browser history focus, and computed reduced-motion behavior.
+- Commits: `5511aa6` (CSS), `d05d2d2` (router), `a0b563f` (tests), `8fdd9d1` (handover). Exact final-head CI pending.
+- No audio/data/assets/licences/SW/cache/main/deployment change. Main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
+- Rollback: revert test, router, CSS commits in reverse chronological order.
+- Next: verify exact-head CI; then review hash-link and modal route focus, live status verbosity, focus visibility/contrast. Final Android/iOS, lock-screen, background timer, PWA install/offline checks remain mandatory. No merge/deploy without explicit owner approval.
