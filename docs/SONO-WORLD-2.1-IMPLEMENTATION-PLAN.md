@@ -642,3 +642,11 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - No content data, media assets, audio engine, licences, main branch or production deployment changed. Main baseline remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`. No merge/deploy.
 - Rollback in reverse order: revert the test commit, then the Service Worker cache-version commit. If this branch is eventually released, keep v13; do not roll the deployed cache namespace backward without a deliberate migration plan.
 - Next: inspect update/offline edge cases and release metadata; consolidate Android/iOS installed-PWA, offline, background audio, lock-screen and sleep-timer checks for final acceptance. Do not merge or deploy without explicit owner approval.
+
+
+### Round 57 follow-up — deterministic legacy-cache fixture
+
+- The initial final-head browser matrix failed although syntax and Traditional Chinese copy checks passed. The job summary did not identify the assertion, so the exact cause remains unconfirmed.
+- Updated the offline PWA test to seed the v12 cache on a same-origin fixture page and await completion before loading the app and registering its Service Worker. This avoids relying on an unawaited asynchronous `addInitScript` task.
+- Test-only commit: `42e805d55096d85401f4e91604191ec79cf6ff59`. No runtime changes.
+- Acceptance gate: require a green run for the exact latest branch HEAD; if it fails again, inspect detailed Playwright output rather than guessing.
