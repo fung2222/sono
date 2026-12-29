@@ -617,3 +617,16 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - No data, assets, audio, licences, Service Worker cache, main branch or production deployment changed. No merge/deploy.
 - Rollback: revert test commit first, then runtime commit.
 - Next: validate exact-head CI; continue focused state consistency and PWA/offline release checks. Final physical-device acceptance remains a separate gate. Do not merge/deploy without explicit approval.
+
+
+## Round 56 — Cross-tab favorite synchronization (2026-12-29)
+
+- Found a reproducible state-consistency gap: open tabs did not refresh favorite state when another tab changed `sono.favs`. The same issue affected the My Space count and preview list.
+- Wallpaper pages now listen for the browser `storage` event and refresh favorite button states/results. If the preview dialog is open while the Favorites filter is active, the result list refreshes safely after the dialog closes.
+- My Space now refreshes its favorite count and preview when another tab changes or clears the favorite storage key.
+- Added Playwright coverage for two-way favorite-button synchronization between two wallpaper tabs, and for My Space count/preview updates after another tab adds and removes a favorite.
+- Runtime commits: `56b4854ae419322a87ebdd2acd221a3f5afe4505` (wallpapers), `8aea0c2b485df230780408fc54251705998361fe` (My Space). Test commit: `fa886735f0313b43ef149a76c1db119fdc8577ad`.
+- Exact final-head CI is pending. Require the workflow run to target the final documentation HEAD and pass the full browser suite, syntax checks and Traditional Chinese copy scan.
+- No data, assets, audio engine, licences, Service Worker cache, production main or deployment changed. Main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`. No merge/deploy.
+- Rollback in reverse order: revert the test commit, then the My Space storage listener, then the wallpaper storage listener.
+- Next: validate exact-head CI; continue the PWA/offline and release-readiness audit. Consolidate real Android/iOS installed-PWA, offline, background audio, lock-screen and sleep-timer checks for final acceptance. Do not merge or deploy without explicit owner approval.
