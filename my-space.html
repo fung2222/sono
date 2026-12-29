@@ -14,7 +14,7 @@
 <script>(function(){try{var t=localStorage.getItem('sono.theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();</script>
 </head>
 <body>
-<a class="skip" href="#main">跳去主要內容</a>
+<a class="skip" href="#main">前往主要內容</a>
 <header class="site-head">
   <a class="brand" href="index.html" aria-label="SONO WORLD 首頁"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-word">SONO WORLD</span></a>
   <nav class="top-nav" aria-label="主導覽">
@@ -33,7 +33,7 @@
 <div class="page-head">
   <p class="eyebrow">My Space</p>
   <h1>我的空間</h1>
-  <p class="lead">你的偏好只儲存在這部裝置 —— 冇帳戶、冇追蹤。</p>
+  <p class="lead">你的偏好只儲存在此裝置，無須建立帳戶，也不會追蹤你的活動。</p>
 </div>
 <div class="panel">
   <section class="card">
@@ -51,7 +51,7 @@
     <h2>我的收藏</h2>
     <p class="sub">已收藏 <b id="favCount">0 張</b> 桌布</p>
     <div class="fav-preview" id="favPreview"></div>
-    <a class="btn" href="wallpapers.html?f=favs">睇收藏</a>
+    <a class="btn" href="wallpapers.html?f=favs">查看收藏</a>
   </section>
 
   <section class="card">
@@ -62,16 +62,16 @@
 
   <section class="card">
     <h2>環境聲</h2>
-    <p class="sub">預設音量（同 AMBIENCE 頁共用）</p>
+    <p class="sub">預設音量（與環境聲頁面共用）</p>
     <div class="p-row"><label for="setVol">音量</label><input class="vol dark" id="setVol" type="range" min="0" max="100" step="1"></div>
     <div class="kv"><span>狀態</span><b id="audioState">—</b></div>
     <div class="kv"><span>場景</span><b id="audioScene">—</b></div>
-    <p class="sub" style="margin:12px 0 0"><a class="link-more" href="ambience.html">去環境聲 →</a></p>
+    <p class="sub" style="margin:12px 0 0"><a class="link-more" href="ambience.html">前往環境聲 →</a></p>
   </section>
 
   <section class="card">
     <h2>本機資料</h2>
-    <p class="sub">主題、收藏、最近瀏覽、音量同睡眠計時只留喺你部機。清除之後會還原預設。</p>
+    <p class="sub">主題、收藏、最近瀏覽紀錄、音量及睡眠計時均只儲存在此裝置。清除資料後，所有設定將還原為預設值。</p>
     <button class="btn ghost" id="resetBtn" type="button">清除本機設定</button>
   </section>
 </div>
