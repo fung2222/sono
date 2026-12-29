@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download verified public-domain/CC0 ambient sources and build compact looped Opus assets."""
+"""Download verified CC0/public-domain ambient sources and build compact looped Opus assets."""
 import json
 import pathlib
 import subprocess
