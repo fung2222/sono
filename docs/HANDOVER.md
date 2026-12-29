@@ -3,8 +3,9 @@
 > ## CURRENT RELEASE STATUS — AUTHORITATIVE
 > - Production repository: `fung2222/sono`; default branch: `main`.
 > - PR #2 is **merged and closed**. Release merge commit: `8030007aaae76eac6f47694d50b7b95bbdfba81a`; merged feature head: `a10330059192f4a9ef12c67f8cb8a966d6c71a31`.
-> - Latest documentation commit at this handover update: `1f1bec17057824434f385d78e1d787f6a8aca2b5` (the next docs-only commit supersedes it).
+> - Latest handover/documentation update before the CI trigger commit: `d154af44b0d43b8960d78ef15bf1515051a35319`.
 > - Pre-merge exact-head browser CI passed: Push Run #430 and PR Run #431, both on feature head `a10330059192f4a9ef12c67f8cb8a966d6c71a31`.
+> - Browser CI now runs on pushes to both `main` and `feat/sono-world-2.1`, and supports manual `workflow_dispatch`; this closes the gap where production-main maintenance commits were not automatically smoke-tested.
 > - Production code contains Service Worker cache `sono-world-v14`. GitHub Pages publication and the live Service Worker refresh must be confirmed in the browser; web preview retrieval was unavailable during this documentation pass. Do not claim live deployment verification without observing the live page/cache.
 > - Owner reports the real-device app operation is currently satisfactory. The sound character differs from the owner's expectation; this is a **deferred creative/audio-production improvement**, not a reason to block the app release. Keep the six existing CC0 source recordings and their provenance unchanged. Future sound redesign may use owner-produced Suno/other audio, but only after reviewing exact track rights, commercial-use terms, attribution and redistribution conditions before adding any generated audio.
 > - Current scope: finish all controllable app/documentation/maintenance work; do not keep expanding audio synthesis. Prioritize correctness, accessibility, responsive UI, offline/PWA, content provenance, security/privacy, maintainability and clear handover. Real-device checks are practical feedback, not a bureaucratic release gate.
