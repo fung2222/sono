@@ -184,6 +184,31 @@ test('SPA navigation preserves the document and playing audio across routes and 
 });
 
 
+test('rapid SPA link clicks queue the latest destination without a document reload', async ({ page }) => {
+  let mainFrameNavigations = 0;
+  page.on('framenavigated', frame => {
+    if (frame === page.mainFrame()) mainFrameNavigations++;
+  });
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.evaluate(() => { window.__rapidNavMarker = 'persistent'; });
+
+  await page.route('**/wallpapers.html', async route => {
+    await new Promise(resolve => setTimeout(resolve, 350));
+    await route.continue();
+  });
+
+  await page.locator('.top-nav a[href="wallpapers.html"]').click();
+  await page.locator('.top-nav a[href="my-space.html"]').click();
+
+  await expect(page).toHaveURL(/my-space\\.html$/);
+  await expect(page.locator('#favCount')).toBeVisible();
+  expect(await page.evaluate(() => window.__rapidNavMarker)).toBe('persistent');
+  expect(mainFrameNavigations).toBe(1);
+  await expect(page.locator('.top-nav a[aria-current="page"]')).toHaveText('MY SPACE');
+});
+
+
 test('SPA route modules can be mounted and disposed repeatedly', async ({ page }) => {
   const pageErrors = [];
   const failedRequests = [];
