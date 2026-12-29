@@ -1,6 +1,6 @@
 # SONO WORLD
 
-沉浸式放鬆空間 —— 六個世界、以 CC0 來源錄音素材製作的六段循環環境聲景，以及 119 張 9:16 直幅桌布。
+沉浸式放鬆空間 —— 六個世界、可切換來源錄音或即時程序化合成的六個循環聲景，以及 119 張 9:16 直幅桌布。
 
 - Live: https://fung2222.github.io/sono/
 - 純靜態網站（無 build step）：HTML + CSS + JS + JSON，部署於 GitHub Pages 專案子路徑 `/sono/`。
