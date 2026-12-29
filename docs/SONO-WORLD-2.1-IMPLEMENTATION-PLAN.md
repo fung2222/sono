@@ -766,3 +766,46 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - Next technical POC: decode an audio asset to an AudioBuffer and loop it using AudioBufferSourceNode.loop, while preserving pause/resume, fade cancellation, scene switching, sleep timer, Media Session metadata/actions, lock-screen/background playback, offline caching and low-memory recovery. Retain HTMLMediaElement playback as a fallback if Web Audio is unavailable or fails.
 - Add automated coverage for loop continuity, scene-switch race conditions, pause/resume position, stop/fade cancellation, sleep expiry, decode failure fallback and Media Session state. Existing Playwright tests rely on HTMLMediaElement source properties and play() monkeypatches; update them intentionally rather than weakening assertions.
 - Do not change the default audio mode until owner reviews the previews and Android/iOS physical tests pass. No app code, data manifest, existing audio assets, service-worker version, main branch or production deployment changed in Round 66.
+
+
+### Round 67 — Web Audio buffer-loop implementation (2026-12-29)
+**Status: pushed to feature branch; exact-head CI pending; no merge/deploy.**
+
+#### Implemented
+- Web Audio is now the preferred runtime path where supported. The selected local Opus asset is fetched and decoded into an AudioBuffer, then looped using AudioBufferSourceNode.loop=true.
+- AudioBufferSourceNode is connected to a GainNode and MediaStreamAudioDestinationNode. The resulting stream is played by the existing hidden HTMLAudioElement, retaining the existing media-element output surface for volume, fades and Media Session integration.
+- When Web Audio, MediaStream destination output, decoding or stream playback is unavailable, playback falls back to the original HTMLAudioElement + Ogg Opus source path.
+- Pause suspends the AudioContext when the buffer engine is active; resume attempts AudioContext.resume() before resuming the media element.
+- Existing single-player lifecycle, play tokens, scene switching, crossfades, volume, recent playback, sleep timer and deadline recovery remain in place.
+- Added snapshot diagnostics: engine identifies `web-audio-loop` or `html-audio-fallback`; gaplessLoop indicates whether an active AudioBufferSourceNode is looping; audio.dataset.trackSrc records the selected asset URL for diagnostics.
+
+#### Regression tests
+- Updated active-source assertions to use dataset.trackSrc because a stream-backed HTMLMediaElement does not report the decoded file through currentSrc.
+- Added a browser test covering the selected track, loop flag, engine identification and stream sink when the Web Audio path is active.
+- Existing tests for stale play requests, stop/fade cancellation, sleep expiry, scene switching, SPA persistence, offline precache and Media Session remain enabled.
+- Round 66 baseline CI passed: Run 52475471772 (#392), SHA f4063e1e6971b6849865d6aba766d6f60e61325e.
+- Round 67 code/test exact-head CI: Run 52476222756 (#398), SHA 9b089766d3e073a3ba49a33488908c4d5ee5dc6c; pending at time of writing. A new CI run is triggered by this documentation update; verify the latest exact HEAD, not only the code-only commit.
+
+#### Not changed
+- Six CC0 source recordings, their authors, source URLs and license fields.
+- Six generated electronic preview files remain outside the repository and are not yet selectable in the app.
+- Audio data manifest, source manifest, audio credits, world/wallpaper records, images and Service Worker cache version v13.
+- Production main and GitHub Pages deployment.
+
+#### Risks and physical acceptance
+- The Web Audio loop removes repeated file seeking/decoding from the active loop path, but audible gaplessness still depends on source buffer boundaries and device audio output. Do not claim universal gapless playback before listening tests.
+- MediaStream-to-HTMLAudioElement behavior, background playback, lock-screen controls, Media Session, headset controls, audio focus and iOS Safari support require real-device validation.
+- If runtime falls back to `html-audio-fallback`, native media-element looping remains in use and may still exhibit the reported interruption.
+- Do not remove the fallback or change default audio assets before physical acceptance.
+
+#### Commits
+- `f3d5d3e55addb35c9388428fbedef50222e453c0` — Web Audio buffer loop with media fallback.
+- `b41c557673f1d9610cd4a42c757006a266f932cb` — loop engine/fallback regression test.
+- `9b089766d3e073a3ba49a33488908c4d5ee5dc6c` — track URL diagnostics in browser assertions.
+
+#### Next actions
+1. Verify the latest exact-head CI after this docs commit.
+2. Fix any real regression in the audio engine or tests; do not weaken tests merely to obtain a green run.
+3. Decide whether the six procedural synth previews should become an optional in-app sound mode after listening review; never overwrite the six source-recording tracks.
+4. Once code and automated checks are complete, push the final feature branch and leave PR #2 Draft for owner physical-device testing.
+5. No merge or deployment without explicit owner approval.
