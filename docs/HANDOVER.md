@@ -311,3 +311,10 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Node syntax checks for SW/router/content/audio/page modules pass. Service Worker remains `sono-world-v8` with all six audio files and content manifest precached.
 - This confirms desktop Chromium behavior only. Android Chrome physical lockscreen playback for 3 minutes, lockscreen pause/resume, iOS Safari Ogg Opus decode (Safari/iOS 18.4+ support required), and HTTPS live offline behavior remain pending. No main merge or deployment.
 - Next: implement P1 wallpaper title/category search, recent viewed wallpapers (max 10 in localStorage), and date-hash daily recommendation without changing the 119-record dataset.
+
+
+### 2026-12-29 — Round 14: final audio-manifest browser rerun
+- Browser workflow #52430874057 completed successfully against the generated audio assets and updated documentation: **23/23 passed**. This includes 20 responsive/theme/direct-route checks, the content/audio/SW invariants, SPA same-document playback continuity and Back/Forward, and repeated route mount/dispose stress.
+- The prior browser failure #52430531964 was against the intermediate `7acb3bd` manifest before the successful generated-asset commit `9b2879a`; strict CC0 validation correctly rejected that intermediate manifest. The final generated manifest passed the asset workflow and the browser rerun.
+- Run URL: https://github.com/fung2222/sono/actions/runs/52430874057. Main/live untouched.
+- Remaining 2.1 scope: wallpaper title/category search, recent audio playback (max 10), deterministic daily wallpaper recommendation. Then add six-track actual browser decode tests and final sleep timer behavior checks. Physical Android lockscreen and iOS Safari codec checks remain mandatory.
