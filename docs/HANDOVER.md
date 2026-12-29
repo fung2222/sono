@@ -207,3 +207,15 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Critical dependency: audio source files and provenance must be verified. Never invent licence/source/author data or ship placeholder audio. Validate actual playback format in target browsers.
 - Next AI/maintainer: read the 2.1 plan first; implement Batch A, then B and C on this branch. Update this handover and plan with a dated log in every work round. Run automated acceptance before requesting one consolidated real-device test.
 - Rollback: baseline `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; revert individual batch commits; do not force-push main.
+
+
+### 2026-12-29 — Round 2: Batch A lifecycle and data audit
+- Re-fetched the implementation branch and inspected all five HTML entry pages, shared app/audio code, and the HOME/WORLDS/AMBIENCE/WALLPAPERS/MY SPACE route scripts.
+- Confirmed the branch data invariants directly: `data/worlds.json` contains 6 records and `data/wallpapers.json` contains exactly 119 records. No data records were changed.
+- Confirmed the existing page modules are IIFEs that bind page-specific elements immediately and defer most setup to `DOMContentLoaded`. They are not safe to re-run after replacing `#main`; several attach document/window listeners, so naïvely re-injecting scripts would duplicate listeners and state.
+- Confirmed `js/audio.js` currently creates a new Web Audio engine at script evaluation and owns the current audio state. It must be loaded exactly once for the lifetime of the SPA shell; re-evaluation would reset playback state.
+- Confirmed `js/player.js` is not present on this branch. There is no existing shared player component to preserve across route transitions.
+- Confirmed the current audio UI is embedded in route-specific markup: WORLDS stage controls and AMBIENCE player. A persistent global player requires a deliberate shared-shell UI contract, not merely route interception.
+- No source, asset, production data, or live deployment changes were made in this round. No tests were run; therefore no implementation acceptance is claimed.
+- Decision / next entry point: Batch A must first introduce explicit idempotent route mount/unmount lifecycle functions and a single persistent audio/player shell. Do not use synthetic `DOMContentLoaded` dispatch or repeatedly inject existing route scripts as a shortcut. Before coding, map each page module's event listeners and route-owned state, then refactor to explicit `mount(container)` lifecycle with cleanup. Keep legacy direct-entry URLs working.
+- Rollback remains baseline `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; this round is documentation-only.
