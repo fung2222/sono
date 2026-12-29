@@ -326,6 +326,9 @@ test('sleep timer persists an absolute deadline and fades to stop after expiry',
 
 
 
+test.describe('offline PWA acceptance', () => {
+test.use({ serviceWorkers: 'allow' });
+
 test('Service Worker precaches the app and supports offline SPA/audio navigation', async ({ page, context }) => {
   const failedRequests = [];
 
@@ -366,4 +369,5 @@ test('Service Worker precaches the app and supports offline SPA/audio navigation
   await expect(page.locator('#worldsGrid .wcard').first()).toBeVisible();
   expect(failedRequests).toEqual([]);
   await context.setOffline(false);
+});
 });
