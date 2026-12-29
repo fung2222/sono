@@ -774,3 +774,5 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Hardened the legacy-cache setup: the test now opens a same-origin fixture page and awaits creation of `sono-world-v12` before navigating to the app page that registers the production Service Worker. This removes the known async `addInitScript` race from the test setup.
 - Test-only correction commit: `42e805d55096d85401f4e91604191ec79cf6ff59`. No runtime code or production behavior changed.
 - Require a fresh green CI on the exact final documentation HEAD before accepting Round 57. If it still fails, inspect the detailed Playwright failure output before making another change.
+
+- Added the minimal same-origin fixture page required by the deterministic setup: `tests/fixtures/client.html` (commit `633b1b58708bffe619a6823615b980a4b3cccb50`). It intentionally does not register the production worker.
