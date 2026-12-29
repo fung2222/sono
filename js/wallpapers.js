@@ -137,7 +137,7 @@
       }
     }).catch(function(error){
       if (signal.aborted) return;
-      grid.innerHTML = '<div class="empty">內容資料載入失敗：' + esc(error.message) + '<br><button class="btn" type="button" onclick="location.reload()">重試</button></div>';
+      grid.innerHTML = '<div class="empty">桌布資料載入失敗，請重新載入頁面。' + '<br><button class="btn" type="button" onclick="location.reload()">重試</button></div>';
     });
 
     if ($('wpSearch')) listen($('wpSearch'),'input', function(){
