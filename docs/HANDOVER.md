@@ -367,3 +367,14 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Latest branch-head run #52434222975 completed successfully: **28/28 passed** after the preview-prerequisite documentation update. https://github.com/fung2222/sono/actions/runs/52434222975
 - No application code changed after the prior 28/28 run; this confirms the committed handover/checklist state is consistent with the passing suite.
 - Branch remains `feat/sono-world-2.1`; `main` remains at baseline SHA `570374a5e5f4bc33d8723aeb92c9b83ca857353d`. No merge or deployment.
+
+### 2026-12-29 — Round 24: audio request race hardening
+- Revalidated branch HEAD before work: `5feddc8b2d6da8485c23d3380e42a406be42ca71`; `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
+- Code audit found a race in `js/audio.js`: rapid scene changes or pressing Stop while a previous `play()` request was awaiting its manifest/fade/play promise could allow a stale asynchronous continuation to start or overwrite playback after a newer user action.
+- Added a monotonically increasing play-request token. New play requests supersede earlier ones; pause/stop invalidate pending starts; stale promise completions and stale errors no longer mutate the current player state.
+- Added Playwright regression test `rapid scene changes and stop cannot resurrect stale audio requests` to verify rapid Ocean → Forest → Rain requests settle on Rain, and Stop cannot be undone by a pending Cosmic request.
+- Changed files: `js/audio.js`, `tests/sono-world.spec.js`. Code commits: `1bed6bc2638fe6017569c75b68aedca8f12a1e04` and `d170f925f8cfbd49898b8bd78d9a25e887aaa703`.
+- Automated test result: pending GitHub Actions run for the test commit; do not claim this regression test passed until the run is green.
+- No wallpaper/world records, visual design, audio source files, licence metadata, production `main`, or live deployment changed. Physical-device testing remains reserved for one final consolidated acceptance.
+- Rollback: revert the two commits above in reverse order, or restore `js/audio.js` and `tests/sono-world.spec.js` from parent commit `5feddc8`.
+- Next AI entry point: check Actions for the current branch head, inspect any failure logs, fix and rerun. If green, continue a read-only quality audit of player lifecycle, route failure/recovery, and offline update behavior. Keep all Android/iOS physical checks until the final consolidated stage; do not merge or deploy yet.
