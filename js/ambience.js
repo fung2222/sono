@@ -51,8 +51,10 @@
     window.SonoContent.load().then(function(data){
       if (signal.aborted) return;
       worlds = data.worlds;
+      var params = new URLSearchParams(location.search);
+      var requestedScene = params.get('scene');
       var last = null; try { last = localStorage.getItem('sono.scene'); } catch (e) {}
-      selScene = (last && world(last)) ? last : (worlds[0] ? worlds[0].id : null);
+      selScene = (requestedScene && world(requestedScene)) ? requestedScene : ((last && world(last)) ? last : (worlds[0] ? worlds[0].id : null));
       render();
       paint();
     }).catch(function(error){
