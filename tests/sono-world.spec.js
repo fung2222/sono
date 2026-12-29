@@ -503,19 +503,19 @@ test('sleep timer reconciles an expired deadline after background timer throttli
   expect(overdue.remaining).toBe(0);
   expect(overdue.deadline).toBeGreaterThan(0);
 
-  const fades = await page.evaluate(() => {
+  await page.evaluate(() => {
     const nativeSetInterval = window.setInterval.bind(window);
-    let fadeIntervals = 0;
+    window.__sonoFadeIntervals = 0;
     window.setInterval = function (callback, delay) {
-      if (delay === 30) fadeIntervals++;
+      if (delay === 30) window.__sonoFadeIntervals++;
       return nativeSetInterval.apply(window, arguments);
     };
     document.dispatchEvent(new Event('visibilitychange'));
     window.dispatchEvent(new Event('pageshow'));
     window.dispatchEvent(new Event('focus'));
-    return fadeIntervals;
   });
   await page.clock.runFor(1); // Flush the zero-delay expiry callback before observing its fade interval.
+  const fades = await page.evaluate(() => window.__sonoFadeIntervals);
   expect(fades).toBe(1);
 
   await page.clock.runFor(30000);
