@@ -209,6 +209,27 @@ test('rapid SPA link clicks queue the latest destination without a document relo
 });
 
 
+
+test('a failed in-flight route does not discard a newer queued navigation', async ({ page }) => {
+  let mainFrameNavigations = 0;
+  page.on('framenavigated', frame => {
+    if (frame === page.mainFrame()) mainFrameNavigations++;
+  });
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.route('**/wallpapers.html', async route => {
+    await new Promise(resolve => setTimeout(resolve, 250));
+    await route.abort();
+  });
+
+  await page.locator('.top-nav a[href="wallpapers.html"]').click();
+  await page.locator('.top-nav a[href="my-space.html"]').click();
+
+  await expect(page).toHaveURL(/my-space\.html$/);
+  await expect(page.locator('#favCount')).toBeVisible();
+  expect(mainFrameNavigations).toBe(1);
+});
+
 test('SPA route modules can be mounted and disposed repeatedly', async ({ page }) => {
   const pageErrors = [];
   const failedRequests = [];
