@@ -64,6 +64,12 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   expect(wallpapersResponse.ok()).toBeTruthy();
   expect(await worldsResponse.json()).toHaveLength(6);
   expect(await wallpapersResponse.json()).toHaveLength(119);
+
+  const swResponse = await request.get('sw.js');
+  expect(swResponse.ok()).toBeTruthy();
+  const swSource = await swResponse.text();
+  expect(swSource).toContain("sono-world-v6");
+  expect(swSource).toContain("'js/router.js'");
 });
 
 
