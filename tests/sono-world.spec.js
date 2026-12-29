@@ -515,6 +515,7 @@ test('sleep timer reconciles an expired deadline after background timer throttli
     window.dispatchEvent(new Event('focus'));
     return fadeIntervals;
   });
+  await page.clock.runFor(1); // Flush the zero-delay expiry callback before observing its fade interval.
   expect(fades).toBe(1);
 
   await page.clock.runFor(30000);
