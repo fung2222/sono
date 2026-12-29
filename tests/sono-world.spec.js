@@ -13,10 +13,22 @@ for (const [route, label] of routes) {
     for (const theme of ['light', 'dark']) {
       test(`${route} renders at ${viewport.width}px in ${theme} theme`, async ({ page }) => {
         const pageErrors = [];
+        const consoleErrors = [];
+        const failedRequests = [];
+        const badResponses = [];
         page.on('pageerror', error => pageErrors.push(error.message));
+        page.on('console', message => {
+          if (message.type() === 'error') consoleErrors.push(message.text());
+        });
+        page.on('requestfailed', request => failedRequests.push(request.url()));
+        page.on('response', response => {
+          if (response.url().startsWith('http://127.0.0.1:4173/') && response.status() >= 400) {
+            badResponses.push(response.status() + ' ' + response.url());
+          }
+        });
         await page.setViewportSize(viewport);
         await page.addInitScript(value => localStorage.setItem('sono.theme', value), theme);
-        await page.goto(route, { waitUntil: 'domcontentloaded' });
+        await page.goto(route, { waitUntil: 'networkidle' });
 
         await expect(page.locator('#main')).toBeVisible();
         await expect(page.locator('.site-head')).toBeVisible();
@@ -31,7 +43,15 @@ for (const [route, label] of routes) {
         await expect(page.locator('.top-nav a[aria-current="page"]')).toContainText(label);
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
+        const dimensions = await page.evaluate(() => ({
+          width: document.documentElement.clientWidth,
+          scrollWidth: document.documentElement.scrollWidth
+        }));
+        expect(dimensions.scrollWidth, 'no horizontal overflow').toBeLessThanOrEqual(dimensions.width);
         expect(pageErrors, 'uncaught page errors').toEqual([]);
+        expect(consoleErrors, 'browser console errors').toEqual([]);
+        expect(failedRequests, 'failed requests').toEqual([]);
+        expect(badResponses, 'same-origin HTTP errors').toEqual([]);
       });
     }
   }
