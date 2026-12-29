@@ -22,14 +22,17 @@
       els[i].classList.add('on');
     }
     t = setInterval(next, 7000);
-    document.addEventListener('visibilitychange', function(){ /* interval callback skips when hidden */ });
+    listen(document,'visibilitychange', function(){ /* interval callback skips when hidden */ });
   }
 
-  document.addEventListener('DOMContentLoaded', function(){
+  var controller = null;
+  function listen(target, type, handler){ listen(target,type, handler, { signal: controller.signal }); }
+  function mount(){
+    controller = new AbortController();
     slides();
 
     var wbox = document.getElementById('homeWorlds');
-    if (wbox) fetch('data/worlds.json', { cache: 'no-cache' }).then(function(r){ if (!r.ok) throw new Error(); return r.json(); }).then(function(worlds){
+    if (wbox) fetch('data/worlds.json', { cache: 'no-cache', signal: controller.signal }).then(function(r){ if (!r.ok) throw new Error(); return r.json(); }).then(function(worlds){
       wbox.innerHTML = worlds.map(function(w){
         return '<a class="world-card" href="worlds.html#' + esc(w.id) + '">' +
           '<img src="' + esc(w.image) + '" alt="' + esc(w.cn) + '" loading="lazy" decoding="async">' +
@@ -39,7 +42,7 @@
     }).catch(function(){ wbox.innerHTML = '<p class="empty">未能載入世界資料。</p>'; });
 
     var sbox = document.getElementById('homeStrip');
-    if (sbox) fetch('data/wallpapers.json', { cache: 'no-cache' }).then(function(r){ if (!r.ok) throw new Error(); return r.json(); }).then(function(items){
+    if (sbox) fetch('data/wallpapers.json', { cache: 'no-cache', signal: controller.signal }).then(function(r){ if (!r.ok) throw new Error(); return r.json(); }).then(function(items){
       var seen = {}, picks = [];
       items.forEach(function(it){ if (!seen[it.category] && it.category !== 'nature') { seen[it.category] = 1; picks.push(it); } });
       if (picks.length < 8) picks = picks.concat(items.slice(0, 8 - picks.length));
@@ -47,5 +50,12 @@
         return '<a href="wallpapers.html?f=' + esc(it.category) + '"><img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy" decoding="async"></a>';
       }).join('');
     }).catch(function(){ sbox.innerHTML = ''; });
-  });
+    return function(){ controller.abort(); if (t) clearInterval(t); };
+  }
+  window.SonoRoutes = window.SonoRoutes || {};
+  window.SonoRoutes.home = { mount: mount };
+  if (!window.SonoRouter || !window.SonoRouter.isNavigating) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
+    else mount();
+  }
 })();
