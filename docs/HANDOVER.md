@@ -499,3 +499,16 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - No runtime code, asset bytes, content records, PWA cache version, production main, or deployment changed. No merge/deploy.
 - Rollback: revert `4158bf4` to restore the previous README wording only.
 - Next AI entry point: inspect CI for the final feature head after documentation updates, then continue final audit of the five-page links and manifest/SW asset paths. Keep main at `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; do not merge/deploy. Physical Android/iOS acceptance remains a final gate.
+
+
+### 2026-12-29 — Round 34: five-page and PWA static reference audit
+- Continued on `feat/sono-world-2.1`; production `main` and GitHub Pages remain untouched.
+- Audited all five primary HTML pages: `index.html`, `worlds.html`, `ambience.html`, `wallpapers.html`, and `my-space.html`. Every local script, stylesheet, icon and other extracted HTML `src`/`href` reference resolves to a tracked repository file; no broken local page references were found.
+- Checked `manifest.webmanifest`: `icon-192.png`, `icon-512.png`, and `apple-touch-icon.png` all exist at the expected repository paths. The manifest's two declared PWA icon files also exist.
+- Checked `sw.js` precache entries against the complete recursive Git tree (168 tracked files). Every explicit file path exists. The single `./` entry is the expected root navigation alias for `index.html`, not a missing asset. All six local Opus audio assets, three JSON data files, page scripts, CSS and icons are represented by existing paths.
+- CSS scan found no local `url(...)` asset references requiring additional files.
+- No broken references or reproducible defect was found; no runtime code, assets, data, cache version, or visual design was changed. No speculative cleanup was made.
+- Documentation-only update. The audit baseline was feature head `e570151cf7325bded17fceed578888d7840a4bf4`; production `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
+- CI run #52449086530, attempt 2, was still queued with no jobs allocated at the time of this audit. It targets `0c9496aee94433602e9b3767a937f1c139dbc9f2`; its runtime code and README match the current branch, while the later changes are documentation-only. Do not describe this run as passed until GitHub reports a completed successful result.
+- Rollback: revert the Round 34 handover/plan documentation commits only; no product-code rollback is applicable.
+- Next AI entry point: check the latest feature-branch CI status and diagnose why run #52449086530 remains queued. Then continue the release-readiness audit only where evidence supports it. Keep `main` and live Pages unchanged; do not merge/deploy. Android physical lock-screen behavior, iOS Safari Opus support, and real-device sleep-timer behavior remain final acceptance gates.
