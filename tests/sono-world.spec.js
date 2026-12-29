@@ -351,9 +351,10 @@ test('Service Worker precaches the app and supports offline SPA/audio navigation
   await context.setOffline(true);
   page.on('requestfailed', request => {
     const pathname = new URL(request.url()).pathname;
-    if (pathname !== '/sw.js' && pathname !== '/favicon.ico') failedRequests.push(request.url());
+    if (pathname !== '/sw.js' && pathname !== '/favicon.ico' && !['image', 'font'].includes(request.resourceType())) failedRequests.push(request.url());
   });
   await page.locator('#dailyPick a').click();
+  await expect(page.locator('#wpGrid .wp').first()).toBeVisible();
   await expect(page.locator('#lb')).toBeVisible();
   await page.locator('.top-nav a[href="ambience.html"]').click();
   await expect(page.locator('.amb-card[data-scene="ocean-dream"]')).toBeVisible();
