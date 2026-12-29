@@ -489,3 +489,13 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - No merge/deploy. Production `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; production Pages remain untouched.
 - Rollback of the Round 31 recovery change: revert `52a0573` (test-only correction), `f45b97c`, `936936d`, then `5bdaeb0`. The documentation commits do not affect runtime behavior.
 - Next AI entry point: continue final release audit on `feat/sono-world-2.1`; verify repository consistency, asset/licence references, all five pages and PWA manifest/service-worker references. Keep Android/iOS physical checks consolidated at final acceptance. Do not merge or deploy until explicit approval.
+
+
+### 2026-12-29 — Round 33: repository documentation and asset consistency
+- Reviewed the five primary HTML pages, PWA manifest, Service Worker precache list, `js/content.js`, `data/worlds.json`, `data/wallpapers.json`, `data/audio.json`, and README against the current feature branch.
+- Found README drift: it still described the six ambience tracks as Web Audio API synthesis with no downloaded audio files. The live feature implementation actually uses six local Ogg Opus assets through `HTMLAudioElement`, with per-track CC0 1.0 source/author/licence metadata and Service Worker precaching. Updated README architecture description, asset map, and background sleep-timer limitation.
+- GitHub directory listing confirms exactly 6 files in `assets/audio/` and 119 files in `assets/wallpapers/`; all six audio filenames match `data/audio.json` and the Service Worker precache entries. `js/content.js` validates 6 worlds, 119 wallpapers, 6 audio tracks, required metadata, Opus codec, CC0 licence and matching world/audio IDs.
+- README correction commit: `4158bf4bb43e37aeb7b0b9303bea11a81ea1aaac`.
+- No runtime code, asset bytes, content records, PWA cache version, production main, or deployment changed. No merge/deploy.
+- Rollback: revert `4158bf4` to restore the previous README wording only.
+- Next AI entry point: inspect CI for the final feature head after documentation updates, then continue final audit of the five-page links and manifest/SW asset paths. Keep main at `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; do not merge/deploy. Physical Android/iOS acceptance remains a final gate.
