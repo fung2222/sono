@@ -47,14 +47,17 @@
   function listen(target, type, handler){ target.addEventListener(type, handler, { signal: controller.signal }); }
   function mount(){
     controller = new AbortController();
-    fetch('data/worlds.json', { cache: 'no-cache', signal: controller.signal }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(list){
-      worlds = list;
+    var signal = controller.signal;
+    window.SonoContent.load().then(function(data){
+      if (signal.aborted) return;
+      worlds = data.worlds;
       var last = null; try { last = localStorage.getItem('sono.scene'); } catch (e) {}
       selScene = (last && world(last)) ? last : (worlds[0] ? worlds[0].id : null);
       render();
       paint();
-    }).catch(function(){
-      $('ambGrid').innerHTML = '<p class="empty">未能載入世界資料。<button class="btn" type="button" onclick="location.reload()">重試</button></p>';
+    }).catch(function(error){
+      if (signal.aborted) return;
+      $('ambGrid').innerHTML = '<p class="empty">內容資料載入失敗：' + esc(error.message) + '<button class="btn" type="button" onclick="location.reload()">重試</button></p>';
     });
 
     listen($('ambGrid'),'click', function(ev){
