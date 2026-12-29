@@ -1,18 +1,19 @@
 # SONO WORLD 2.0 — Handover（2026-12-29）
 
-> **目前狀態摘要（2026-12-29 Round 65；優先於下方早期歷史紀錄）**
+> **目前狀態摘要（2026-12-29 Round 66；優先於下方早期歷史紀錄）**
 >
 > - Repo：`fung2222/sono`；工作分支：`feat/sono-world-2.1`；PR #2：Draft / Open / 未合併。
-> - 最新已核實 feature HEAD：`a54762aa56221d8bac9e3508264515488bb5b720`；對應 CI Run `52469219477`（Run #383）已成功，browser-smoke job 全部步驟成功。
-> - PR #2 目前 384 commits、42 changed files（+6,290 / -1,848）；base `main` 維持 `570374a5e5f4bc33d8723aeb92c9b83ca857353d`。PR ancestry 核對已確認無 base divergence；GitHub PR commits API 的 250 筆上限已記錄。
-> - 正式版 `main` 未變；未合併、未部署。不得自行合併或發布，必須等待擁有人明確批准。
-> - 架構：五個主要頁面共用 SPA router；單一持續存在的 `HTMLAudioElement`；六段本地 Ogg Opus 聲景；Media Session；睡眠計時及頁面恢復檢查。
-> - 資料不變量：6 個世界、119 筆桌布、6 條音軌。119 張桌布及 6 個世界背景均由擁有人確認使用 Grok（xAI）生成；視覺素材授權欄位仍為 `null`，不可標示為 CC0。
-> - 音效來源：六段聲景沿用 `scripts/audio-sources.json`、`data/audio.json` 及 `docs/AUDIO-CREDITS.md` 的來源、作者與 CC0 1.0 紀錄；音檔經裁切、交疊淡化、音量標準化及 Opus 編碼。不可把成品描述為未經處理的原始錄音，亦不可刪除來源紀錄。
-> - Service Worker cache：`sono-world-v13`。安裝不強制接管現有頁面；啟用時只清理舊 SONO cache。
-> - 繁體中文規範：先讀 `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md`。自動檢查只屬粵語口語標記掃描，不等同完整文法審核；仍須人工檢查語義、語序及品牌語氣。
-> - Android/iOS 真機鎖屏、背景播放、音訊焦點及部署後離線驗收仍未完成；只可在獲批准合併部署後進行最終真機驗收。
-> - 下一位 AI：先讀本摘要、Round 61–65、`docs/SONO-WORLD-2.1-IMPLEMENTATION-PLAN.md`、`docs/PHYSICAL-DEVICE-ACCEPTANCE.md`，再核實最新分支 HEAD 及 exact-head CI。
+> - 最新已核實 feature HEAD：`80926470d23a1be09efc55bad5a3fe08b01d16a5`；Round 65 exact-head CI Run `52473932237`（#389）及 PR CI Run `52473934970`（#390）均成功。
+> - PR #2：388 commits、42 changed files；正式版 `main` 基準仍為 `570374a5e5f4bc33d8723aeb92c9b83ca857353d`。未合併、未部署。
+> - 六個世界、119 張桌布、六條音軌；125 張視覺素材均由擁有人確認使用 Grok（xAI）生成，視覺素材 `license: null` 保持不變。
+> - 六條現有音軌繼續保留 CC0 來源錄音、作者及授權紀錄。可播放的 Opus 檔是經裁切、交疊淡化、音量標準化及編碼的製作版本。
+> - Round 66：已建立六個 30 秒立體聲電子合成循環預覽（程式化合成、無第三方錄音素材），僅供聲音方向評估；尚未放入 repo、未取代現有音軌、未部署。預覽壓縮包在當前對話附件，不是 repo 檔案。
+> - 循環斷續問題：目前使用隱藏 `HTMLAudioElement` 原生 `loop=true` 播放 Ogg Opus。下一步應在獨立測試分支評估 Web Audio `AudioBufferSourceNode.loop` 的 sample-buffer 循環，並保留 HTMLMediaElement / Media Session / 背景播放相容性；不可未經真機驗收就取代現有播放引擎。
+> - 音效合成不等於自動無縫循環；需同時確保循環波形接縫、編碼延遲及播放引擎循環方式。
+> - SW cache：`sono-world-v13`。繁體中文規範及人工校對要求不變。
+> - Android/iOS 真機鎖屏、背景播放、音訊焦點及正式部署後離線驗收仍未完成。
+> - 下一位 AI：先讀本摘要、Round 65–66、`docs/SONO-WORLD-2.1-IMPLEMENTATION-PLAN.md`、`docs/PHYSICAL-DEVICE-ACCEPTANCE.md`；保留現有來源錄音版本，先確認合成聲景方向及 gapless POC，再決定是否整合。
+>
 
 ## 0. 初始重設計記錄（歷史背景；非目前程式狀態）
 
@@ -885,3 +886,16 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Validation before docs synchronization: exact-head CI Run `52469219477` passed all browser-smoke steps, including JS syntax, Traditional Chinese marker scan and Playwright browser matrix.
 - Keep PR #2 Draft; do not merge or deploy without explicit owner approval. Physical-device acceptance remains outstanding.
 - Next: continue reviewing remaining aggregate PR changes for release blockers; keep source and licence traceability intact; update both handover and implementation plan for every subsequent round; require owner approval before merge/deploy and then complete the physical-device checklist.
+
+
+### Round 66 — Procedural electronic ambience preview and gapless-loop investigation (2026-12-29)
+- Owner asked whether SONO WORLD can use synthesized electronic/AI-style audio in addition to real recordings, and reported audible breaks during infinite looping.
+- Confirmed that procedural audio synthesis is feasible. Clarified the distinction: synthetic content alone does not guarantee gapless playback; the audio loop engine must also avoid decoder/seek gaps.
+- Reviewed `js/audio.js`, `data/audio.json`, `scripts/prepare-audio-assets.py`, `scripts/audio-sources.json`, `js/content.js`, `sw.js`, and the existing Playwright audio tests.
+- Current playback uses one hidden `HTMLAudioElement` with native `loop=true` and Ogg Opus assets. The source-preparation script performs a wraparound crossfade, but native media-element looping can still expose a platform/decoder boundary interruption. Existing tests assert current media-element source and lifecycle behavior, so replacing the engine requires careful regression coverage.
+- Created six 30-second stereo electronic ambience previews for Ocean Dream, Forest Sanctuary, Aurora Night, Cosmic Silence, Rainy Retreat and Dreamscape. They use deterministic procedural synthesis (oscillator layers, periodic spectral-noise beds and slow modulation), contain no third-party recordings, and were encoded as Ogg Opus. All are under 300 KB. These are review-only preview assets, not committed to the repository and not yet wired into the app.
+- Decoded-loop boundary checks were performed on each preview; measured first/last sample deltas were below the adjacent edge-step maxima. This is a useful offline signal check, not a substitute for listening tests or Android/iOS playback validation.
+- Recommended implementation sequence: (1) owner reviews the six sound directions; (2) retain existing CC0 recording tracks as an optional/original set; (3) add synthesized tracks as an alternate set with provenance clearly marked as procedural project-generated audio and licence left unasserted until owner decides; (4) prototype a Web Audio `AudioBufferSourceNode.loop` engine with the existing HTMLMediaElement/Media Session/background-playback requirements preserved; (5) add automated loop-boundary and lifecycle tests; (6) complete Android/iOS physical acceptance before switching defaults.
+- No source recording, source URL, author, CC0 field, existing audio binary, application code, data manifest, SW cache, main branch or production deployment was changed in this round.
+- Exact-head CI for Round 65 documentation changes passed: push Run `52473932237` (#389) and PR Run `52473934970` (#390), both on `80926470d23a1be09efc55bad5a3fe08b01d16a5`.
+- PR #2 remains Draft/Open/unmerged. Do not merge or deploy without explicit owner approval.
