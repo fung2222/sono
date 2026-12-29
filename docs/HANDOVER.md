@@ -1034,3 +1034,5 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Corrected the stylesheet with real rule boundaries and changed WORLD to five individual decorative glyph spans distributed with flex spacing across the SONO title width. This makes the two visible lines align by their left and right edges rather than relying on fragile text justification.
 - Kept the accessible heading name “SONO WORLD”; no other page content or audio behavior changed.
 - Pending exact-head browser CI and Pages deployment, followed by visual review on narrow and wide screens.
+
+- CI follow-up: the first icon assertion update contained one literal escaped newline in the test file, caught by the JavaScript syntax gate before browser tests ran. Replaced it with a real line break; rerun is pending on the latest commit.

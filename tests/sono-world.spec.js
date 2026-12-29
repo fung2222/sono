@@ -895,7 +895,8 @@ test('PWA manifest, primary-page metadata and icon dimensions are consistent', a
   const vectorIcon = await request.get('assets/sono-icon.svg');
   expect(vectorIcon.ok()).toBeTruthy();
   expect(vectorIcon.headers()['content-type']).toContain('image/svg+xml');
-  expect(vectorIcon.text()).toContain('<svg');\n
+  expect(vectorIcon.text()).toContain('<svg');
+
   const appleIcon = await request.get('apple-touch-icon.png');
   expect(appleIcon.ok()).toBeTruthy();
   const appleBytes = await appleIcon.body();
