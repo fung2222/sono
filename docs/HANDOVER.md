@@ -3,9 +3,10 @@
 > ## CURRENT RELEASE STATUS — AUTHORITATIVE
 > - Production repository: `fung2222/sono`; default branch: `main`.
 > - PR #2 is **merged and closed**. Release merge commit: `8030007aaae76eac6f47694d50b7b95bbdfba81a`; merged feature head: `a10330059192f4a9ef12c67f8cb8a966d6c71a31`.
-> - Latest handover/documentation update before the CI trigger commit: `d154af44b0d43b8960d78ef15bf1515051a35319`.
+> - Handover, implementation plan, practical device notes and README have been synchronized with the merged release and subsequent maintenance changes; the latest `main` history is the source of truth.
 > - Pre-merge exact-head browser CI passed: Push Run #430 and PR Run #431, both on feature head `a10330059192f4a9ef12c67f8cb8a966d6c71a31`.
 > - Browser CI now runs on pushes to both `main` and `feat/sono-world-2.1`, and supports manual `workflow_dispatch`; this closes the gap where production-main maintenance commits were not automatically smoke-tested.
+> - Post-release content audit: 6 world records, 119 wallpaper records and 6 audio records; IDs unique; all 131 referenced image/audio assets exist in the repository tree; all six primary HTML pages' local href/src references resolve. No missing references found.
 > - Production code contains Service Worker cache `sono-world-v14`. GitHub Pages publication and the live Service Worker refresh must be confirmed in the browser; web preview retrieval was unavailable during this documentation pass. Do not claim live deployment verification without observing the live page/cache.
 > - Owner reports the real-device app operation is currently satisfactory. The sound character differs from the owner's expectation; this is a **deferred creative/audio-production improvement**, not a reason to block the app release. Keep the six existing CC0 source recordings and their provenance unchanged. Future sound redesign may use owner-produced Suno/other audio, but only after reviewing exact track rights, commercial-use terms, attribution and redistribution conditions before adding any generated audio.
 > - Current scope: finish all controllable app/documentation/maintenance work; do not keep expanding audio synthesis. Prioritize correctness, accessibility, responsive UI, offline/PWA, content provenance, security/privacy, maintainability and clear handover. Real-device checks are practical feedback, not a bureaucratic release gate.
@@ -956,3 +957,13 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Exact-head pre-merge CI passed: Push Run #430 and PR Run #431.
 - This repository's changed-file list contains no Pages deployment workflow; deployment is expected to follow the repository's GitHub Pages publishing configuration after the `main` update. Verify the public URL and Service Worker cache version before treating publication as complete.
 - Owner will perform the practical phone/browser checks after the release is live. Keep the test process focused on real usability, sound quality, and playback behavior; do not add unnecessary manual approval gates.
+
+
+### Post-release maintenance pass — 2026-12-29
+- Corrected README audio documentation to distinguish the six CC0 source-recording tracks from the optional browser-generated procedural synth mode; documented that synth output is not an AI music model and does not inherit the recordings' CC0 licence statement.
+- Corrected HOME copy that described all ambience as field-recorded; it now describes the immersive scene and corresponding soundscape without making an inaccurate recording-origin claim.
+- Corrected MY SPACE local-data copy from “recent browsing history” to “recent playback history”, matching the actual feature.
+- Audited repository data: 6 worlds / 119 wallpapers / 6 audio tracks; all IDs unique; all 131 referenced image/audio assets exist; six primary HTML pages have no missing local href/src references.
+- Reviewed existing Playwright coverage: route/theme/viewport matrix, navigation/history, keyboard focus and skip link, dialogs, favorites/storage sync, audio mode switching and stale requests, sleep timer, manifest, Service Worker update and offline navigation. The suite contains 36 test declarations plus the responsive route/theme matrix.
+- No new sound files, third-party trackers, external runtime CDN dependencies, account system or backend were added. Sound redesign remains deferred by owner preference.
+- Main-branch browser CI was enabled and the current main push is being checked; Pages deployment is handled by the repository's GitHub Pages workflow.
