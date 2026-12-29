@@ -1,4 +1,16 @@
-# SONO WORLD 2.1 — Implementation Plan & Acceptance Contract
+# SONO WORLD 2.1 — Implementation Plan & Maintenance Roadmap
+
+> ## CURRENT STATUS — 2026-12-29 (supersedes historical execution notes below)
+> - Release PR #2 is merged into `main`: `8030007aaae76eac6f47694d50b7b95bbdfba81a`; merged feature head `a10330059192f4a9ef12c67f8cb8a966d6c71a31`.
+> - Pre-merge exact-head CI passed: Push Run #430 and PR Run #431.
+> - Service Worker cache version in release source: `sono-world-v14`.
+> - Owner reports the app works on their real device; audio tone is not yet the desired creative direction. Defer sound redesign to a later dedicated audio-content phase. Do not treat this as an app-release blocker and do not replace the six existing CC0 tracks until new tracks' exact rights and terms are checked.
+> - Immediate priority is all AI-controllable app quality: code correctness, navigation, accessibility, responsive layout, PWA/offline/cache lifecycle, content integrity/provenance, error handling, privacy/security, performance, documentation and maintainability.
+> - Preserve hard product invariants: 6 worlds / 119 wallpapers / 6 existing audio tracks / 5 main sections; static framework-free PWA; no account, backend, CDN, ads or subscription unless owner separately authorizes a scope change.
+> - Visual assets are owner-confirmed Grok (xAI) generated. Keep visual `license: null`; do not invent CC0 or other licence status. Keep existing CC0 source-audio provenance unchanged.
+> - Any later historical paragraph saying PR is unmerged, SW v13, no production deployment, preview required, or merge/deploy forbidden is superseded by this release status.
+
+---
 
 - Status: owner-authorized implementation plan, 2026-12-29
 - Baseline: main `570374a5e5f4bc33d8723aeb92c9b83ca857353d` (SONO WORLD 2.0.1; Service Worker `sono-world-v5`)
