@@ -29,14 +29,14 @@
     "id": "aurora-night",
     "title": "AURORA NIGHT",
     "cn": "極光之夜",
-    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Wind_in_Santander.webm",
-    "sourcePage": "https://commons.wikimedia.org/wiki/File:Wind_in_Santander.webm",
-    "author": "Nicolas Vigier",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Howling_wind.ogg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Howling_wind.ogg",
+    "author": "Tvabutzku1234",
     "license": "CC0 1.0 Universal",
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-    "sourceDate": "2018-05-09",
-    "trimSeconds": 20,
-    "crossfadeSeconds": 2
+    "sourceDate": "2011",
+    "trimSeconds": 60,
+    "crossfadeSeconds": 3
   },
   {
     "id": "cosmic-silence",
