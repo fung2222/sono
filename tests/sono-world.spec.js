@@ -301,6 +301,34 @@ test('rapid scene changes and stop cannot resurrect stale audio requests', async
   }))).toEqual({ scene: null, source: null });
 });
 
+
+test('a newer play request supersedes an in-progress manual stop fade', async ({ page }) => {
+  await page.goto('ambience.html', { waitUntil: 'networkidle' });
+  await page.evaluate(() => window.SonoAudio.play('ocean-dream'));
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+
+  const result = await page.evaluate(async () => {
+    const stopping = window.SonoAudio.stop();
+    const starting = window.SonoAudio.play('forest-sanctuary');
+    const stopResult = await stopping;
+    const playResult = await starting;
+    return {
+      stopResult,
+      playResult,
+      state: window.SonoAudio.snapshot().state,
+      scene: window.SonoAudio.snapshot().scene,
+      source: window.SonoAudio.element.currentSrc
+    };
+  });
+
+  expect(result.stopResult).toBe(false);
+  expect(result.playResult).toBe(true);
+  expect(result.state).toBe('playing');
+  expect(result.scene).toBe('forest-sanctuary');
+  expect(result.source).toContain('forest-sanctuary.opus');
+});
+
+
 test('recent ambience playback is local, deduplicated and capped at ten', async ({ page }) => {
   await page.goto('ambience.html', { waitUntil: 'networkidle' });
   const scenes = ['ocean-dream', 'forest-sanctuary', 'aurora-night', 'cosmic-silence', 'rainy-retreat', 'dreamscape'];
