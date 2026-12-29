@@ -277,11 +277,23 @@ test('rapid scene changes and stop cannot resurrect stale audio requests', async
   expect(await page.evaluate(() => window.SonoAudio.snapshot().scene)).toBe('rainy-retreat');
   expect(await page.evaluate(() => window.SonoAudio.element.currentSrc)).toContain('rainy-retreat.opus');
 
-  await page.evaluate(async () => {
+  const staleResult = await page.evaluate(async () => {
+    const audio = window.SonoAudio.element;
+    const originalPlay = audio.play;
+    let releasePlay;
+    audio.play = () => new Promise(resolve => { releasePlay = resolve; });
+
     const pending = window.SonoAudio.play('cosmic-silence');
-    const stopping = window.SonoAudio.stop();
-    await Promise.all([pending, stopping]);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    if (!releasePlay) throw new Error('The pending audio.play() request did not start');
+
+    await window.SonoAudio.stop();
+    releasePlay();
+    const result = await pending;
+    audio.play = originalPlay;
+    return result;
   });
+  expect(staleResult).toBe(false);
   await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('stopped');
   expect(await page.evaluate(() => ({
     scene: window.SonoAudio.snapshot().scene,
