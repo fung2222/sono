@@ -367,6 +367,33 @@ test('wallpaper preview dialog is labelled and restores focus to its opener', as
   await expect(opener).toBeFocused();
 });
 
+test('wallpaper preview arrow shortcuts do not hijack focused controls', async ({ page }) => {
+  await page.goto('wallpapers.html', { waitUntil: 'networkidle' });
+  await page.locator('#wpGrid .wp-open').first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+
+  const initialTitle = await page.locator('#lbTitle').textContent();
+  const favorite = page.locator('#lbFav');
+  await favorite.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(favorite).toBeFocused();
+  await expect(page.locator('#lbTitle')).toHaveText(initialTitle);
+
+  const next = page.locator('#lbNext');
+  await next.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(next).toBeFocused();
+  await expect(page.locator('#lbTitle')).toHaveText(initialTitle);
+
+  await favorite.click();
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#lbTitle')).toHaveText(initialTitle);
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
 test('immersive scene arrow shortcuts do not hijack focused controls', async ({ page }) => {
   await page.goto('worlds.html', { waitUntil: 'networkidle' });
   await page.locator('#worldsGrid .wcard').first().click();
