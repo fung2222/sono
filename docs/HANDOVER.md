@@ -1,16 +1,18 @@
 # SONO WORLD 2.0 — Handover（2026-12-29）
 
-> **目前狀態摘要（2026-12-29 Round 47；優先於下方早期歷史紀錄）**
+> **目前狀態摘要（2026-12-29 Round 65；優先於下方早期歷史紀錄）**
 >
-> - 工作分支：`feat/sono-world-2.1`。Round 41 最終提交 `ce18d6ad56533f036211cfe2b14058b882853392` 的 CI Run `52453145670` 已通過。
-> - Round 42 改善減少動態效果及 SPA 導航焦點；Round 43–47 完善狀態播報、skip link、對話框語意及鍵盤回歸測試。五輪批次 exact-head CI 尚待確認。
-> - 正式版 `main` 維持 `570374a5e5f4bc33d8723aeb92c9b83ca857353d`；未合併、未部署。不得自行合併或發布。
-> - 架構：五個主要頁面共用 SPA router；單一持續存在的 `HTMLAudioElement`；六條本地 Ogg Opus 環境聲；Media Session；睡眠計時及頁面恢復檢查。
-> - 資料不變量：6 個世界、119 筆桌布、6 條 CC0 1.0 音軌；未核實來源欄位維持 `null`。
-> - Service Worker cache：`sono-world-v12`。本輪未改 precache 資源，不需 bump。
-> - 繁體中文規範：先讀 `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md`；採自然書面語，不使用粵語口語句式。
-> - Android/iOS 真機鎖屏、背景計時及部署後離線驗收仍未完成。
-> - 下一位 AI：先讀本摘要、2.1 實施計劃及繁體中文規範，再檢查分支 HEAD 和 Actions。
+> - Repo：`fung2222/sono`；工作分支：`feat/sono-world-2.1`；PR #2：Draft / Open / 未合併。
+> - 最新已核實 feature HEAD：`a54762aa56221d8bac9e3508264515488bb5b720`；對應 CI Run `52469219477`（Run #383）已成功，browser-smoke job 全部步驟成功。
+> - PR #2 目前 384 commits、42 changed files（+6,290 / -1,848）；base `main` 維持 `570374a5e5f4bc33d8723aeb92c9b83ca857353d`。PR ancestry 核對已確認無 base divergence；GitHub PR commits API 的 250 筆上限已記錄。
+> - 正式版 `main` 未變；未合併、未部署。不得自行合併或發布，必須等待擁有人明確批准。
+> - 架構：五個主要頁面共用 SPA router；單一持續存在的 `HTMLAudioElement`；六段本地 Ogg Opus 聲景；Media Session；睡眠計時及頁面恢復檢查。
+> - 資料不變量：6 個世界、119 筆桌布、6 條音軌。119 張桌布及 6 個世界背景均由擁有人確認使用 Grok（xAI）生成；視覺素材授權欄位仍為 `null`，不可標示為 CC0。
+> - 音效來源：六段聲景沿用 `scripts/audio-sources.json`、`data/audio.json` 及 `docs/AUDIO-CREDITS.md` 的來源、作者與 CC0 1.0 紀錄；音檔經裁切、交疊淡化、音量標準化及 Opus 編碼。不可把成品描述為未經處理的原始錄音，亦不可刪除來源紀錄。
+> - Service Worker cache：`sono-world-v13`。安裝不強制接管現有頁面；啟用時只清理舊 SONO cache。
+> - 繁體中文規範：先讀 `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md`。自動檢查只屬粵語口語標記掃描，不等同完整文法審核；仍須人工檢查語義、語序及品牌語氣。
+> - Android/iOS 真機鎖屏、背景播放、音訊焦點及部署後離線驗收仍未完成；只可在獲批准合併部署後進行最終真機驗收。
+> - 下一位 AI：先讀本摘要、Round 61–65、`docs/SONO-WORLD-2.1-IMPLEMENTATION-PLAN.md`、`docs/PHYSICAL-DEVICE-ACCEPTANCE.md`，再核實最新分支 HEAD 及 exact-head CI。
 
 ## 0. 初始重設計記錄（歷史背景；非目前程式狀態）
 
@@ -869,3 +871,17 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Exact-head CI for the Round 63 world provenance update was still in progress at the time of this entry: run `52469091719`, SHA `47898fea8c382212d1be5babb5efd478c61d94c3`. Recheck completion before any release decision.
 - Audio provenance remains as recorded in Round 63: repository manifests document six Wikimedia CC0 source recordings prepared as Opus assets. Owner's phrase that the sound effects are “synthetic” has not yet been reconciled with those source records; do not modify audio credits until the intended meaning is clarified.
 - Next: verify Round 63 CI completion; review remaining aggregate PR diff and maintain the physical-device acceptance gate. No merge/deploy without explicit owner approval.
+
+
+### Round 65 — Audio provenance wording and current handover synchronization (2026-12-29)
+- Owner clarified that audio should continue to follow its recorded sources; no source credits, author records, CC0 metadata, source files or audio binaries were replaced or removed.
+- Reviewed `README.md`, `docs/AUDIO-CREDITS.md`, `data/audio.json` and `scripts/audio-sources.json`. The six playable Opus assets are prepared outputs based on the six listed source recordings; the documented processing includes trimming, wraparound crossfade, loudness normalization and Opus encoding.
+- Corrected README wording so it no longer calls the playable assets simply “field-recorded sounds” or implies they are untouched recordings. It now describes them as six loop-ready soundscapes prepared from CC0 source recordings and points to the credits document for provenance and processing.
+- Clarified `docs/AUDIO-CREDITS.md`: the local Opus tracks are project-prepared outputs, not untouched source recordings; source, author and CC0 1.0 records remain attached to each track. This reconciles the owner's description of the sound effects as synthesized/processed with the existing source manifest without inventing new sources or changing the assets.
+- Replaced the stale Round 47 status block at the top of this handover with the currently verified Round 65 snapshot: branch HEAD `a54762aa56221d8bac9e3508264515488bb5b720`, CI Run `52469219477` success, PR #2 Draft/Open/unmerged, 384 commits, 42 changed files, baseline `570374a5e5f4bc33d8723aeb92c9b83ca857353d`, SW cache v13, and all 125 Grok-generated visual assets.
+- Reconfirmed that visual asset provenance is owner-supplied; `license: null` remains intentional. No Grok licence or CC0 status is inferred.
+- Reviewed the Traditional Chinese style guide and `scripts/check-chinese-copy.mjs`: the script is a targeted colloquial-marker scan, not a grammar engine. Manual semantic, grammar and brand-tone review remains required; no claim of full automated grammar validation is made.
+- No application code, data values, audio/image binaries, PWA cache version, `main`, or production deployment were changed in this round.
+- Validation before docs synchronization: exact-head CI Run `52469219477` passed all browser-smoke steps, including JS syntax, Traditional Chinese marker scan and Playwright browser matrix.
+- Keep PR #2 Draft; do not merge or deploy without explicit owner approval. Physical-device acceptance remains outstanding.
+- Next: continue reviewing remaining aggregate PR changes for release blockers; keep source and licence traceability intact; update both handover and implementation plan for every subsequent round; require owner approval before merge/deploy and then complete the physical-device checklist.
