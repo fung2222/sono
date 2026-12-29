@@ -364,7 +364,7 @@ test('Service Worker precaches the app and supports offline SPA/audio navigation
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 
   const cached = await page.evaluate(async () => {
-    const cache = await caches.open('sono-world-v9');
+    const cache = await caches.open('sono-world-v10');
     const keys = await cache.keys();
     const urls = keys.map(request => new URL(request.url).pathname);
     return {
