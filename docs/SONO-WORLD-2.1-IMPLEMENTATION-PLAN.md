@@ -812,7 +812,7 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 
 
 ### Round 68 — Optional procedural electronic sound mode (2026-12-29)
-**Status: feature branch pushed; latest exact-head CI pending; no merge/deploy.**
+**Status: feature branch pushed; Round 68 exact-head CI passed on SHA a69dcaea4dfd204c7229ef84657ebd205793602c (Push #427 and PR #428); no merge/deploy.**
 
 #### Product behavior
 - Added a shared sound-mode preference: recording (default) or synth.
@@ -840,7 +840,7 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - Existing stale requests, scene-switch cancellation, pause/resume, sleep timer, SPA lifecycle, offline cache and Media Session tests remain enabled.
 - Round 67 exact-head CI passed on SHA 90d52359439f74042522065b771852bd1f8b33f1: push #402 and PR #403.
 - Round 68 integrated mode/cache exact-head CI passed on SHA 617e949fc5ee7ad57070fd741414db1612900968: push #419 and PR #420.
-- Additional test commits followed, ending at c9d7b64826e412a815327289127d00f3e5b3513d; verify the latest exact-head CI after this docs update.
+- Final Round 68 exact-head CI passed on SHA a69dcaea4dfd204c7229ef84657ebd205793602c: push Run 52477459638 (#427) and PR Run 52477463009 (#428), including the final mode-persistence tests and docs/checklist updates. Any subsequent docs-only sync commit triggers a fresh CI run; verify the latest branch head before merge approval.
 
 #### Physical acceptance
 - Test both sound modes and record reported engine (web-audio-loop or html-audio-fallback), gaplessLoop state, device model, OS/browser version and audible result.
