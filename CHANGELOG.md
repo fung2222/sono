@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 2.1.10 — 更新即時生效（同其他 apps 一樣）（2026-12-29）
+
+- 原因：SONO 個 SW 舊策略係所有靜態檔 cache-first，而且新 SW 要等所有分頁關閉才生效 → 正常 Chrome 刷新好多次都仲係舊 JS/CSS（無痕冇 cache 所以見到新）。其他 apps（hk-mbti 等）係 skipWaiting + 即時生效。
+- 改：
+  - `sw.js`：install 完 `skipWaiting()`、activate `clients.claim()`；HTML/CSS/JS/JSON/webmanifest 改 **network-first**（online 一定攞新，offline 用 cache fallback）；桌布／音檔／圖示維持 cache-first。
+  - `js/app.js`：`controllerchange` → 自動 reload 一次（如果當時正在播放環境聲就唔打斷，等下次）。
+  - SW → `sono-world-v28`。
+- 測試：策略測試改為要求有 skipWaiting/clients.claim；新增「code 請求係 network-first（cache 放 stale 版本都會攞到新）」測試。
+
 ## 2.1.9 — 安裝提示重設（刪 app 後再入首頁都會彈）（2026-12-29）
 
 - 原因：上次撳「安裝」時寫咗 `sono.install.dismissed` 並保留 14 日 → 刪 app 後再開唔再彈；而且 Android Chrome 有時唔會再發 `beforeinstallprompt`。

@@ -1,5 +1,10 @@
 # SONO WORLD 2.1 — Handover（2026-12-29）
 
+## 2.1.10 — 更新即時生效（2026-12-29）
+
+- SW：skipWaiting + clients.claim；HTML/CSS/JS/JSON network-first、媒體 cache-first；app.js controllerchange 自動 reload（播放中唔打斷）。解「正常 Chrome 刷新都係舊版、無痕才見到新」。
+- 測試 +1（network-first 行為）；SW `sono-world-v28`。
+
 ## 2.1.9 — 安裝提示重設（2026-12-29）
 
 - 新 key `sono.install.dismiss2`（7 日、只限略過）；安裝/appinstalled 會清除；舊 key 唔再用（刪 app 後再入會再彈）。

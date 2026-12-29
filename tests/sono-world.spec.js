@@ -213,8 +213,8 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   expect(swSource).toContain("'data/audio.json'");
   expect(swSource).toContain("'assets/audio/ocean-dream.opus'");
   expect(swSource).toContain("ignoreSearch: true");
-  expect(swSource).not.toContain("skipWaiting");
-  expect(swSource).not.toContain("clients.claim");
+  expect(swSource).toContain("skipWaiting");
+  expect(swSource).toContain("clients.claim");
   expect(swSource).toContain("k.startsWith('sono-world-') && k !== VERSION");
 });
 
@@ -1125,6 +1125,22 @@ test('Service Worker update waits for an existing controlled client to close', a
     navigator.serviceWorker.controller.postMessage('version', [channel.port2]);
   }));
   expect(activeAfterOldClientClosed).toBe('v2');
+});
+
+test('code requests are network-first so a new deploy appears on the next load', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  const result = await page.evaluate(async () => {
+    const current = (await caches.keys()).find(key => /^sono-world-v\d+$/.test(key));
+    const cache = await caches.open(current);
+    await cache.put('/js/content.js', new Response('window.SonoContent = "STALE";', { headers: { 'Content-Type': 'application/javascript' } }));
+    const text = await (await fetch('/js/content.js')).text();
+    return { stale: text.includes('STALE'), fresh: text.includes('SonoContent') && !text.includes('STALE') };
+  });
+  expect(result.stale).toBe(false);
+  expect(result.fresh).toBe(true);
 });
 
 test('Service Worker precaches the app and supports offline SPA/audio navigation', async ({ page, context }) => {

@@ -117,6 +117,15 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '::1')) {
     window.addEventListener('load', function(){
       navigator.serviceWorker.register('sw.js').catch(function(){});
+      var reloading = false;
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', function(){
+        if (reloading || !hadController) return;
+        var playing = window.SonoAudio && window.SonoAudio.snapshot && window.SonoAudio.snapshot().state === 'playing';
+        if (playing) return;
+        reloading = true;
+        location.reload();
+      });
     });
   }
 })();
