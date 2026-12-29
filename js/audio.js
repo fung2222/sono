@@ -26,6 +26,119 @@
   var sleepExpiryStarted = false;
   var lastError = '';
   var playToken = 0;
+  var AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+  var audioContext = null;
+  var mediaDestination = null;
+  var activeBufferSource = null;
+  var activeBufferGain = null;
+  var decodedBuffers = Object.create(null);
+  var engine = 'html-audio-fallback';
+
+  function stopBufferSource() {
+    if (activeBufferSource) {
+      try { activeBufferSource.stop(0); } catch (e) {}
+      try { activeBufferSource.disconnect(); } catch (e) {}
+    }
+    if (activeBufferGain) {
+      try { activeBufferGain.disconnect(); } catch (e) {}
+    }
+    activeBufferSource = null;
+    activeBufferGain = null;
+  }
+
+  function ensureWebAudio() {
+    if (!AudioContextCtor || !('srcObject' in audio)) return Promise.resolve(false);
+    try {
+      if (!audioContext) {
+        audioContext = new AudioContextCtor();
+        if (!audioContext.createMediaStreamDestination) return Promise.resolve(false);
+        mediaDestination = audioContext.createMediaStreamDestination();
+      }
+    } catch (error) {
+      engine = 'html-audio-fallback';
+      return Promise.resolve(false);
+    }
+    var resume = audioContext.state === 'suspended' ? audioContext.resume() : Promise.resolve();
+    return Promise.resolve(resume).then(function () {
+      return !!mediaDestination && !!mediaDestination.stream;
+    }).catch(function () {
+      engine = 'html-audio-fallback';
+      return false;
+    });
+  }
+
+  function decodeTrack(url) {
+    if (decodedBuffers[url]) return Promise.resolve(decodedBuffers[url]);
+    return fetch(url).then(function (response) {
+      if (!response.ok) throw new Error('Audio request failed: ' + response.status);
+      return response.arrayBuffer();
+    }).then(function (bytes) {
+      return audioContext.decodeAudioData(bytes.slice(0));
+    }).then(function (buffer) {
+      decodedBuffers[url] = buffer;
+      return buffer;
+    });
+  }
+
+  function playWithWebAudio(track, url, token) {
+    return ensureWebAudio().then(function (available) {
+      if (!available || token !== playToken) return false;
+      return decodeTrack(url).then(function (buffer) {
+        if (token !== playToken) return false;
+        stopBufferSource();
+        try { audio.pause(); } catch (e) {}
+        audio.removeAttribute('src');
+        audio.srcObject = mediaDestination.stream;
+        audio.dataset.trackSrc = url;
+        audio.loop = true;
+        audio.volume = 0;
+
+        var source = audioContext.createBufferSource();
+        var gain = audioContext.createGain();
+        source.buffer = buffer;
+        source.loop = true;
+        source.connect(gain);
+        gain.connect(mediaDestination);
+        activeBufferSource = source;
+        activeBufferGain = gain;
+        source.start(0);
+        setMediaMetadata(track);
+        return Promise.resolve(audio.play()).then(function () {
+          if (token !== playToken) return false;
+          engine = 'web-audio-loop';
+          return true;
+        }).catch(function () {
+          stopBufferSource();
+          try { audio.pause(); } catch (e) {}
+          audio.srcObject = null;
+          return false;
+        });
+      });
+    }).catch(function () {
+      if (token === playToken) {
+        stopBufferSource();
+        try { audio.pause(); } catch (e) {}
+        audio.srcObject = null;
+      }
+      return false;
+    });
+  }
+
+  function playWithMediaElement(track, url, token) {
+    if (token !== playToken) return Promise.resolve(false);
+    stopBufferSource();
+    try { audio.pause(); } catch (e) {}
+    audio.srcObject = null;
+    audio.removeAttribute('src');
+    audio.dataset.trackSrc = url;
+    audio.src = url;
+    audio.loop = true;
+    audio.volume = 0;
+    audio.load();
+    setMediaMetadata(track);
+    engine = 'html-audio-fallback';
+    return Promise.resolve(audio.play());
+  }
 
   try {
     var savedVolumeRaw = localStorage.getItem('sono.volume');
@@ -46,7 +159,9 @@
       sleepRemaining: sleepEndAt ? Math.max(0, sleepEndAt - Date.now()) : 0,
       sleepMs: sleepDurationMs / 60000,
       sleepEndAt: sleepEndAt,
-      error: lastError
+      error: lastError,
+      engine: engine,
+      gaplessLoop: !!(activeBufferSource && activeBufferSource.loop)
     };
   }
 
@@ -135,8 +250,11 @@
   function stopSourceNow() {
     playToken++;
     cancelFade();
+    stopBufferSource();
     try { audio.pause(); } catch (e) {}
+    audio.srcObject = null;
     audio.removeAttribute('src');
+    delete audio.dataset.trackSrc;
     try { audio.load(); } catch (e) {}
     fadeGain = 1;
     audio.volume = volume;
@@ -262,7 +380,12 @@
       if (currentScene === sceneId && state === 'playing') return true;
       if (currentScene === sceneId && state === 'paused') {
         audio.volume = volume * fadeGain;
-        return audio.play().then(function () {
+        var resumeContext = activeBufferSource && audioContext && audioContext.state === 'suspended'
+          ? audioContext.resume()
+          : Promise.resolve();
+        return Promise.resolve(resumeContext).then(function () {
+          return audio.play();
+        }).then(function () {
           if (token !== playToken) return false;
           state = 'playing';
           recordRecent(sceneId);
@@ -275,16 +398,18 @@
       return transition.then(function () {
         if (token !== playToken) return false;
         cancelFade();
+        stopBufferSource();
         try { audio.pause(); } catch (e) {}
+        audio.srcObject = null;
         audio.removeAttribute('src');
+        delete audio.dataset.trackSrc;
         currentScene = sceneId;
         state = 'loading';
-        audio.src = new URL(track.file, document.baseURI).href;
-        audio.loop = true;
-        audio.volume = 0;
-        audio.load();
-        setMediaMetadata(track);
-        return audio.play();
+        var url = new URL(track.file, document.baseURI).href;
+        return playWithWebAudio(track, url, token).then(function (usedWebAudio) {
+          if (token !== playToken || usedWebAudio) return usedWebAudio;
+          return playWithMediaElement(track, url, token);
+        });
       }).then(function (played) {
         if (token !== playToken || played === false) return false;
         state = 'playing';
@@ -313,6 +438,9 @@
     playToken++;
     cancelFade();
     try { audio.pause(); } catch (e) {}
+    if (activeBufferSource && audioContext && audioContext.state === 'running') {
+      audioContext.suspend().catch(function () {});
+    }
     state = 'paused';
     audio.volume = volume * fadeGain;
     emit();
@@ -372,7 +500,8 @@
     snapshot: snapshot,
     getRecent: getRecent,
     scenes: ['ocean-dream', 'forest-sanctuary', 'aurora-night', 'cosmic-silence', 'rainy-retreat', 'dreamscape'],
-    element: audio
+    element: audio,
+    getEngine: function () { return engine; }
   };
   emit();
 })();
