@@ -247,3 +247,12 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Browser CI #52431755550 passed **27/27**: https://github.com/fung2222/sono/actions/runs/52431755550. The only later change was wording clarification in commit `b4bd35fc83df2e1344a8feecf0e9edd84a64a228`; current-head rerun pending.
 - Reviewed all six Wikimedia Commons source pages: each identifies CC0 1.0. Credits and provenance remain in `docs/AUDIO-CREDITS.md`.
 - SW cache v9. Main/live unchanged. Physical Android lockscreen, iOS Safari Opus, and deployed HTTPS offline checks remain mandatory before merge/deploy.
+
+
+
+### 2026-12-29 — Rounds 19–20: offline PWA acceptance
+- Offline PWA test now runs with Service Worker enabled in a dedicated Playwright group; all other tests keep it blocked. CI origin uses trusted loopback HTTP (`127.0.0.1`) instead of a self-signed HTTPS server. Removed unused HTTPS test server/certificate flow.
+- App registers SW on HTTPS and trusted loopback origins. Cache version is `sono-world-v10`, precaching the app routes, shared assets/data, and all six Opus files.
+- Fixed the offline test sequence by closing the wallpaper lightbox before clicking the AMBIENCE nav link. This was a test pointer-interception issue, not an app defect.
+- GitHub Actions run #52433540719 passed **28/28** in 17.7s: https://github.com/fung2222/sono/actions/runs/52433540719. Covers 20 responsive/theme/direct-route cases, route lifecycle/audio continuity, all six real Opus playback paths, content/search/recent/daily/sleep acceptance, and offline cached route/audio navigation.
+- Main/live untouched. Physical Android lockscreen playback and iOS Safari Opus decode, plus deployed HTTPS/offline verification, remain mandatory before release.
