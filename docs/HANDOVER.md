@@ -2,7 +2,7 @@
 
 > **目前狀態摘要（2026-12-29 Round 38；優先於下方早期歷史紀錄）**
 >
-> - 目前工作分支：`feat/sono-world-2.1`；Round 37 最新已驗證程式碼基準：`73e4bad909d3cf41afb84b650c8587a6af66e139`；Round 38–39 文檔及文案更新正等待新一輪 CI。
+> - 目前工作分支：`feat/sono-world-2.1`；Round 37 最新已驗證程式碼基準：`73e4bad909d3cf41afb84b650c8587a6af66e139`；Round 38–40 文檔、文案及無障礙更新；Round 39 CI 已通過，Round 40 CI 尚待確認。
 > - 正式版 `main` 保持 `570374a5e5f4bc33d8723aeb92c9b83ca857353d`；尚未合併、尚未部署。不得自行合併或發布。
 > - 現行架構：五個主要頁面共用 SPA router；單一持續存在的 `HTMLAudioElement` 播放器；六條本地 Ogg Opus 環境聲；Media Session；睡眠計時與頁面恢復檢查。
 > - 現行資料不變量：6 個世界、119 筆桌布、6 條音軌；桌布及世界來源資料未能核實的欄位維持 `null`；六條音軌採 CC0 1.0。
@@ -591,3 +591,15 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - CI on the final Round 39 head is pending. Round 37 run #52451568210 remains the last confirmed green baseline and must not be presented as validation of Round 39.
 - Rollback: revert the Round 39 copy and lint commits in reverse order; preserve Round 38 handover reconciliation and earlier work.
 - Next: verify the exact final branch-head CI including copy scan and full Playwright suite; continue reviewing the remaining metadata and accessibility wording. Then consolidate Android/iOS real-device and deployed PWA/offline acceptance. Do not merge/deploy without explicit owner approval.
+
+
+### 2026-12-29 — Round 40: accessibility labels and safe audio status
+- Confirmed Round 39 final HEAD `53d8aec7a0f18334a72bebb71fdddac7ffb5ff70` CI Run `52452062010` completed successfully.
+- Found three remaining UI paths that surfaced low-level audio error text: immersive-world hint, ambience player status and MY SPACE audio detail. Replaced these with concise, actionable written Traditional Chinese while retaining the underlying error in the audio controller snapshot for diagnostics.
+- Improved ambience player accessible names: play/pause now explicitly identify the ambience audio action; stop control is labelled 「停止環境聲」. Added Playwright coverage for ambience and immersive-world control labels and dynamic play/pause state.
+- Added `js/router.js` to the Traditional Chinese copy marker scan so route-level strings cannot silently escape future review.
+- No audio engine logic, playback timing, route behavior, data, assets, cache version, main branch or deployment changed. UI text, accessibility labels, lint scope and tests only.
+- Round 40 source/test commits: `dbecfca`, `53b0deb`, `9c98493`, `528f678`, `976a17b`, `4b1564f`; documentation updates follow.
+- Round 40 exact-head CI remains pending. Round 39 success must not be presented as validation of Round 40.
+- Rollback: revert Round 40 commits in reverse order; keep Round 38/39 changes.
+- Next: validate exact final HEAD CI and review any failures. Then continue checking dialog focus behavior, dynamic aria state and reduced-motion/keyboard operation before final consolidated Android/iOS and deployed PWA acceptance. Do not merge/deploy without explicit owner approval.
