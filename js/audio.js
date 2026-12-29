@@ -300,7 +300,7 @@
     }).catch(function (error) {
       if (token !== playToken) return false;
       state = 'stopped';
-      lastError = error && error.message ? error.message : '音訊載入失敗';
+      lastError = '音訊載入失敗，請稍後再試。';
       audio.volume = 0;
       emit();
       return false;
@@ -347,7 +347,7 @@
     // Ignore queued/synthetic error events unless the current resource exposes a MediaError.
     if (!audio.src || !audio.error) return;
     state = 'stopped';
-    lastError = '聲景音訊無法解碼或播放；請確認瀏覽器支援 Ogg Opus。';
+    lastError = '環境聲無法播放，請稍後再試，或確認瀏覽器支援 Ogg Opus。';
     emit();
   });
 
