@@ -265,3 +265,8 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Verified `main` still equals the original 2.1 baseline SHA `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; all changes remain on `feat/sono-world-2.1` (audit head `814ed2665b6ac6615a3712c46fd6a6025174e10b`). No merge or deployment.
 - Added `docs/PHYSICAL-DEVICE-ACCEPTANCE.md`. Android lockscreen playback/pause after 3 minutes, iOS Safari Opus decode (iOS/Safari 18.4+), and deployed HTTPS/offline verification remain release gates.
 - Do not merge/deploy before physical-device evidence and owner acceptance.
+
+
+### 2026-12-29 — Round 22: preview requirement for physical testing
+- Physical acceptance checklist now explicitly requires an isolated HTTPS preview of `feat/sono-world-2.1`; the current production Pages URL still serves unchanged `main` and cannot validate 2.1.
+- No deployment or Pages setting changed. Do not overwrite production to create a test URL; establish a separate preview origin first.
