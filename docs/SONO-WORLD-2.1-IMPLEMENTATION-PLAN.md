@@ -349,3 +349,14 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Rollback: revert `e1aceb3`, `d96e7bc`, and `388f83f` to remove the lifecycle test and fixtures. Round 28 production update behavior in `sw.js` remains unchanged; do not revert it unless separately intended.
 - Production baseline remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; no merge or deployment. Physical Android/iOS acceptance remains reserved for the final consolidated gate.
 - Next AI entry point: continue targeted audit of audio/media events and PWA lifecycle edge cases, but only make product changes when a reproducible behavior or concrete failure is established. Review all current CI evidence, update both handover files per round, and keep main/live untouched.
+
+
+### 2026-12-29 — Round 30: media error handling and background audit
+- Media error handler now requires a current `audio.error` object before mutating player state; an error event without a current MediaError is ignored. Added a Playwright regression test while a real Opus scene is playing.
+- Background lifecycle review found no app-owned visibility/page lifecycle handlers. No forced pause or auto-resume was introduced because browser/OS background policy and mobile autoplay restrictions must remain authoritative. Media Session actions continue to use the player API.
+- Sleep timer uses an absolute wall-clock deadline, but browser background timer throttling can delay the fade callback. This remains a physical-device acceptance item; do not claim exact lock-screen timing from headless Chromium.
+- Code commits: `8308eee984434eba11959b7b4bd7c83963fdeed9`, `39c518d9230eb21a4cbf29dbaefbef670fefc5b1`.
+- CI #52444692815: **36 passed, 0 failed**, exact code head `39c518d9230eb21a4cbf29dbaefbef670fefc5b1`. https://github.com/fung2222/sono/actions/runs/52444692815
+- No merge/deploy; `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`. Production Pages untouched.
+- Rollback: revert test commit `39c518d`, then implementation commit `8308eee`.
+- Next: deterministically verify/reconcile sleep expiry after background timer throttling; continue final audit. Android lock-screen continuity, iOS Safari Opus, and locked/background sleep timer remain physical release gates.
