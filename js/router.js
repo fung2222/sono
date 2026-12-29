@@ -102,7 +102,7 @@
       return true;
     } catch (error) {
       window.SonoRouter.isNavigating = false;
-      location.href = url.href;
+      if (!pendingNavigation) location.href = url.href;
       return false;
     } finally {
       busy = false;
