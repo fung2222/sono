@@ -1,5 +1,5 @@
 /* SONO WORLD service worker — versioned cache, safe updates, offline fallback */
-const VERSION = 'sono-world-v11';
+const VERSION = 'sono-world-v12';
 const PRECACHE = [
   './', 'index.html', 'worlds.html', 'ambience.html', 'wallpapers.html', 'my-space.html', '404.html',
   'css/sono.css',
@@ -13,14 +13,14 @@ const PRECACHE = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(VERSION).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting())
+    caches.open(VERSION).then((cache) => cache.addAll(PRECACHE))
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('sono-world-') && k !== VERSION).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+      
   );
 });
 
