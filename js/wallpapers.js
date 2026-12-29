@@ -167,6 +167,9 @@
     listen(lb,'click', function(ev){ if (ev.target === lb) closeLb(); });
     listen(document,'keydown', function(ev){
       if (!lb.hasAttribute('open')) return;
+      // Keep native keyboard behavior for controls inside the preview dialog.
+      var target = ev.target;
+      if (target && (target.isContentEditable || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(target.tagName))) return;
       if (ev.key === 'ArrowRight') stepLb(1);
       else if (ev.key === 'ArrowLeft') stepLb(-1);
     });
