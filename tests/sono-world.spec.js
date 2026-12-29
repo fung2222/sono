@@ -326,6 +326,28 @@ test('reduced-motion preference disables smooth scrolling and long transitions',
   expect(motion.worldImageTransition.split(',').every(value => parseFloat(value) <= 0.01)).toBe(true);
 });
 
+test('skip link moves focus to the main landmark', async ({ page }) => {
+  await page.goto('index.html', { waitUntil: 'networkidle' });
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.skip')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main')).toBeFocused();
+});
+
+test('wallpaper preview dialog is labelled and restores focus to its opener', async ({ page }) => {
+  await page.goto('wallpapers.html', { waitUntil: 'networkidle' });
+  const opener = page.locator('#wpGrid .wp-open').first();
+  await expect(opener).toBeVisible();
+  await opener.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAccessibleName(await page.locator('#lbTitle').textContent());
+  await expect(dialog).toHaveAttribute('aria-describedby', 'lbDesc');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
 test('immersive world dialog traps keyboard focus and restores the opener', async ({ page }) => {
   await page.goto('worlds.html', { waitUntil: 'networkidle' });
   const opener = page.locator('#worldsGrid .wcard').first();
