@@ -24,13 +24,14 @@ const files = [
   'data/worlds.json',
   'data/wallpapers.json',
   'data/audio.json',
+  'manifest.webmanifest',
   'README.md'
 ];
 
 const markers = [
   ['粵語口語助詞／否定詞', /(?:唔|冇|嘅|喺|咗|喎|喇|啦)/u],
   ['粵語口語動詞／句式', /(?:揀(?:選)?|撳(?:入|下)?|搵唔到|仲未|點樣|呢(?:個|度|一頁)|佢哋|跳去|睇(?:全部|收藏|桌布))/u],
-  ['待審核口語句式', /(?:行到盡頭|部機|留喺|見到就)/u]
+  ['待審核口語句式或不一致用語', /(?:行到盡頭|部機|這部裝置|留喺|見到就)/u]
 ];
 
 // Contextual exceptions must be exact, documented and reviewed.
