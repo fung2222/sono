@@ -2,7 +2,7 @@
 
 > **目前狀態摘要（2026-12-29 Round 38；優先於下方早期歷史紀錄）**
 >
-> - 目前工作分支：`feat/sono-world-2.1`；最新已驗證程式碼基準：`73e4bad909d3cf41afb84b650c8587a6af66e139`。
+> - 目前工作分支：`feat/sono-world-2.1`；Round 37 最新已驗證程式碼基準：`73e4bad909d3cf41afb84b650c8587a6af66e139`；Round 38–39 文檔及文案更新正等待新一輪 CI。
 > - 正式版 `main` 保持 `570374a5e5f4bc33d8723aeb92c9b83ca857353d`；尚未合併、尚未部署。不得自行合併或發布。
 > - 現行架構：五個主要頁面共用 SPA router；單一持續存在的 `HTMLAudioElement` 播放器；六條本地 Ogg Opus 環境聲；Media Session；睡眠計時與頁面恢復檢查。
 > - 現行資料不變量：6 個世界、119 筆桌布、6 條音軌；桌布及世界來源資料未能核實的欄位維持 `null`；六條音軌採 CC0 1.0。
@@ -577,3 +577,17 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Round 38 changes: current-state summary and historical labels in this file; corresponding plan status note and README structure corrections.
 - Rollback: revert the Round 38 documentation commits only. No application rollback is applicable.
 - Next: continue editorial review of visible copy and accessibility text; audit dynamic runtime errors and test coverage for copy-lint scope. Then conduct final consolidated Android/iOS and deployed-PWA acceptance with owner. Keep main and live untouched until explicit approval.
+
+
+### 2026-12-29 — Round 39: dynamic copy and accessibility review
+- Reviewed every Chinese-bearing line in the five main HTML pages, 404, primary JavaScript modules, all three content JSON files, manifest metadata and the copy-lint script. No colloquial Cantonese markers were found in product-facing copy; intentional marker examples remain only inside the lint source and editorial guide.
+- Refined MY SPACE terminology: changed 「現時顯示」 to 「目前顯示」; changed the recent-soundscape note to 「最近聆聽的聲景最多保留 10 項，並只儲存在此裝置。」; updated the replay action to 「再次播放」.
+- Improved HOME daily-pick wording to 「每天推薦一張，內容按日期更新。」
+- Replaced raw internal exception messages in the HOME, WORLDS, AMBIENCE, WALLPAPERS and MY SPACE error states with clear, actionable Traditional Chinese. Audio-loading failures now show user-safe messages instead of leaking low-level exception details. Internal validation errors remain available to the code path for diagnosis.
+- Expanded `scripts/check-chinese-copy.mjs` to scan `manifest.webmanifest` and flag the inconsistent device phrase 「這部裝置」. The scan remains a targeted marker/terminology gate, not a full grammar checker.
+- Manual source scan confirms no remaining `error.message` interpolation in user-visible page modules; `js/content.js` retains an internal error wrapper consumed by generic UI messages.
+- No navigation logic, data records, media assets, audio engine behavior, cache version, main branch or deployment changed. The UI text and error presentation changed only.
+- Round 39 commits include the dynamic-copy edits and lint-scope update; exact commit IDs are visible in branch history. Documentation commits for this round follow.
+- CI on the final Round 39 head is pending. Round 37 run #52451568210 remains the last confirmed green baseline and must not be presented as validation of Round 39.
+- Rollback: revert the Round 39 copy and lint commits in reverse order; preserve Round 38 handover reconciliation and earlier work.
+- Next: verify the exact final branch-head CI including copy scan and full Playwright suite; continue reviewing the remaining metadata and accessibility wording. Then consolidate Android/iOS real-device and deployed PWA/offline acceptance. Do not merge/deploy without explicit owner approval.
