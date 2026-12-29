@@ -94,18 +94,18 @@
   function mount(){
     controller = new AbortController();
     if (!grid || !stage) return;
-    fetch('data/worlds.json', { cache: 'no-cache', signal: controller.signal }).then(function(r){
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function(list){
-      worlds = list;
+    var signal = controller.signal;
+    window.SonoContent.load().then(function(data){
+      if (signal.aborted) return;
+      worlds = data.worlds;
       render();
       if (location.hash) {
         var id = location.hash.slice(1);
         if (worlds.some(function(w){ return w.id === id; })) open(id, false);
       }
-    }).catch(function(){
-      grid.innerHTML = '<p class="empty">未能載入世界資料。<button class="btn" type="button" onclick="location.reload()">重試</button></p>';
+    }).catch(function(error){
+      if (signal.aborted) return;
+      grid.innerHTML = '<p class="empty">內容資料載入失敗：' + esc(error.message) + '<button class="btn" type="button" onclick="location.reload()">重試</button></p>';
     });
 
     listen(grid,'click', function(ev){
