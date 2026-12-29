@@ -20,9 +20,14 @@ for (const [route, label] of routes) {
 
         await expect(page.locator('#main')).toBeVisible();
         await expect(page.locator('.site-head')).toBeVisible();
-        await expect(page.locator('.top-nav')).toBeVisible();
         await expect(page.locator('#themeBtn')).toBeVisible();
-        await expect(page.locator('.tabbar')).toBeVisible();
+        if (viewport.width < 768) {
+          await expect(page.locator('.top-nav')).toBeHidden();
+          await expect(page.locator('.tabbar')).toBeVisible();
+        } else {
+          await expect(page.locator('.top-nav')).toBeVisible();
+          await expect(page.locator('.tabbar')).toBeHidden();
+        }
         await expect(page.locator('.top-nav a[aria-current="page"]')).toContainText(label);
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
