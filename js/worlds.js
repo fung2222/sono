@@ -32,7 +32,8 @@
     $('stageBg').style.backgroundImage = 'url("' + w.image + '")';
     $('stageCn').textContent = w.cn;
     $('stageTitle').textContent = w.title;
-    $('stageHint').textContent = w.sound + ' · 按「播放」開始';
+    var audioSnap = window.SonoAudio ? window.SonoAudio.snapshot() : { error: '' };
+    $('stageHint').textContent = audioSnap.error ? ('音訊錯誤 · ' + audioSnap.error) : (w.sound + ' · 按「播放」開始');
     stage.setAttribute('aria-label', '沉浸世界：' + w.cn);
     document.title = w.title + ' · SONO WORLD';
     paintAudioButton();
