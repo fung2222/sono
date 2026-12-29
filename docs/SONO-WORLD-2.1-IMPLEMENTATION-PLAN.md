@@ -421,3 +421,25 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - No runtime, visible copy, content data, assets, cache version or deployment changed in Round 35. Guide commit `c186a67b67d0f3bf89aabccbd486b31e0b417aa7`; handover commit `71f9bb01eec691b3353324dff28d142adeb55bb0`.
 - Round 34 docs CI #52449403251 passed (browser-smoke success); current new documentation commits still require fresh CI.
 - Main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; no merge/deploy. Next AI must read the style guide first and complete a controlled full-site copy edit plus automated warning lint. Physical Android/iOS checks remain final acceptance gates.
+
+
+## Round 36 — Traditional Chinese product copy revision
+
+**Completed on feature branch:**
+- Rewrote colloquial Cantonese UI copy in all five main pages, the 404 page, wallpaper search/empty states, My Space empty/recent states, and ambience player labels/status.
+- Updated README to natural Traditional Chinese written language and corrected its audio architecture claims to match six local Ogg Opus tracks played through HTMLAudioElement, with CC0 1.0 metadata.
+- Added `scripts/check-chinese-copy.mjs` and wired syntax + copy scan into the browser workflow. It is a targeted marker gate only; human review remains mandatory for grammar, meaning, punctuation and SONO tone.
+
+**Acceptance status:**
+- Copy edits committed to `feat/sono-world-2.1`; main remains unchanged at `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
+- CI on final head: pending verification. Intermediate cancelled runs are not test failures and cannot be used as acceptance evidence.
+- No runtime logic, content inventory, media assets, licence metadata, PWA cache version, merge or deployment changed.
+
+**Next actions:**
+1. Check Actions for the run targeting the exact current feature-branch HEAD; require copy-lint success and the complete Playwright matrix.
+2. Fix any false positives with a narrowly documented exception only when the phrase is genuinely required; otherwise rewrite the sentence.
+3. Perform another manual semantic and brand-tone review of all dynamic strings and accessibility labels.
+4. Keep Android lock-screen continuity, iOS Safari Opus and background sleep-timer behavior for final real-device acceptance.
+5. Do not merge or deploy until the user explicitly approves.
+
+**Rollback:** revert the Round 36 copy, lint and workflow commits in reverse chronological order. Retain the Round 35 style guide.
