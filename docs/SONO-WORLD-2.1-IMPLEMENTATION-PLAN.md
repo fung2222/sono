@@ -392,3 +392,10 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - The sleep deadline recovery test now verifies a single 30-second fade after delayed background timeout and multiple resume events. This is browser-automated evidence only; exact locked-device timing is not guaranteed while the OS suspends JavaScript.
 - No merge/deploy; production main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
 - Next: audit repository consistency, asset/licence references, five-page navigation, manifest and Service Worker references. Keep physical Android/iOS checks for final consolidated acceptance.
+
+
+### Round 33 — README and asset consistency audit
+- Corrected stale README architecture claims: ambience is six local Ogg Opus files played via `HTMLAudioElement`, not Web Audio synthesis. Documented `data/audio.json`, CC0 source metadata, Service Worker precache, current sleep timer choices and background suspension limitation.
+- Verified GitHub directory counts: 6 Opus audio assets and 119 wallpaper image assets. The six audio filenames correspond to audio metadata and the Service Worker precache list. Content validation enforces 6 worlds / 119 wallpapers / 6 audio tracks, required provenance fields, Opus codec, CC0 1.0 and matching world/audio IDs.
+- README-only commit: `4158bf4bb43e37aeb7b0b9303bea11a81ea1aaac`. No runtime changes, no cache version bump required, no merge/deploy.
+- Next: check final-head CI and finish static path consistency audit for all page scripts, styles, manifest icons and Service Worker precache paths. Main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
