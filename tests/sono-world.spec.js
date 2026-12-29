@@ -124,13 +124,23 @@ test('SPA navigation preserves the document and playing audio across routes and 
       snapshot: window.SonoAudio.snapshot(),
       playing: !window.SonoAudio.element.paused,
       loop: window.SonoAudio.element.loop,
-      src: window.SonoAudio.element.currentSrc
+      audioElements: document.querySelectorAll('audio').length,
+      src: window.SonoAudio.element.currentSrc,
+      mediaSession: ('mediaSession' in navigator) ? {
+        title: navigator.mediaSession.metadata ? navigator.mediaSession.metadata.title : null,
+        playbackState: navigator.mediaSession.playbackState
+      } : null
     };
   });
   expect(initialAudio.snapshot.volume).toBeCloseTo(0.7, 2);
   expect(initialAudio.playing).toBe(true);
   expect(initialAudio.loop).toBe(true);
+  expect(initialAudio.audioElements).toBe(1);
   expect(initialAudio.src).toContain('ocean-dream.opus');
+  if (initialAudio.mediaSession) {
+    expect(initialAudio.mediaSession.title).toContain('海洋之夢');
+    expect(initialAudio.mediaSession.playbackState).toBe('playing');
+  }
 
   await page.locator('.top-nav a[href="wallpapers.html"]').click();
   await expect(page).toHaveURL(/wallpapers\.html$/);
