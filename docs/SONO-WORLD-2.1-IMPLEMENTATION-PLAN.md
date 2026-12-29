@@ -152,3 +152,11 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - No GitHub Actions workflow exists yet; this environment cannot execute a browser test matrix. Do not claim the required responsive/theme/navigation acceptance without CI evidence.
 - No source/data/assets changed and no tests run this round.
 - Next: establish browser automation first, then implement the persistent shell, player host, route lifecycle, and legacy direct-entry fallback as one tested Batch A.
+
+
+### 2026-12-29 — Round 4: browser smoke-test foundation
+- Added Playwright Chromium workflow and smoke tests covering five direct routes × 390/1280 widths × light/dark themes, active navigation, page errors, and JSON count invariants (6 worlds / 119 wallpapers).
+- Local server uses repository-root URLs; the GitHub Pages `/sono/` prefix is not used in local CI.
+- CI run #5 was queued at log time; result pending. Do not treat this smoke suite as SPA/audio acceptance.
+- No application runtime, assets, or content records changed.
+- Next: resolve CI result and extend tests for same-document navigation and persistent audio state before shipping Batch A.
