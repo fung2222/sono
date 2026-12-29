@@ -180,3 +180,13 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Expanded the 20 direct-entry viewport/theme checks to wait for network idle and assert zero page errors, console errors, failed requests, same-origin HTTP failures, and horizontal overflow.
 - Test-only commit: c363c5f63744d414636aadd23b9d825929168dcd. CI pending.
 - No product code/data/assets changed. Next: verify CI then Batch A.
+
+
+### 2026-12-29 — Rounds 7–9: SPA Batch A implementation
+- Converted the five page scripts into route modules with `mount()` and disposer returns using AbortController-bound event listeners. The worlds disposer restores document scroll/fullscreen without stopping audio.
+- Added `js/router.js`: History API navigation, `#main` replacement only, route-specific script loading, active nav/title/description updates, query/hash support, Back/Forward, direct `.html` compatibility. Audio engine is loaded only once when required and persists in the same document across navigation.
+- Added a browser test that starts at root `/`, plays an ambience scene, navigates through wallpapers and my-space, checks same-document marker and identical audio engine/state/scene, then checks browser Back/Forward.
+- Added Actions concurrency cancellation for superseded branch push runs.
+- First SPA test run had a test-only regex escaping issue (21 pass, 1 failed at URL matcher); fixed and reran. Final CI #52427418803: **22/22 passed**. https://github.com/fung2222/sono/actions/runs/52427418803
+- Latest verified test commit: `72b4fc2a8e0880fceac6f700775d468b61ee0eb5`. No content dataset/assets changed; main and live site remain untouched.
+- Next: stress repeated route transitions and dispose behavior, then continue 2.1 Batch B native audio assets/Media Session, followed by content loader/search/recent/daily/sleep timer. Real-device lockscreen and Opus compatibility are still outstanding.
