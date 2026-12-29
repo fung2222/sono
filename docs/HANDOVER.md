@@ -3,8 +3,8 @@
 > **目前狀態摘要（2026-12-29 Round 68；優先於下方早期歷史紀錄）**
 >
 > - Repo：`fung2222/sono`；工作分支：`feat/sono-world-2.1`；PR #2：Draft / Open / 未合併。
-> - Round 68 聲音模式與循環引擎已推送至 feat/sono-world-2.1；最新程式／測試提交 c9d7b64826e412a815327289127d00f3e5b3513d，該提交 CI 尚待核對。
-> - PR #2：Draft / Open / 未合併；正式版 main 基準仍為 570374a5e5f4bc33d8723aeb92c9b83ca857353d。未合併、未部署。
+> - Round 68 程式／測試狀態已由 exact-head CI 核實：SHA a69dcaea4dfd204c7229ef84657ebd205793602c，Push Run 52477459638（#427）及 PR Run 52477463009（#428）均成功。後續文件同步提交會再觸發 CI，合併前仍須核對最新 HEAD。
+> - PR #2：Draft / Open / 未合併；412 commits、42 changed files；正式版 main 基準仍為 570374a5e5f4bc33d8723aeb92c9b83ca857353d。未合併、未部署。
 > - 六個世界、119 張桌布、六條音軌；125 張視覺素材均由擁有人確認使用 Grok（xAI）生成，視覺素材 `license: null` 保持不變。
 > - 六條現有音軌繼續保留 CC0 來源錄音、作者及授權紀錄。可播放的 Opus 檔是經裁切、交疊淡化、音量標準化及編碼的製作版本。
 > - Round 66：已建立六個 30 秒立體聲電子合成循環預覽（程式化合成、無第三方錄音素材），僅供聲音方向評估；尚未放入 repo、未取代現有音軌、未部署。預覽壓縮包在當前對話附件，不是 repo 檔案。
@@ -928,7 +928,7 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Bumped Service Worker cache from v13 to v14 so installed clients can receive the updated audio engine, selectors and app scripts after an approved deployment. Updated offline cache tests to assert v14.
 - Added Playwright coverage for procedural synthesis loop selection, switching back to source recordings, mode synchronization between AMBIENCE/WORLDS and persistence after reload. Existing playback lifecycle, fallback, SPA, sleep timer, offline and Media Session tests remain.
 - Round 67 Web Audio loop CI passed on SHA 90d52359439f74042522065b771852bd1f8b33f1: push Run 52476479683 (#402) and PR Run 52476487331 (#403) both succeeded.
-- Round 68 initial integrated mode/cache CI passed on SHA 617e949fc5ee7ad57070fd741414db1612900968: push Run 52477039548 (#419) and PR Run 52477047863 (#420) both succeeded. Two additional mode-persistence test commits followed; verify the latest docs commit's exact-head CI before acceptance.
+- Round 68 final integrated mode/cache and test exact-head CI passed on SHA a69dcaea4dfd204c7229ef84657ebd205793602c: push Run 52477459638 (#427) and PR Run 52477463009 (#428) both succeeded. This exact-head run included the final mode-persistence tests and the Round 68 documentation/checklist updates. Any later docs-only sync commit triggers a new CI run; verify the latest branch head before merge approval.
 - Commits include: 192dce7dd7a96705045c8e53745211fad40adb27 (procedural mode); 25bebd1f58fe3ba19830dcd8210a26e5d5834c0a / 06567885b282bb58fa084dca0f6726f006535327 (selectors); d10f201afb99d616f751578fac4c9533ae64fce0 / 1c4c70ddd23da22a6332a4acfd6a13a9d3cbeb80 (UI wiring); 87ee862e1c07ce86c2111a3d952d19667b42c534 (SW v14); 4a5076b5647c1a29824e9fc30ccbb7c919d82250 and a2f42dafe7d23180ec8774dd1eb5508658838905 (provenance docs); 617e949fc5ee7ad57070fd741414db1612900968 (copy/cache tests); 9e304c13cac5b1c430fad16df92d1114ced20515, 1d443230ee1be13d3b9f2dc72b3327a61aafbd24, and c9d7b64826e412a815327289127d00f3e5b3513d (mode switching/persistence tests).
 - Physical-device checklist updated to test both modes and record engine diagnostics. Production URL still serves main; no preview deployment has been performed. Before owner phone testing, arrange a separate isolated HTTPS preview without replacing production.
 - No merge, deployment, production main mutation, or change to the six existing CC0 audio files occurred.
