@@ -391,6 +391,40 @@ test('unfavoriting from preview refreshes the favorites filter after close', asy
   await expect(page.locator('#chips [data-filter="favs"]')).toBeFocused();
 });
 
+test('wallpaper favorites synchronize between open tabs', async ({ context }) => {
+  const first = await context.newPage();
+  const second = await context.newPage();
+  await first.goto('wallpapers.html', { waitUntil: 'networkidle' });
+  await second.goto('wallpapers.html', { waitUntil: 'networkidle' });
+
+  const firstFavorite = first.locator('#wpGrid .wp-fav').first();
+  const id = await firstFavorite.getAttribute('data-fav');
+  const secondFavorite = second.locator('#wpGrid [data-fav="' + id + '"]');
+  await expect(secondFavorite).toHaveAttribute('aria-pressed', 'false');
+
+  await firstFavorite.click();
+  await expect(secondFavorite).toHaveAttribute('aria-pressed', 'true');
+  await secondFavorite.click();
+  await expect(firstFavorite).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('My Space favorites refresh when another tab changes a wallpaper favorite', async ({ context }) => {
+  const space = await context.newPage();
+  const wallpapers = await context.newPage();
+  await space.goto('my-space.html', { waitUntil: 'networkidle' });
+  await wallpapers.goto('wallpapers.html', { waitUntil: 'networkidle' });
+  await expect(space.locator('#favCount')).toHaveText('0 張');
+
+  const favorite = wallpapers.locator('#wpGrid .wp-fav').first();
+  await favorite.click();
+  await expect(space.locator('#favCount')).toHaveText('1 張');
+  await expect(space.locator('#favPreview a')).toHaveCount(1);
+
+  await favorite.click();
+  await expect(space.locator('#favCount')).toHaveText('0 張');
+  await expect(space.locator('#favPreview .empty')).toContainText('尚未收藏桌布');
+});
+
 test('wallpaper preview arrow shortcuts do not hijack focused controls', async ({ page }) => {
   await page.goto('wallpapers.html', { waitUntil: 'networkidle' });
   await page.locator('#wpGrid .wp-open').first().click();
