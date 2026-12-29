@@ -31,9 +31,9 @@
     } else {
       $('pvCn').textContent = '選擇一個世界'; $('pvEn').textContent = 'SELECT A WORLD';
     }
-    $('pStatus').textContent = snap.error ? ('音訊錯誤 · ' + snap.error) : (playing ? ('播放中 · ' + (w ? w.cn : '')) : (paused ? '已暫停' : (w ? '已選擇 · ' + w.cn + '（未播放）' : '未播放')));
+    $('pStatus').textContent = snap.error ? '環境聲暫時無法播放，請稍後再試。' : (playing ? ('播放中 · ' + (w ? w.cn : '')) : (paused ? '已暫停' : (w ? '已選擇 · ' + w.cn + '（未播放）' : '未播放')));
     $('pPlay').innerHTML = playing ? iconPause() : iconPlay();
-    $('pPlay').setAttribute('aria-label', playing ? '暫停' : '播放');
+    $('pPlay').setAttribute('aria-label', playing ? '暫停環境聲' : '播放環境聲');
     $('pStop').innerHTML = iconStop();
     $('pStop').disabled = (snap.state === 'stopped');
     document.querySelectorAll('.amb-card').forEach(function(b){
