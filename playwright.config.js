@@ -8,7 +8,7 @@ module.exports = defineConfig({
     baseURL: 'http://127.0.0.1:4173/',
     browserName: 'chromium',
     headless: true,
-    serviceWorkers: 'allow',
+    serviceWorkers: 'block',
     trace: 'retain-on-failure'
   },
   webServer: {
