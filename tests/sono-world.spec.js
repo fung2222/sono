@@ -760,6 +760,66 @@ test('a new scene selected during sleep-expiry fade cancels the stale auto-stop'
 
 
 
+
+
+test('PWA manifest, primary-page metadata and icon dimensions are consistent', async ({ request }) => {
+  const manifestResponse = await request.get('manifest.webmanifest');
+  expect(manifestResponse.ok()).toBeTruthy();
+  const manifest = await manifestResponse.json();
+
+  expect(manifest.lang).toBe('zh-HK');
+  expect(manifest.dir).toBe('ltr');
+  expect(manifest.display).toBe('standalone');
+  expect(manifest.orientation).toBe('portrait');
+  expect(manifest.id).toBe('./');
+  expect(manifest.start_url).toBe('./');
+  expect(manifest.scope).toBe('./');
+  expect(manifest.theme_color).toBe('#060b18');
+  expect(manifest.background_color).toBe('#060b18');
+  expect(manifest.icons).toEqual(expect.arrayContaining([
+    expect.objectContaining({ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }),
+    expect.objectContaining({ src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' })
+  ]));
+
+  const deploymentPage = new URL('my-space.html', 'https://example.github.io/sono/');
+  const manifestUrl = new URL('manifest.webmanifest', deploymentPage);
+  expect(new URL(manifest.start_url, manifestUrl).pathname).toBe('/sono/');
+  expect(new URL(manifest.scope, manifestUrl).pathname).toBe('/sono/');
+  expect(new URL('sw.js', deploymentPage).pathname).toBe('/sono/sw.js');
+  expect(new URL('icon-192.png', manifestUrl).pathname).toBe('/sono/icon-192.png');
+  expect(new URL('icon-512.png', manifestUrl).pathname).toBe('/sono/icon-512.png');
+
+  for (const [route] of routes) {
+    const response = await request.get(route);
+    expect(response.ok(), route).toBeTruthy();
+    const html = await response.text();
+    expect(html, route).toMatch(/<html lang="zh-HK"/);
+    expect(html, route).toMatch(/<meta name="viewport"/);
+    expect(html, route).toMatch(/<link rel="manifest" href="manifest\.webmanifest"/);
+    expect(html, route).toMatch(/<meta name="theme-color"/);
+    expect(html, route).toMatch(/<link rel="icon" type="image\/png" sizes="192x192" href="icon-192\.png"/);
+    expect(html, route).toMatch(/<link rel="apple-touch-icon" href="apple-touch-icon\.png"/);
+    expect(html, route).toMatch(/<link rel="stylesheet" href="css\/sono\.css"/);
+  }
+
+  for (const [path, expected] of [['icon-192.png', 192], ['icon-512.png', 512]]) {
+    const response = await request.get(path);
+    expect(response.ok(), path).toBeTruthy();
+    expect(response.headers()['content-type']).toContain('image/png');
+    const bytes = await response.body();
+    expect(bytes.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect(bytes.readUInt32BE(16), path + ' width').toBe(expected);
+    expect(bytes.readUInt32BE(20), path + ' height').toBe(expected);
+  }
+
+  const appleIcon = await request.get('apple-touch-icon.png');
+  expect(appleIcon.ok()).toBeTruthy();
+  const appleBytes = await appleIcon.body();
+  expect(appleBytes.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  expect(appleBytes.readUInt32BE(16)).toBeGreaterThan(0);
+  expect(appleBytes.readUInt32BE(20)).toBeGreaterThan(0);
+});
+
 test.describe('offline PWA acceptance', () => {
 test.use({ serviceWorkers: 'allow' });
 
@@ -883,6 +943,22 @@ test('Service Worker precaches the app and supports offline SPA/audio navigation
   expect(failedRequests).toEqual([]);
   await context.setOffline(false);
 });
+
+test('offline navigation to an unknown path returns the cached 404 page', async ({ page, context }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+
+  await context.setOffline(true);
+  const response = await page.goto('/this-route-does-not-exist.html', { waitUntil: 'domcontentloaded' });
+  expect(response).not.toBeNull();
+  expect(response.status()).toBe(404);
+  await expect(page.locator('h1')).toHaveText('這裡沒有可顯示的頁面');
+  await expect(page.getByRole('link', { name: '返回首頁' })).toBeVisible();
+  await context.setOffline(false);
+});
+
 });
 
 test('ambience scene selection state stays in sync with playback and stop', async ({ page }) => {
