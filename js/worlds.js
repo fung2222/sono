@@ -156,8 +156,6 @@
       if (!id) { if (!stage.hidden) close(); }
       else if (!stage.hidden || worlds.some(function(w){ return w.id === id; })) open(id, false);
     });
-  });
-
 
     var vol = document.getElementById('stageVol');
     if (vol && window.SonoAudio) vol.value = String(Math.round(window.SonoAudio.getVolume() * 100));
