@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 2.1.7 — 安裝 app 圖示白邊、app 名、移除更新掣（2026-12-29）
+
+- **白邊原因**：`icon-192/512`、`apple-touch-icon`、`icon-maskable-512` 之前沿用圓角透明 PNG，而 maskable 版本外圈更加係透明 → Android 啟動器用白色底盤墊住，睇落就係白邊 + 細方塊。
+- 四個 app 圖示全部重出為**全出血方形、不透明**（`rx=0`、無透明像素）；maskable 內容縮到 76% 安全區。favicon 16/32 保留圓角透明（瀏覽器分頁用）。
+- `manifest.short_name` `SONO → SONO WORLD`（安裝後 app 名顯示 SONO WORLD）。
+- 移除「有新版本 · 按此更新」按鈕（`js/app.js` + CSS + 相關測試）——站主表示唔需要。
+- 測試：新增「四個 app 圖示四角不透明 + manifest 名 = SONO WORLD + maskable 512」斷言。
+- SW → `sono-world-v25`。
+
 ## 2.1.6 — Hero 字標：等距字距＋上下比例校正（2026-12-29）
 
 - 實測 D 右邊同 SONO 嘅 O 右邊原本已對齊（0px），但因為 WORLD 用 flex space-between 分字母，字距按字框分 → L–D 視覺空隙特別大，睇落似 D 向右突出。

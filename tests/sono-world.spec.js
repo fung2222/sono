@@ -208,8 +208,6 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   expect(swResponse.ok()).toBeTruthy();
   const swSource = await swResponse.text();
   expect(swSource).toMatch(/const VERSION = 'sono-world-v\d+';/);
-  const appSource = await (await request.get('js/app.js')).text();
-  expect(appSource).toContain("swUpdate");
   expect(swSource).toContain("'js/router.js'");
   expect(swSource).toContain("'js/content.js'");
   expect(swSource).toContain("'data/audio.json'");
@@ -984,6 +982,7 @@ test('PWA manifest, primary-page metadata and icon dimensions are consistent', a
   expect(manifest.scope).toBe('./');
   expect(manifest.theme_color).toBe('#060b18');
   expect(manifest.background_color).toBe('#060b18');
+  expect(manifest.short_name).toBe('SONO WORLD');
   expect(manifest.icons).toEqual(expect.arrayContaining([
     expect.objectContaining({ src: 'assets/sono-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }),
     expect.objectContaining({ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }),
@@ -1033,6 +1032,26 @@ test('PWA manifest, primary-page metadata and icon dimensions are consistent', a
     expect(bytes.subarray(0, 8), file).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
     expect(bytes.readUInt32BE(16), file).toBe(size);
     expect(bytes.readUInt32BE(20), file).toBe(size);
+  }
+});
+
+test('installed app icons are full-bleed opaque and named SONO WORLD', async ({ page, request }) => {
+  await page.goto('index.html', { waitUntil: 'domcontentloaded' });
+  const manifest = await (await request.get('manifest.webmanifest')).json();
+  expect(manifest.name).toBe('SONO WORLD');
+  expect(manifest.short_name).toBe('SONO WORLD');
+  const maskable = manifest.icons.find(icon => icon.purpose === 'maskable');
+  expect(maskable).toBeTruthy();
+  expect(maskable.sizes).toBe('512x512');
+  for (const file of ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png']) {
+    const opaque = await page.evaluate(async (src) => {
+      const img = new Image(); img.src = src; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+      const w = img.naturalWidth - 2, h = img.naturalHeight - 2;
+      return [[1, 1], [w, 1], [1, h], [w, h]].every(([x, y]) => ctx.getImageData(x, y, 1, 1).data[3] === 255);
+    }, '/' + file);
+    expect(opaque, file + ' corners must be opaque so Android shows no white plate').toBe(true);
   }
 });
 

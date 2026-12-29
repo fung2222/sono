@@ -343,21 +343,3 @@ input[type="range"].vol.dark::-moz-range-thumb{background:var(--fg)}
     transition-delay:0ms !important;
   }
 }
-
-/* ---------- service worker update prompt ---------- */
-.sw-update{position:fixed;left:50%;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);z-index:70;
-  min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line-2);background:var(--fg);color:var(--bg);
-  font-size:12px;letter-spacing:.08em;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer}
-.sw-update:disabled{opacity:.7}
-@media (min-width:880px){ .sw-update{bottom:22px} }
-
-/* ---------- install prompt (Android beforeinstallprompt / iOS add to home screen) ---------- */
-.install-bar{position:fixed;left:12px;right:12px;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 12px);z-index:65;
-  display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 14px;border-radius:16px;
-  border:1px solid var(--line-2);background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-  box-shadow:0 12px 32px rgba(0,0,0,.32)}
-.install-msg{flex:1 1 100%;margin:0;font-size:13px;line-height:1.55;color:var(--fg)}
-.install-bar .btn{padding:8px 16px;min-height:36px;font-size:11px}
-@media (min-width:880px){
-  .install-bar{left:50%;right:auto;transform:translateX(-50%);bottom:22px;width:min(460px,calc(100vw - 40px))}
-}

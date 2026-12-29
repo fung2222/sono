@@ -1,5 +1,12 @@
 # SONO WORLD 2.1 — Handover（2026-12-29）
 
+## 2.1.7 — 安裝圖示白邊 / app 名 / 移除更新掣（2026-12-29）
+
+- app 圖示（192 / 512 / apple-touch 180 / maskable 512）改全出血不透明方形，唔再有白底盤（maskable 內容 76% 安全區）。
+- `short_name` → `SONO WORLD`。
+- 移除 SW 更新提示掣（app.js / css / test）。
+- 測試 +1（圖示四角不透明＋manifest 名）；SW `sono-world-v25`。
+
 ## 2.1.6 — Hero 字標字距等化＋比例（2026-12-29）
 
 - D 右邊本來已對齊；視覺「突出」源自 space-between 令 L–D 墨跡空隙偏大。改為逐字墨跡量度、等化 4 個 gap（極差 ≤2px 測試守門），左右墨跡貼齊 SONO。
