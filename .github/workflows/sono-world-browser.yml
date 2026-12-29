@@ -32,7 +32,6 @@ jobs:
           node --check js/wallpapers.js
           node --check js/my-space.js
           node --check tests/sono-world.spec.js
-          node --check tests/https-server.js
           node --check playwright.config.js
       - name: Install Playwright
         run: npm install --no-save @playwright/test
