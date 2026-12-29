@@ -292,9 +292,13 @@ test('audio controls expose clear accessible labels and safe playback status', a
   await expect(page.locator('#pPlay')).toHaveAttribute('aria-label', '播放環境聲');
   await expect(page.locator('#pStop')).toHaveAttribute('aria-label', '停止環境聲');
 
+  // Selecting a scene starts playback; the player button then pauses it.
   await page.locator('.amb-card[data-scene="ocean-dream"]').click();
-  await page.locator('#pPlay').click();
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
   await expect(page.locator('#pPlay')).toHaveAttribute('aria-label', '暫停環境聲');
+  await page.locator('#pPlay').click();
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('paused');
+  await expect(page.locator('#pPlay')).toHaveAttribute('aria-label', '播放環境聲');
 
   await page.goto('worlds.html', { waitUntil: 'networkidle' });
   await page.locator('#worldsGrid .wcard').first().click();
