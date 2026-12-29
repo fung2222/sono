@@ -17,7 +17,7 @@ Status: implementation branch only. Do not merge to `main` or deploy until the a
 ## iOS Safari
 
 - [ ] Record the exact iOS version and Safari version.
-- [ ] Test on iOS 18.4 or later for Ogg Opus playback. WebKit added Ogg Opus support in Safari 18.4; older iOS versions may not decode these files.
+- [ ] Test on iOS 18.4 or later for Ogg Opus playback. WebKit added Ogg Opus support in Safari 18.4 ([official WebKit release notes](https://webkit.org/blog/16574/webkit-features-in-safari-18-4/)); older iOS versions may not decode these files.
 - [ ] Repeat play, scene switch, lock-screen pause/resume, 3-minute background playback, and sleep-timer checks.
 - [ ] If the device cannot decode Ogg Opus, stop and report the exact iOS/Safari version. Do not silently substitute another codec or container; agree on the compatibility format first.
 
