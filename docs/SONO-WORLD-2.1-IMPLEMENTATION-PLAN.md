@@ -449,3 +449,15 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Copy lint correctly caught a second colloquial phrase in README (播放資料及來源記錄放喺) after the first README correction. Fixed to 播放資料及來源記錄存放於 in 97c213a620bd5a9427041b5069e50c53f5fc51f1.
 - Run #52450733319 failed on the previous head 20a8402b82e96a14c03e2af9d08e82a769a21a5e; this is a confirmed lint finding, not a browser test failure. A new run on the corrected head is required.
 - No runtime changes, no cache bump, no merge/deploy. Main remains 570374a5e5f4bc33d8723aeb92c9b83ca857353d.
+
+
+## Round 37 — Traditional Chinese semantic and sentence-flow pass
+
+- Re-reviewed visible copy across the five main pages, 404, JavaScript UI strings, content JSON and language guide.
+- Refined five sentences for natural written Chinese, clarity and reduced repetitive 「即可」 phrasing (world intro, ambience intro, wallpaper instruction, wallpaper empty state, My Space empty state).
+- The scan found no colloquial Cantonese grammar in product-facing copy; examples in the editorial style guide are intentional and excluded from lint scope.
+- Text-only change. No runtime behavior, audio, content records, assets, licences, PWA cache, production main, merge or deployment changed.
+- Round 37 commits: `abacebd9cabfb774d48666409e2da42612ad0370`, `b9d6d139ee47b6b8bd940d1ea62773cefcdc6e2a`, `a9f9aff0b40a67b68e5c7faf53fa7d3b8102a663`, `cc6fb1298a156b873ce441136bac3d640c2f2e0a`, `f083a4580f3b93926631c1392a4b09a6f44a2f80`.
+- CI on final HEAD: pending; the previous passing run was for Round 36 head `49c6305`, not this round.
+- Next: validate exact final HEAD through CI; continue editorial consistency review. Final Android/iOS physical acceptance remains pending. No merge/deploy until explicit approval.
+- Rollback: revert the five Round 37 copy commits in reverse chronological order.
