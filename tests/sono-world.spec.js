@@ -121,3 +121,36 @@ test('SPA navigation preserves the document and playing audio across routes and 
   expect(pageErrors, 'uncaught SPA navigation errors').toEqual([]);
   expect(failedRequests, 'failed SPA navigation requests').toEqual([]);
 });
+
+
+test('SPA route modules can be mounted and disposed repeatedly', async ({ page }) => {
+  const pageErrors = [];
+  const failedRequests = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('requestfailed', request => failedRequests.push(request.url()));
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.evaluate(() => { window.__sonoLifecycleMarker = 2026; });
+
+  const routes = [
+    ['worlds.html', '#worldsGrid .wcard'],
+    ['wallpapers.html', '#wpGrid .wp'],
+    ['ambience.html', '.amb-card'],
+    ['my-space.html', '#favCount'],
+    ['index.html', '.hero'],
+    ['worlds.html', '#worldsGrid .wcard'],
+    ['ambience.html', '.amb-card'],
+    ['wallpapers.html', '#wpGrid .wp'],
+    ['my-space.html', '#favCount']
+  ];
+
+  for (const [route, readySelector] of routes) {
+    await page.locator('.top-nav a[href="' + route + '"]').click();
+    await expect(page.locator(readySelector).first()).toBeVisible();
+    await expect.poll(() => page.evaluate(() => typeof window.SonoRouter.currentDispose)).toBe('function');
+    expect(await page.evaluate(() => window.__sonoLifecycleMarker)).toBe(2026);
+  }
+
+  expect(pageErrors, 'uncaught repeated-route errors').toEqual([]);
+  expect(failedRequests, 'failed repeated-route requests').toEqual([]);
+});
