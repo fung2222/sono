@@ -2,10 +2,13 @@
   'use strict';
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
-  var FAV_KEY = 'sono.favs', RECENT_KEY = 'sono.recent';
-  var items = [];
+  var FAV_KEY = 'sono.favs';
+  var items = [], worlds = [];
   function favs(){ try { var a = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-  function recentIds(){ try { var a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(a) ? a.filter(function(id){ return typeof id === 'string'; }).slice(0, 10) : []; } catch (e) { return []; } }
+  function recentIds(){
+    if (window.SonoAudio && window.SonoAudio.getRecent) return window.SonoAudio.getRecent();
+    try { var a = JSON.parse(localStorage.getItem('sono.recentPlayback') || '[]'); return Array.isArray(a) ? a.filter(function(id){ return typeof id === 'string'; }).slice(0, 10) : []; } catch (e) { return []; }
+  }
 
   function paintTheme(){
     var pref = window.SonoTheme.pref();
@@ -23,15 +26,17 @@
   }
   function paintRecent(){
     var ids = recentIds();
-    var recent = ids.map(function(id){ return items.find(function(item){ return item.id === id; }); }).filter(Boolean);
-    var box = $('recentPreview');
+    var recent = ids.map(function(id){ return worlds.find(function(item){ return item.id === id; }); }).filter(Boolean);
+    var box = $('recentPlayback');
     if (!box) return;
     if (!recent.length) {
-      box.innerHTML = '<div class="empty" style="grid-column:1/-1">你開啟過的桌布會喺呢度保留，最多 10 張。</div>';
+      box.innerHTML = '<div class="empty">開始播放聲景後，最近播放紀錄會顯示喺呢度。</div>';
       return;
     }
     box.innerHTML = recent.map(function(it){
-      return '<a href="wallpapers.html?open=' + encodeURIComponent(it.id) + '" aria-label="再次開啟 ' + esc(it.title) + '"><img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy"></a>';
+      return '<a class="recent-item" href="ambience.html?scene=' + encodeURIComponent(it.id) + '">' +
+        '<span><strong>' + esc(it.cn) + '</strong><small>' + esc(it.title) + '</small></span>' +
+        '<span class="recent-action">再次聆聽 →</span></a>';
     }).join('');
   }
   function paintAudio(){
@@ -54,16 +59,18 @@
     window.SonoContent.load().then(function(data){
       if (signal.aborted) return;
       items = data.wallpapers;
+      worlds = data.worlds;
       paintFavs();
       paintRecent();
     }).catch(function(error){
       if (signal.aborted) return;
       $('favCount').textContent = '—';
       $('favPreview').innerHTML = '<div class="empty" style="grid-column:1/-1">內容資料載入失敗：' + esc(error.message) + '</div>';
-      if ($('recentPreview')) $('recentPreview').innerHTML = '<div class="empty" style="grid-column:1/-1">暫時未能載入最近瀏覽。</div>';
+      if ($('recentPlayback')) $('recentPlayback').innerHTML = '<div class="empty">暫時未能載入最近播放。</div>';
     });
     if (window.SonoAudio) paintAudio();
     listen(document,'sono:audio', paintAudio);
+    listen(document,'sono:recent', paintRecent);
     var v = $('setVol');
     if (v && window.SonoAudio) {
       v.value = String(Math.round(window.SonoAudio.getVolume() * 100));
