@@ -202,6 +202,7 @@
     return manifestPromise.then(function (data) {
       var track = data.audio.find(function (item) { return item.id === sceneId; });
       if (!track) throw new Error('找不到聲景音訊：' + sceneId);
+      try { localStorage.setItem('sono.scene', sceneId); } catch (e) {}
 
       if (currentScene === sceneId && state === 'playing') return true;
       if (currentScene === sceneId && state === 'paused') {
