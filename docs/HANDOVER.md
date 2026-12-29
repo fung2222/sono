@@ -194,3 +194,16 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - 完整舊版：`tar -xzf /opt/data/backups/sono-pre-redesign-20261229.tar.gz -C /tmp/sono-restore`
 - 另一份舊本地目錄：`/opt/data/github-repos/sono-pre-redesign-src`
 - 回復網站：`git revert <merge commit>` 或 check out 舊 tag `sono-stable-v5.1-20260722-223000`（舊版）。
+
+
+## 10. SONO WORLD 2.1 — implementation handover (2026-12-29)
+
+- Owner authorized implementation, GitHub push, and automated testing; real-device testing is reserved for one final consolidated owner acceptance.
+- Authoritative plan: [SONO WORLD 2.1 implementation plan](SONO-WORLD-2.1-IMPLEMENTATION-PLAN.md).
+- Baseline verified: `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; work branch: `feat/sono-world-2.1`; current SW: `sono-world-v5`.
+- Locked scope: SPA shell/persistent player, six provenance-verified recorded loops, Media Session, wallpaper search/recent/daily recommendation, common content schema/loader, persistent 30-second sleep fade.
+- Hard invariants: six worlds, exactly 119 wallpapers, five primary tabs, no framework/build/CDN/backend/account/social/ads/subscription or new content categories.
+- Round 1: repository/baseline verification and implementation plan. No app source, assets, production data, or live deployment changed.
+- Critical dependency: audio source files and provenance must be verified. Never invent licence/source/author data or ship placeholder audio. Validate actual playback format in target browsers.
+- Next AI/maintainer: read the 2.1 plan first; implement Batch A, then B and C on this branch. Update this handover and plan with a dated log in every work round. Run automated acceptance before requesting one consolidated real-device test.
+- Rollback: baseline `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; revert individual batch commits; do not force-push main.
