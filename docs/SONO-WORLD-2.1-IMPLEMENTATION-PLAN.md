@@ -5,11 +5,11 @@
 - Scope: P0-1 to P0-3, P1-4 to P1-5, P2-6. Real-device testing is the final owner acceptance step.
 - This is the authoritative scope contract. Scope changes require explicit owner approval.
 
-> **Current execution status (Round 47, 2026-12-29):** implementation remains on `feat/sono-world-2.1`. Round 41 final head `ce18d6a` passed CI Run `52453145670`. Round 42 added reduced-motion support and SPA focus management; Rounds 43–47 added atomic live announcements, skip-link focus targets, semantic names/descriptions for wallpaper and immersive dialogs, and Playwright regression coverage. Exact final-head CI for this batch is pending and must be verified. Production `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`, not merged or deployed. Current SW cache is `sono-world-v12`; data invariants remain 6 worlds / 119 wallpapers / 6 CC0 Opus tracks. Read `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md`. Android/iOS physical acceptance and deployed PWA/offline acceptance remain pending. Older notes are implementation history.
+> **Current execution status (Round 65, 2026-12-29):** implementation remains on `feat/sono-world-2.1`, PR #2 Draft/Open/unmerged. Latest verified feature HEAD is `a54762aa56221d8bac9e3508264515488bb5b720`; exact-head browser-smoke CI Run `52469219477` (Run #383) passed all steps. PR currently reports 384 commits and 42 changed files; base `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`. Do not merge or deploy without explicit owner approval. Current SW cache is `sono-world-v13`. Data invariants: 6 worlds / 119 wallpapers / 6 audio tracks. Owner confirmed all 125 visual assets were generated with Grok (xAI); visual `license` fields remain null and must not be represented as CC0. The six audio soundscapes retain their six CC0 source-recording, author and source-page records; playable Opus files are processed outputs (trimmed, crossfaded, loudness-normalized and encoded), not untouched source recordings. Read `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md`; the current copy script is a colloquial-marker scan only, so manual grammar/meaning/brand review remains necessary. Android/iOS physical acceptance and deployed PWA/offline acceptance remain pending.
 
 ## 1. Goals
 1. Preserve one audio session across the five existing sections.
-2. Replace synthetic audio with six provenance-verified recorded loops.
+2. Prepare six loop-ready ambient soundscapes from provenance-verified source recordings, retaining source, author and licence records.
 3. Add lock-screen/media controls with capability detection.
 4. Add wallpaper search, recent playback, and deterministic daily recommendation.
 5. Standardize content metadata and validation.
@@ -745,3 +745,14 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - Exact-head CI for the Round 63 world provenance update was still in progress at the time of this entry: run `52469091719`, SHA `47898fea8c382212d1be5babb5efd478c61d94c3`. Recheck completion before any release decision.
 - Audio provenance remains as recorded in Round 63: repository manifests document six Wikimedia CC0 source recordings prepared as Opus assets. Owner's phrase that the sound effects are “synthetic” has not yet been reconciled with those source records; do not modify audio credits until the intended meaning is clarified.
 - Next: verify Round 63 CI completion; review remaining aggregate PR diff and maintain the physical-device acceptance gate. No merge/deploy without explicit owner approval.
+
+
+### Round 65 — Audio provenance language and implementation status (2026-12-29)
+- Owner confirmed that audio should continue to follow its source records. Keep all six source pages, authors, CC0 1.0 records and source-manifest entries unchanged.
+- Reviewed the README, audio credits, playback manifest and source manifest. The playable Opus assets are prepared outputs based on the listed source recordings; processing includes trimming, wraparound crossfade, loudness normalization and Opus encoding.
+- Updated README and audio-credit wording to distinguish prepared soundscapes from untouched source recordings. No audio binary, source URL, author, licence or playback behavior was changed.
+- Updated the plan's goal wording from “replace synthetic audio with recorded loops” to preparing loop-ready soundscapes from provenance-verified source recordings. This describes the existing implementation without claiming the browser synthesizes the sound or that the output files are raw recordings.
+- Replaced the stale Round 47 current-status block with the Round 65 verified snapshot: feature HEAD `a54762aa56221d8bac9e3508264515488bb5b720`, exact-head CI Run `52469219477` success, PR #2 Draft/Open/unmerged, 384 commits, 42 changed files, unchanged main baseline, SW v13, 125 Grok-generated visual assets and outstanding physical-device acceptance.
+- Confirmed the Chinese-copy script is a targeted colloquial-marker scan, not a complete grammar checker; manual proofreading remains part of acceptance.
+- No app code, data values, audio/image binaries, SW cache version, main branch or production deployment changed.
+- Next: continue aggregate PR release review; maintain the physical-device gate; merge/deploy only after explicit owner approval.
