@@ -210,3 +210,9 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Service Worker bumped to `sono-world-v8`, precaching content loader, audio manifest and six local Opus tracks; query routes use ignoreSearch fallback.
 - Browser run #52430531964 failed because it checked out the older audio manifest with two pre-replacement Public Domain candidates. The new CC0-only generation then succeeded and pushed `9b2879a`; rerun browser acceptance on current branch before accepting this batch.
 - Main/live untouched. Next: fresh browser validation, fix any playback or Media Session issue, then P1 wallpaper search/recent/daily recommendation. Real Android lockscreen and iOS Safari codec tests remain outstanding.
+
+
+### 2026-12-29 — Rounds 12–13: Batch B progress and verification gate
+- Current branch includes Batch A SPA router/lifecycle and Batch B native HTMLAudio/Media Session/sleep timer implementation. Six looped Opus assets and `docs/AUDIO-CREDITS.md` were generated through the dedicated FFmpeg workflow; workflow #52430531950 passed its CC0/provenance/codec/size validations. Latest generated asset commit: `9b2879a2e5a2fdc5e3ab11d40e4b4efb60b72a22`.
+- Browser run #52430531964 failed on earlier commit `7acb3bd`, because that intermediate audio manifest had one non-CC0 license label; strict content validation rejected it, which also prevented route modules from rendering their cards. The asset workflow then regenerated the six-track manifest and assets with CC0 labels and passed. Rerun browser tests against the final head before drawing conclusions; do not loosen license validation.
+- Current SW version: `sono-world-v8`. Main/live untouched. Real Android lockscreen and iOS Safari Opus decode checks still require physical devices.
