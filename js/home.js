@@ -29,12 +29,29 @@
     var main = title && title.querySelector('.hero-title-main');
     var sub = title && title.querySelector('.hero-title-sub');
     if (!title || !main || !sub || !sub.children.length) return;
-    var cvs = document.createElement('canvas').getContext('2d');
-    if (!cvs) return;
-    function metric(text, st, ls){
-      cvs.font = st.fontStyle + ' ' + st.fontWeight + ' ' + st.fontSize + ' ' + st.fontFamily;
-      cvs.letterSpacing = ls || '0px';
-      return cvs.measureText(text);
+    function fontOf(st){ return st.fontStyle + ' ' + st.fontWeight + ' ' + st.fontSize + ' ' + st.fontFamily; }
+    function ink(text, st, ls){
+      var probe = document.createElement('canvas').getContext('2d');
+      if (!probe) return null;
+      probe.font = fontOf(st); probe.letterSpacing = ls || '0px';
+      var adv = probe.measureText(text).width;
+      var pad = 4, h = Math.ceil(parseFloat(st.fontSize) * 1.7) + 8;
+      var cv = document.createElement('canvas');
+      cv.width = Math.ceil(adv) + pad * 2 + 4; cv.height = h;
+      var c = cv.getContext('2d');
+      if (!c) return null;
+      c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
+      c.fillStyle = '#fff'; c.font = fontOf(st); c.letterSpacing = ls || '0px'; c.textBaseline = 'middle';
+      c.fillText(text, pad, h / 2);
+      var d = c.getImageData(0, 0, cv.width, cv.height).data;
+      var minX = -1, maxX = -1;
+      for (var y = 0; y < cv.height; y++) {
+        for (var x = 0; x < cv.width; x++) {
+          if (d[(y * cv.width + x) * 4] > 128) { if (minX < 0 || x < minX) minX = x; if (x > maxX) maxX = x; }
+        }
+      }
+      if (minX < 0) return null;
+      return { adv: adv, left: minX - pad, right: maxX - pad };
     }
     title.style.width = '';
     sub.style.width = '';
@@ -45,13 +62,16 @@
     var spans = sub.children;
     var firstRect = spans[0].getBoundingClientRect();
     var lastRect = spans[spans.length - 1].getBoundingClientRect();
-    var mMain = metric(main.textContent.trim(), ms, ms.letterSpacing);
-    var mFirst = metric(spans[0].textContent.trim(), ss, '0px');
-    var mLast = metric(spans[spans.length - 1].textContent.trim(), ss, '0px');
-    var inkLeftMain = mainRect.left - mMain.actualBoundingBoxLeft;
-    var inkRightMain = mainRect.left + mMain.actualBoundingBoxRight;
-    var boxLeft = inkLeftMain + mFirst.actualBoundingBoxLeft;
-    var boxRight = inkRightMain - mLast.actualBoundingBoxRight + lastRect.width;
+    var mMain = ink(main.textContent.trim(), ms, ms.letterSpacing);
+    var mFirst = ink(spans[0].textContent.trim(), ss, '0px');
+    var mLast = ink(spans[spans.length - 1].textContent.trim(), ss, '0px');
+    if (!mMain || !mFirst || !mLast) return;
+    var align = ms.textAlign;
+    var originX = mainRect.left + (align === 'center' ? (mainRect.width - mMain.adv) / 2 : align === 'right' ? mainRect.width - mMain.adv : 0);
+    var inkLeftMain = originX + mMain.left;
+    var inkRightMain = originX + mMain.right;
+    var boxLeft = inkLeftMain - mFirst.left;
+    var boxRight = inkRightMain - mLast.right + lastRect.width;
     if (!(boxRight > boxLeft)) return;
     title.style.width = mainRect.width.toFixed(2) + 'px';
     sub.style.width = (boxRight - boxLeft).toFixed(2) + 'px';

@@ -1,5 +1,18 @@
 # SONO WORLD 2.1 — Handover（2026-12-29）
 
+## 2.1.4 — 按鈕文字視覺置中（2026-12-29）
+
+- `.btn` letter-spacing .18em 尾部空白令文字偏左 1.4px → 左右 padding 補償（+ .09em / - .09em，總闊不變）。
+- 測試加 padding 差斷言；SW `sono-world-v20`。
+
+## 2.1.3 — Hero 字標墨水對齊修正（2026-12-29）
+
+- 2.1.2 用 `actualBoundingBox` 估算，忽略 `.hero-title-main` 居中偏移 → W 突出約 6px。
+- 改用 canvas 像素量度（`getImageData`）＋計入 `textAlign` 居中偏移；CSS 刪走 `margin-right:-.2em`。
+- 像素實測 @390：SONO 92→288、WORLD 92→288（左右差 0px）；@1280 同。
+- 測試改像素量度（左右差 ≤1.5px），守門驗紅 12.65px。
+- SW `sono-world-v19`。
+
 ## 2.1.2 — Hero 字標 WORLD 對齊 SONO（2026-12-29）
 
 - `js/home.js` `alignWordmark()` 以 canvas `actualBoundingBox` 量度 SONO 墨水左右邊，動態設定 `.hero-title-sub` 寬度與左邊距，令 WORLD 同 SONO 左右對齊（原本 WORLD 左邊偏 4px／右邊偏 2px @390，桌面 8px／3px）。

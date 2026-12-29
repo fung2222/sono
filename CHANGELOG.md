@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## 2.1.4 — 按鈕文字視覺置中（2026-12-29）
+
+- `.btn` 有 `letter-spacing:.18em`，最後一個字後面嘅空位令文字目測偏左（實測「開始聆聽」墨水中心比按鈕中心左 1.4px）。
+- 改左右 padding 補償：`padding-left: calc(22px + .09em)`、`padding-right: calc(22px - .09em)`（總闊度不變）。
+- 加測試斷言 padding 差 ≈ 0.18em（0.15–0.25em 區間）。
+- SW → `sono-world-v20`。
+
+## 2.1.3 — 修正 WORLD「W 突咗出嚟」（2026-12-29）
+
+- 原因：上一版用 canvas `actualBoundingBox` 估算，但 `.hero-title-main` 係 `text-align:center` 且帶負 margin，實際字面位置同估算差 ~6px（W 突出左邊、D 短咗）。
+- 改法：`alignWordmark()` 改用 canvas **像素**量度字面墨水（`getImageData`），並計入 main 嘅居中偏移；CSS 移除舊 `margin-right:-.2em`。
+- 實測（pixel truth @390）：SONO 墨水 92→288，WORLD 墨水 92→288（兩邊 0px 差）。
+- 測試改為像素墨水量度；守門驗紅（未修時差 12.66px）。
+- SW → `sono-world-v19`。
+
 ## 2.1.2 — Hero 字標 WORLD 對齊 SONO（2026-12-29）
 
 - `js/home.js` 新增 `alignWordmark()`：用 canvas 量度 SONO 字面墨水左右邊，再計出 WORLD 子行所需寬度／左邊距，令兩行左右邊界對齊；載入、字體就緒、resize 時重算。

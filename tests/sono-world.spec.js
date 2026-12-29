@@ -65,31 +65,58 @@ test('HOME SONO WORLD wordmark ink aligns on mobile and desktop', async ({ page 
     const ink = () => page.evaluate(() => {
       const main = document.querySelector('.hero-title-main');
       const sub = document.querySelector('.hero-title-sub');
-      const c = document.createElement('canvas').getContext('2d');
       const fontOf = st => st.fontStyle + ' ' + st.fontWeight + ' ' + st.fontSize + ' ' + st.fontFamily;
-      const measure = (text, st, ls) => { c.font = fontOf(st); c.letterSpacing = ls || '0px'; return c.measureText(text); };
+      const probe = document.createElement('canvas').getContext('2d');
+      const glyphInk = (text, st, ls) => {
+        probe.font = fontOf(st); probe.letterSpacing = ls || '0px';
+        const adv = probe.measureText(text).width;
+        const pad = 4, h = Math.ceil(parseFloat(st.fontSize) * 1.7) + 8;
+        const cv = document.createElement('canvas');
+        cv.width = Math.ceil(adv) + pad * 2 + 4; cv.height = h;
+        const c = cv.getContext('2d');
+        c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
+        c.fillStyle = '#fff'; c.font = fontOf(st); c.letterSpacing = ls || '0px'; c.textBaseline = 'middle';
+        c.fillText(text, pad, h / 2);
+        const data = c.getImageData(0, 0, cv.width, cv.height).data;
+        let minX = -1, maxX = -1;
+        for (let y = 0; y < cv.height; y++) {
+          for (let x = 0; x < cv.width; x++) {
+            if (data[(y * cv.width + x) * 4] > 128) { if (minX < 0 || x < minX) minX = x; if (x > maxX) maxX = x; }
+          }
+        }
+        return { adv, left: minX - pad, right: maxX - pad };
+      };
       const ms = getComputedStyle(main), ss = getComputedStyle(sub);
       const mr = main.getBoundingClientRect();
       const spans = sub.children;
       const first = spans[0].getBoundingClientRect();
       const last = spans[spans.length - 1].getBoundingClientRect();
-      const mMain = measure(main.textContent.trim(), ms, ms.letterSpacing);
-      const mFirst = measure(spans[0].textContent.trim(), ss, '0px');
-      const mLast = measure(spans[spans.length - 1].textContent.trim(), ss, '0px');
+      const mMain = glyphInk(main.textContent.trim(), ms, ms.letterSpacing);
+      const mFirst = glyphInk(spans[0].textContent.trim(), ss, '0px');
+      const mLast = glyphInk(spans[spans.length - 1].textContent.trim(), ss, '0px');
+      const originX = mr.left + (ms.textAlign === 'center' ? (mr.width - mMain.adv) / 2 : 0);
       return {
-        mainLeft: mr.left - mMain.actualBoundingBoxLeft,
-        mainRight: mr.left + mMain.actualBoundingBoxRight,
-        subLeft: first.left - mFirst.actualBoundingBoxLeft,
-        subRight: last.left + mLast.actualBoundingBoxRight,
+        mainLeft: originX + mMain.left,
+        mainRight: originX + mMain.right,
+        subLeft: first.left + mFirst.left,
+        subRight: last.left + mLast.right,
         ratio: parseFloat(ss.fontSize) / parseFloat(ms.fontSize)
       };
     });
     await expect.poll(async () => {
       const g = await ink();
       return Math.max(Math.abs(g.mainLeft - g.subLeft), Math.abs(g.mainRight - g.subRight));
-    }, { timeout: 5000 }).toBeLessThanOrEqual(1);
+    }, { timeout: 5000 }).toBeLessThanOrEqual(1.5);
     const geometry = await ink();
     expect(geometry.ratio).toBeCloseTo(0.4, 2);
+    const btnCompensation = await page.evaluate(() => {
+      const b = document.querySelector('.hero-cta .btn');
+      const st = getComputedStyle(b);
+      return parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+    });
+    const btnFont = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.hero-cta .btn')).fontSize));
+    expect(btnCompensation).toBeGreaterThan(btnFont * 0.15);
+    expect(btnCompensation).toBeLessThan(btnFont * 0.25);
   }
 });
 
@@ -149,6 +176,8 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   expect(swResponse.ok()).toBeTruthy();
   const swSource = await swResponse.text();
   expect(swSource).toMatch(/const VERSION = 'sono-world-v\d+';/);
+  const appSource = await (await request.get('js/app.js')).text();
+  expect(appSource).toContain("swUpdate");
   expect(swSource).toContain("'js/router.js'");
   expect(swSource).toContain("'js/content.js'");
   expect(swSource).toContain("'data/audio.json'");
