@@ -19,7 +19,7 @@
     var f = favs(), its = items.filter(function(x){ return f.indexOf(x.id) >= 0; });
     $('favCount').textContent = its.length + ' 張';
     var box = $('favPreview');
-    if (!its.length) { box.innerHTML = '<div class="empty" style="grid-column:1/-1">仲未收藏桌布。去「WALLPAPERS」撳心形就見到。 <a class="btn" href="wallpapers.html">睇桌布</a></div>'; return; }
+    if (!its.length) { box.innerHTML = '<div class="empty" style="grid-column:1/-1">尚未收藏桌布。前往「WALLPAPERS」並按下心形圖示，即可查看收藏。 <a class="btn" href="wallpapers.html">查看桌布</a></div>'; return; }
     box.innerHTML = its.slice(0, 8).map(function(it){
       return '<a href="wallpapers.html?f=favs" aria-label="' + esc(it.title) + '"><img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy"></a>';
     }).join('');
@@ -30,7 +30,7 @@
     var box = $('recentPlayback');
     if (!box) return;
     if (!recent.length) {
-      box.innerHTML = '<div class="empty">開始播放聲景後，最近播放紀錄會顯示喺呢度。</div>';
+      box.innerHTML = '<div class="empty">開始播放聲景後，最近播放紀錄便會顯示於此。</div>';
       return;
     }
     box.innerHTML = recent.map(function(it){
