@@ -51,6 +51,7 @@
 
   function applySleepUI(){
     var snap = window.SonoAudio ? window.SonoAudio.snapshot() : { sleepRemaining: 0, sleepMs: 0 };
+    var mode = $('stageMode'); if (mode) mode.value = snap.audioMode || window.SonoAudio.getMode();
     var sel = $('stageSleep');
     sel.value = String(snap.sleepMs || 0);
     var c = $('stageCount');
@@ -127,6 +128,7 @@
     });
     listen($('stageVol'),'input', function(e){ window.SonoAudio.setVolume(Number(e.target.value) / 100); });
     listen($('stageSleep'),'change', function(e){ window.SonoAudio.setSleep(Number(e.target.value)); applySleepUI(); });
+    listen($('stageMode'),'change', function(e){ window.SonoAudio.setMode(e.target.value); paintAudioButton(); });
     listen($('stageFs'),'click', function(){
       if (document.fullscreenElement) { document.exitFullscreen && document.exitFullscreen(); }
       else if (stage.requestFullscreen) { stage.requestFullscreen().catch(function(){}); }
