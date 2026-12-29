@@ -367,6 +367,28 @@ test('wallpaper preview dialog is labelled and restores focus to its opener', as
   await expect(opener).toBeFocused();
 });
 
+test('immersive scene arrow shortcuts do not hijack focused controls', async ({ page }) => {
+  await page.goto('worlds.html', { waitUntil: 'networkidle' });
+  await page.locator('#worldsGrid .wcard').first().click();
+  await expect(page.locator('#stage')).toBeVisible();
+
+  const title = await page.locator('#stageTitle').textContent();
+  const sleep = page.locator('#stageSleep');
+  await sleep.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(sleep).toBeFocused();
+  await expect(page.locator('#stageTitle')).toHaveText(title);
+
+  const play = page.locator('#stagePlay');
+  await play.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(play).toBeFocused();
+  await expect(page.locator('#stageTitle')).toHaveText(title);
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#stage')).toBeHidden();
+});
+
 test('immersive world dialog traps keyboard focus and restores the opener', async ({ page }) => {
   await page.goto('worlds.html', { waitUntil: 'networkidle' });
   const opener = page.locator('#worldsGrid .wcard').first();
