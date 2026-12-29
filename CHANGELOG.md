@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2.1.8 — 首頁六大世界卡：英文上／中文下（2026-12-29）
+
+- 首頁「六個沉浸世界」卡嘅 `.wc-title`（英文）同 `.wc-cn`（中文）係 `<span>`，CSS 冇 `display:block` → 黐埋一行。加返 `display:block`。
+- 測試守門：量度兩個 span 嘅位置（中文 top ≥ 英文 bottom，左邊對齊），未修時 fail（display:inline）。
+- SW → `sono-world-v26`。
+
 ## 2.1.7 — 安裝 app 圖示白邊、app 名、移除更新掣（2026-12-29）
 
 - **白邊原因**：`icon-192/512`、`apple-touch-icon`、`icon-maskable-512` 之前沿用圓角透明 PNG，而 maskable 版本外圈更加係透明 → Android 啟動器用白色底盤墊住，睇落就係白邊 + 細方塊。

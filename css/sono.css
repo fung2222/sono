@@ -145,8 +145,8 @@ main{padding-top:var(--head-h)}
 .world-card img{width:100%;aspect-ratio:3/4;object-fit:cover;transition:transform .9s var(--ease);opacity:.95}
 .world-card:hover img{transform:scale(1.05)}
 .wc-body{position:absolute;left:0;right:0;bottom:0;padding:44px 14px 13px;color:#f3f6fb;background:linear-gradient(180deg,transparent,rgba(3,7,14,.86))}
-.wc-title{font-size:11px;letter-spacing:.24em;margin:0 0 3px}
-.wc-cn{font-family:var(--serif);font-size:17px;letter-spacing:.06em;margin:0}
+.wc-title{display:block;font-size:11px;letter-spacing:.24em;margin:0 0 3px}
+.wc-cn{display:block;font-family:var(--serif);font-size:17px;letter-spacing:.06em;margin:0}
 .wc-go{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:10px;letter-spacing:.2em;color:rgba(243,246,251,.78);text-transform:uppercase}
 @media (min-width:760px){ .wc-title{font-size:12px} .wc-cn{font-size:21px} }
 

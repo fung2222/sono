@@ -1,5 +1,10 @@
 # SONO WORLD 2.1 — Handover（2026-12-29）
 
+## 2.1.8 — 首頁世界卡英文上／中文下（2026-12-29）
+
+- `.wc-title` / `.wc-cn` 加 `display:block`（之前 span inline 黐埋一齊）。
+- 新測試量位置＋display；未修 fail；全套 62 passed；SW `sono-world-v26`。
+
 ## 2.1.7 — 安裝圖示白邊 / app 名 / 移除更新掣（2026-12-29）
 
 - app 圖示（192 / 512 / apple-touch 180 / maskable 512）改全出血不透明方形，唔再有白底盤（maskable 內容 76% 安全區）。

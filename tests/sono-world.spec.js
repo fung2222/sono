@@ -1275,3 +1275,20 @@ test('iOS Safari shows add-to-home-screen instructions once', async ({ browser }
   await expect(page.locator('#installBar')).toHaveCount(0);
   await context.close();
 });
+
+test('home world cards stack the English title above the Chinese name', async ({ page }) => {
+  await page.goto('index.html', { waitUntil: 'networkidle' });
+  const card = page.locator('#homeWorlds .world-card').first();
+  await expect(card).toBeVisible();
+  const geometry = await card.evaluate(el => {
+    const title = el.querySelector('.wc-title').getBoundingClientRect();
+    const cn = el.querySelector('.wc-cn').getBoundingClientRect();
+    return { titleBottom: title.bottom, cnTop: cn.top, titleLeft: title.left, cnLeft: cn.left,
+      titleDisplay: getComputedStyle(el.querySelector('.wc-title')).display,
+      cnDisplay: getComputedStyle(el.querySelector('.wc-cn')).display };
+  });
+  expect(geometry.titleDisplay).toBe('block');
+  expect(geometry.cnDisplay).toBe('block');
+  expect(geometry.cnTop).toBeGreaterThanOrEqual(geometry.titleBottom - 0.5);
+  expect(Math.abs(geometry.cnLeft - geometry.titleLeft)).toBeLessThanOrEqual(1);
+});
