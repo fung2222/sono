@@ -1,5 +1,5 @@
 /* SONO WORLD service worker — versioned cache, prompt updates, offline fallback */
-const VERSION = 'sono-world-v28';
+const VERSION = 'sono-world-v29';
 const PRECACHE = [
   './', 'index.html', 'worlds.html', 'ambience.html', 'wallpapers.html', 'my-space.html', '404.html',
   'css/sono.css',
@@ -14,7 +14,11 @@ const CODE_FILE = /\.(?:html|js|css|json|webmanifest)$/i;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(VERSION).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting())
+    caches.open(VERSION).then((cache) => Promise.all(PRECACHE.map((url) =>
+      fetch(new Request(url, { cache: 'reload' }))
+        .then((res) => (res && res.ok ? cache.put(url, res) : null))
+        .catch(() => null)
+    ))).then(() => self.skipWaiting())
   );
 });
 
@@ -40,7 +44,7 @@ self.addEventListener('fetch', (event) => {
 
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req).then((res) => {
+      fetch(req, { cache: 'no-cache' }).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           event.waitUntil(cachePromise.then((cache) => cache.put(req, copy)).catch(() => {}));
@@ -60,7 +64,7 @@ self.addEventListener('fetch', (event) => {
   /* Code and data: network-first so a deploy is visible on the very next load; cache is the offline fallback. */
   if (CODE_FILE.test(url.pathname)) {
     event.respondWith(
-      fetch(req).then((res) => {
+      fetch(req, { cache: 'no-cache' }).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           event.waitUntil(cachePromise.then((cache) => cache.put(req, copy)).catch(() => {}));

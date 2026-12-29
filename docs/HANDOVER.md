@@ -1,5 +1,9 @@
 # SONO WORLD 2.1 — Handover（2026-12-29）
 
+## 2.1.11 — SW 完全即時更新（2026-12-29）
+
+- navigate/code fetch 加 `cache:'no-cache'`；install 改用 `cache:'reload'` 逐個 put（避開 GitHub Pages max-age=600）。SW v29。
+
 ## 2.1.10 — 更新即時生效（2026-12-29）
 
 - SW：skipWaiting + clients.claim；HTML/CSS/JS/JSON network-first、媒體 cache-first；app.js controllerchange 自動 reload（播放中唔打斷）。解「正常 Chrome 刷新都係舊版、無痕才見到新」。

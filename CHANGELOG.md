@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2.1.11 — Service Worker 完全即時更新（2026-12-29）
+
+- GitHub Pages 會送 `cache-control: max-age=600`（10 分鐘）：之前 network-first 分支用 `fetch(req)` 仍可能食到瀏覽器 HTTP cache 舊檔。
+- 改：navigate／code 分支 `fetch(req, { cache: 'no-cache' })`（每次向伺服器 revalidate，304 好快）；install 預載改逐個 `fetch(url,{cache:'reload'})+put`（唔用 `addAll`，避開 HTTP cache）。
+- SW → `sono-world-v29`；測試 64 passed。
+
 ## 2.1.10 — 更新即時生效（同其他 apps 一樣）（2026-12-29）
 
 - 原因：SONO 個 SW 舊策略係所有靜態檔 cache-first，而且新 SW 要等所有分頁關閉才生效 → 正常 Chrome 刷新好多次都仲係舊 JS/CSS（無痕冇 cache 所以見到新）。其他 apps（hk-mbti 等）係 skipWaiting + 即時生效。
