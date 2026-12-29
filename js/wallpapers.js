@@ -163,7 +163,21 @@
     listen($('lbClose'),'click', closeLb);
     listen($('lbPrev'),'click', function(){ stepLb(-1); });
     listen($('lbNext'),'click', function(){ stepLb(1); });
-    listen($('lbFav'),'click', function(){ if (cur >= 0) { toggleFav(list[cur].id); if (filter === 'favs') { /* keep open on the item */ } } });
+    listen($('lbFav'),'click', function(){
+      if (cur < 0) return;
+      var item = list[cur];
+      var nowFav = toggleFav(item.id);
+      // Keep the preview open, but remember that an unfavorited item no longer
+      // belongs in the favorites filter once the dialog is dismissed.
+      if (filter === 'favs' && !nowFav) lb.setAttribute('data-refresh-favs', 'true');
+    });
+    listen(lb,'close', function(){
+      if (lb.getAttribute('data-refresh-favs') !== 'true') return;
+      lb.removeAttribute('data-refresh-favs');
+      render();
+      var selectedChip = chips.querySelector('[data-filter="favs"]');
+      if (selectedChip) selectedChip.focus();
+    });
     listen(lb,'click', function(ev){ if (ev.target === lb) closeLb(); });
     listen(document,'keydown', function(ev){
       if (!lb.hasAttribute('open')) return;
