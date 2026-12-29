@@ -133,6 +133,7 @@ test('SPA navigation preserves the document and playing audio across routes and 
     };
   });
   expect(initialAudio.snapshot.volume).toBeCloseTo(0.7, 2);
+  expect(initialAudio.snapshot.sleepMs).toBe(5);
   expect(initialAudio.playing).toBe(true);
   expect(initialAudio.loop).toBe(true);
   expect(initialAudio.audioElements).toBe(1);
