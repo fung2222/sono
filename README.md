@@ -1,6 +1,6 @@
 # SONO WORLD
 
-沉浸式放鬆空間 —— 六個世界、實地錄製的環境聲，以及 119 張 9:16 直幅桌布。
+沉浸式放鬆空間 —— 六個世界、以 CC0 來源錄音素材製作的六段循環環境聲景，以及 119 張 9:16 直幅桌布。
 
 - Live: https://fung2222.github.io/sono/
 - 純靜態網站（無 build step）：HTML + CSS + JS + JSON，部署於 GitHub Pages 專案子路徑 `/sono/`。
@@ -43,7 +43,7 @@ docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md 繁體中文書面語及品牌文�
 
 ## 環境聲
 
-目前使用 **6 條本地 Ogg Opus 音檔**，由 `HTMLAudioElement` 播放，並非透過 Web Audio 即時合成。音檔存放於 `assets/audio/`，播放資料及來源記錄存放於 `data/audio.json`。
+目前使用 **6 條本地 Ogg Opus 音檔**，由 `HTMLAudioElement` 播放。六段聲景以 `scripts/audio-sources.json` 所列的來源錄音素材製作，經裁切、循環交疊淡化、音量標準化及 Opus 編碼；並非未經處理的原始錄音，也不是由 Web Audio API 在瀏覽器即時合成。音檔存放於 `assets/audio/`，播放資料及來源記錄存放於 `data/audio.json`。
 
 - 六條音檔均以 CC0 1.0 Universal 標示；每筆 metadata 記錄來源頁、作者、授權連結、編碼及長度。
 - `js/content.js` 會檢查六個世界、119 張桌布、六條音訊的數量、ID、必要 metadata、Opus codec、CC0 授權及世界／音軌配對。
@@ -65,5 +65,5 @@ docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md 繁體中文書面語及品牌文�
 ## 素材
 
 - 桌布：原為 Sono 舊站素材（Grok 生成，1080×1920），經逐張審核保留 119 張（132 張經第二次篩選刪 13）；見 `docs/HANDOVER.md` 清單與剔除原因。
-- 環境聲：六條本地 Ogg Opus 音檔，採用 CC0 1.0 Universal 授權。
+- 環境聲：六段以 CC0 1.0 Universal 來源錄音素材製作的本地 Ogg Opus 聲景；來源、作者、授權及後製方式見 `docs/AUDIO-CREDITS.md`。
 - 圖示：原 Sono 品牌 "S" 圖示。
