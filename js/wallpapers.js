@@ -116,6 +116,9 @@
   }
   function setFilter(f){
     filter = f; cur = -1; render(); updateQueryUrl();
+    // Rendering replaces the chip buttons; restore focus to the selected category.
+    var selectedChip = chips.querySelector('[data-filter="' + f + '"]');
+    if (selectedChip) selectedChip.focus();
   }
   var controller = null;
   function listen(target, type, handler){ target.addEventListener(type, handler, { signal: controller.signal }); }
