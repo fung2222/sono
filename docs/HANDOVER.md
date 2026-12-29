@@ -675,3 +675,14 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - No production main changes, merge, deployment, audio engine/data/assets/licence or Service Worker/cache changes. Main remains 570374a5e5f4bc33d8723aeb92c9b83ca857353d.
 - Rollback in reverse order: 83cb39f (test corrections and expanded skip-link coverage), 6e6c274 (player accessible label), 59f06fc (ambience scene test). Round 50 was audit-only.
 - Next AI entry point: check current branch HEAD and Actions before touching files. Continue only with a specific accessibility defect or useful regression gap; avoid duplicating existing coverage. Final acceptance still requires consolidated Android/iOS installed-PWA, offline navigation, background audio, lock-screen controls and sleep-timer checks. Do not merge or deploy without explicit owner approval.
+
+## 2026-12-29 — Round 52: Wallpaper filter keyboard focus
+
+- Found and fixed a keyboard usability issue: changing wallpaper category re-rendered the filter chips and removed focus from the activated button.
+- `js/wallpapers.js` now restores focus to the selected category chip after rendering.
+- Added a Playwright regression test covering Enter activation, selected `aria-pressed` state, retained focus and Tab navigation to the next category.
+- Commits: code `c1bf2f717ef8e602fdbb714bd62e097a83a47fa5`; test `7f9297d96a9942420fc03084376630d46d7aa49b`.
+- Exact-head CI Run 52461277351 passed: 45 browser tests passed; JavaScript syntax check and Traditional Chinese copy marker scan (20 files) passed.
+- Rollback in reverse order: revert test commit `7f9297d`, then code commit `c1bf2f7`.
+- No production main changes, merge or deployment. No changes to audio, data, media assets, licences or Service Worker/cache. Main baseline remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
+- Next AI: continue from branch `feat/sono-world-2.1` at the latest HEAD. Look for concrete keyboard/accessibility regressions, not duplicate audits. Android/iOS installed-PWA, offline, background audio, lock-screen and sleep-timer checks remain final acceptance items. Do not merge/deploy without explicit owner approval.
