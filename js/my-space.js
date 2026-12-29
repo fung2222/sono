@@ -36,7 +36,7 @@
     box.innerHTML = recent.map(function(it){
       return '<a class="recent-item" href="ambience.html?scene=' + encodeURIComponent(it.id) + '">' +
         '<span><strong>' + esc(it.cn) + '</strong><small>' + esc(it.title) + '</small></span>' +
-        '<span class="recent-action">再次選取 →</span></a>';
+        '<span class="recent-action">再次播放 →</span></a>';
     }).join('');
   }
   function paintAudio(){
@@ -65,7 +65,7 @@
     }).catch(function(error){
       if (signal.aborted) return;
       $('favCount').textContent = '—';
-      $('favPreview').innerHTML = '<div class="empty" style="grid-column:1/-1">內容資料載入失敗：' + esc(error.message) + '</div>';
+      $('favPreview').innerHTML = '<div class="empty" style="grid-column:1/-1">收藏資料載入失敗，請重新載入頁面。' + '</div>';
       if ($('recentPlayback')) $('recentPlayback').innerHTML = '<div class="empty">暫時未能載入最近播放。</div>';
     });
     if (window.SonoAudio) paintAudio();
