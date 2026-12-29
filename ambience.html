@@ -33,7 +33,7 @@
 <div class="page-head">
   <p class="eyebrow">Ambience</p>
   <h1>環境聲</h1>
-  <p class="lead">六段實地錄製的環境聲景，按下播放鍵後便可聆聽。</p>
+  <p class="lead">六個場景均提供來源錄音與程序化電子合成兩種聲音模式。</p>
 </div>
 <section class="section" style="padding-top:26px">
   <div class="amb-grid" id="ambGrid"></div>
@@ -53,6 +53,13 @@
       <div class="p-row">
         <label for="pVol">音量</label>
         <input class="vol dark" id="pVol" type="range" min="0" max="100" step="1">
+      </div>
+      <div class="p-row">
+        <label for="pMode">聲音模式</label>
+        <select id="pMode" aria-label="聲音模式">
+          <option value="recording">來源錄音</option>
+          <option value="synth">電子合成</option>
+        </select>
       </div>
       <div class="p-row">
         <label for="pSleep">睡眠計時</label>
