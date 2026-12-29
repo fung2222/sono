@@ -14,7 +14,7 @@
 <script>(function(){try{var t=localStorage.getItem('sono.theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();</script>
 </head>
 <body>
-<a class="skip" href="#main">跳去主要內容</a>
+<a class="skip" href="#main">前往主要內容</a>
 <header class="site-head">
   <a class="brand" href="index.html" aria-label="SONO WORLD 首頁"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-word">SONO WORLD</span></a>
   <nav class="top-nav" aria-label="主導覽">
@@ -29,15 +29,15 @@
     <svg class="icon t-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg>
   </button>
 </header>
-<main id="main">
+<main id="main" tabindex="-1">
 <div class="page-head">
   <p class="eyebrow">Worlds</p>
   <h1>六個世界</h1>
-  <p class="lead">撳入任何一個世界，全螢幕沉浸。環境聲唔會自動播放 —— 要你親手撳「播放」先會開始。</p>
+  <p class="lead">每個世界皆以全螢幕場景呈現。環境聲不會自動播放；按下「播放」後，便可開始聆聽。</p>
 </div>
 <div class="worlds-grid" id="worldsGrid"></div>
 
-<section class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-label="沉浸世界">
+<section class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-labelledby="stageTitle" aria-describedby="stageHint">
   <div class="stage-bg" id="stageBg"></div>
   <div class="stage-top">
     <button class="stage-btn" id="stageBack" type="button">
@@ -53,7 +53,7 @@
   </div>
   <div class="stage-foot">
     <p class="stage-hint" id="stageHint"></p>
-    <p class="stage-count" id="stageCount" aria-live="polite"></p>
+    <p class="stage-count" id="stageCount" aria-live="polite" aria-atomic="true"></p>
     <div class="stage-controls">
       <button class="cbtn" id="stagePrev" type="button" aria-label="上一個世界"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
       <button class="cbtn" id="stageStop" type="button" aria-label="停止環境聲"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/></svg></button>
@@ -63,6 +63,8 @@
     <div class="stage-row">
       <label for="stageVol">音量</label>
       <input class="vol" id="stageVol" type="range" min="0" max="100" step="1" aria-label="音量">
+      <label for="stageMode">聲音模式</label>
+      <select class="stage-sleep" id="stageMode" aria-label="聲音模式"><option value="recording">來源錄音</option><option value="synth">電子合成</option></select>
       <label for="stageSleep">睡眠計時</label>
       <select class="stage-sleep" id="stageSleep">
         <option value="0">關</option><option value="5">5 分鐘</option><option value="15">15 分鐘</option><option value="30">30 分鐘</option><option value="60">60 分鐘</option>
@@ -84,6 +86,8 @@
   <a href="my-space.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.3-3.7 3.9-5.5 7-5.5s5.7 1.8 7 5.5"/></svg><span>我的空間</span></a>
 </nav>
 <script src="js/app.js" defer></script>
+<script src="js/router.js" defer></script>
+<script src="js/content.js" defer></script>
 <script src="js/audio.js" defer></script>
 <script src="js/worlds.js" defer></script>
 </body>

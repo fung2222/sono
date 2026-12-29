@@ -14,7 +14,7 @@
 <script>(function(){try{var t=localStorage.getItem('sono.theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();</script>
 </head>
 <body>
-<a class="skip" href="#main">跳去主要內容</a>
+<a class="skip" href="#main">前往主要內容</a>
 <header class="site-head">
   <a class="brand" href="index.html" aria-label="SONO WORLD 首頁"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-word">SONO WORLD</span></a>
   <nav class="top-nav" aria-label="主導覽">
@@ -29,11 +29,11 @@
     <svg class="icon t-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg>
   </button>
 </header>
-<main id="main">
+<main id="main" tabindex="-1">
 <div class="page-head">
   <p class="eyebrow">My Space</p>
   <h1>我的空間</h1>
-  <p class="lead">你的偏好只儲存在這部裝置 —— 冇帳戶、冇追蹤。</p>
+  <p class="lead">你的偏好只儲存在此裝置，無須建立帳戶，也不會追蹤你的活動。</p>
 </div>
 <div class="panel">
   <section class="card">
@@ -44,28 +44,34 @@
       <label><input type="radio" name="themePref" value="light"><span>淺色</span></label>
       <label><input type="radio" name="themePref" value="dark"><span>深色</span></label>
     </div>
-    <div class="kv" style="margin-top:14px"><span>現時顯示</span><b id="themeNow">—</b></div>
+    <div class="kv" style="margin-top:14px"><span>目前顯示</span><b id="themeNow">—</b></div>
   </section>
 
   <section class="card">
     <h2>我的收藏</h2>
     <p class="sub">已收藏 <b id="favCount">0 張</b> 桌布</p>
     <div class="fav-preview" id="favPreview"></div>
-    <a class="btn" href="wallpapers.html?f=favs">睇收藏</a>
+    <a class="btn" href="wallpapers.html?f=favs">查看收藏</a>
+  </section>
+
+  <section class="card">
+    <h2>最近播放</h2>
+    <p class="sub">最近聆聽的聲景最多保留 10 項，並只儲存在此裝置。</p>
+    <div class="recent-list" id="recentPlayback" aria-live="polite"><div class="empty">暫時未有播放紀錄。</div></div>
   </section>
 
   <section class="card">
     <h2>環境聲</h2>
-    <p class="sub">預設音量（同 AMBIENCE 頁共用）</p>
+    <p class="sub">預設音量（與環境聲頁面共用）</p>
     <div class="p-row"><label for="setVol">音量</label><input class="vol dark" id="setVol" type="range" min="0" max="100" step="1"></div>
     <div class="kv"><span>狀態</span><b id="audioState">—</b></div>
     <div class="kv"><span>場景</span><b id="audioScene">—</b></div>
-    <p class="sub" style="margin:12px 0 0"><a class="link-more" href="ambience.html">去環境聲 →</a></p>
+    <p class="sub" style="margin:12px 0 0"><a class="link-more" href="ambience.html">前往環境聲 →</a></p>
   </section>
 
   <section class="card">
     <h2>本機資料</h2>
-    <p class="sub">主題、收藏、音量同睡眠計時只留喺你部機。清除之後會還原預設。</p>
+    <p class="sub">主題、收藏、最近瀏覽紀錄、音量及睡眠計時均只儲存在此裝置。清除資料後，所有設定將還原為預設值。</p>
     <button class="btn ghost" id="resetBtn" type="button">清除本機設定</button>
   </section>
 </div>
@@ -83,6 +89,8 @@
   <a href="my-space.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.3-3.7 3.9-5.5 7-5.5s5.7 1.8 7 5.5"/></svg><span>我的空間</span></a>
 </nav>
 <script src="js/app.js" defer></script>
+<script src="js/router.js" defer></script>
+<script src="js/content.js" defer></script>
 <script src="js/audio.js" defer></script>
 <script src="js/my-space.js" defer></script>
 </body>

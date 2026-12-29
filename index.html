@@ -14,7 +14,7 @@
 <script>(function(){try{var t=localStorage.getItem('sono.theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();</script>
 </head>
 <body>
-<a class="skip" href="#main">跳去主要內容</a>
+<a class="skip" href="#main">前往主要內容</a>
 <header class="site-head">
   <a class="brand" href="index.html" aria-label="SONO WORLD 首頁"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-word">SONO WORLD</span></a>
   <nav class="top-nav" aria-label="主導覽">
@@ -29,7 +29,7 @@
     <svg class="icon t-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg>
   </button>
 </header>
-<main id="main">
+<main id="main" tabindex="-1">
 <section class="hero" aria-label="SONO WORLD">
   <div class="hero-slides" id="heroSlides" aria-hidden="true"></div>
   <div class="hero-inner">
@@ -46,7 +46,7 @@
 
 <section class="section">
   <div class="section-head">
-    <div><p class="eyebrow">Worlds</p><h2 class="section-title">六個沉浸世界</h2><p class="lead">揀一個地方，慢慢呼吸。全螢幕場景，配上現場合成嘅環境聲。</p></div>
+    <div><p class="eyebrow">Worlds</p><h2 class="section-title">六個沉浸世界</h2><p class="lead">選擇一處靜謐之地，讓呼吸慢下來。全螢幕場景，配以實地錄製的環境聲。</p></div>
     <a class="link-more" href="worlds.html">全部世界 →</a>
   </div>
   <div class="world-grid" id="homeWorlds"></div>
@@ -55,13 +55,20 @@
 <section class="section">
   <div class="section-head">
     <div><p class="eyebrow">Wallpapers</p><h2 class="section-title">桌布</h2><p class="lead">9:16 直幅 · 1080×1920 · 全部可以下載。</p></div>
-    <a class="link-more" href="wallpapers.html">睇全部 →</a>
+    <a class="link-more" href="wallpapers.html">查看全部 →</a>
   </div>
   <div class="strip" id="homeStrip" aria-label="精選桌布"></div>
 </section>
 
+<section class="section daily-section">
+  <div class="section-head">
+    <div><p class="eyebrow">Daily Pick</p><h2 class="section-title">今日推薦</h2><p class="lead">每天推薦一張，內容按日期更新。</p></div>
+  </div>
+  <div id="dailyPick" class="daily-pick" aria-live="polite" aria-atomic="true"><div class="empty">載入今日推薦…</div></div>
+</section>
+
 <section class="hush">
-  <p>「慢啲，聽下風聲。」</p>
+  <p>「慢下來，聽聽風聲。」</p>
   <small>Sono World</small>
 </section>
 </main>
@@ -78,6 +85,8 @@
   <a href="my-space.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.3-3.7 3.9-5.5 7-5.5s5.7 1.8 7 5.5"/></svg><span>我的空間</span></a>
 </nav>
 <script src="js/app.js" defer></script>
+<script src="js/router.js" defer></script>
+<script src="js/content.js" defer></script>
 <script src="js/home.js" defer></script>
 </body>
 </html>

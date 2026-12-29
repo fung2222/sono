@@ -1,249 +1,622 @@
-(function(){
+(function () {
   'use strict';
-  /* SONO WORLD — ambient audio engine.
-     All sounds are synthesized live with the Web Audio API (no downloaded audio files).
-     No autoplay: nothing starts until an explicit user gesture. */
-  var AC = window.AudioContext || window.webkitAudioContext;
-  var ctx = null, master = null, comp = null;
-  var current = null, currentScene = null, state = 'stopped';
-  var vol = 0.7;
-  try { var v = parseFloat(localStorage.getItem('sono.volume')); if (isFinite(v)) vol = Math.max(0, Math.min(1, v)); } catch (e) {}
-  var sleepMs = 0, sleepEnd = 0, sleepTimer = null, sleepTick = null;
 
-  function now(){ return ctx ? ctx.currentTime : 0; }
-  function emit(){ document.dispatchEvent(new CustomEvent('sono:audio', { detail: snapshot() })); }
-  function snapshot(){
+  if (window.SonoAudio) return;
+
+  var audio = document.createElement('audio');
+  audio.preload = 'none';
+  audio.loop = true;
+  audio.controls = false;
+  audio.setAttribute('playsinline', '');
+  audio.setAttribute('aria-hidden', 'true');
+  audio.style.display = 'none';
+  document.body.appendChild(audio);
+
+  var state = 'stopped';
+  var currentScene = null;
+  var volume = 0.7;
+  var fadeGain = 1;
+  var fadeTimer = null;
+  var fadeToken = 0;
+  var fadeResolve = null;
+  var sleepTimer = null;
+  var sleepTick = null;
+  var sleepEndAt = 0;
+  var sleepDurationMs = 0;
+  var sleepExpiryStarted = false;
+  var lastError = '';
+  var playToken = 0;
+  var AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+  var audioContext = null;
+  var mediaDestination = null;
+  var activeBufferSource = null;
+  var activeBufferGain = null;
+  var decodedBuffers = Object.create(null);
+  var engine = 'html-audio-fallback';
+  var audioMode = 'recording';
+  var currentMode = 'recording';
+  var synthBufferCache = Object.create(null);
+  try {
+    var savedMode = localStorage.getItem('sono.audio.mode');
+    if (savedMode === 'synth') audioMode = savedMode;
+  } catch (e) {}
+
+  function stopBufferSource() {
+    if (activeBufferSource) {
+      try { activeBufferSource.stop(0); } catch (e) {}
+      try { activeBufferSource.disconnect(); } catch (e) {}
+    }
+    if (activeBufferGain) {
+      try { activeBufferGain.disconnect(); } catch (e) {}
+    }
+    activeBufferSource = null;
+    activeBufferGain = null;
+  }
+
+  function ensureWebAudio() {
+    if (!AudioContextCtor || !('srcObject' in audio)) return Promise.resolve(false);
+    try {
+      if (!audioContext) {
+        audioContext = new AudioContextCtor();
+        if (!audioContext.createMediaStreamDestination) return Promise.resolve(false);
+        mediaDestination = audioContext.createMediaStreamDestination();
+      }
+    } catch (error) {
+      engine = 'html-audio-fallback';
+      return Promise.resolve(false);
+    }
+    var resume = audioContext.state === 'suspended' ? audioContext.resume() : Promise.resolve();
+    return Promise.resolve(resume).then(function () {
+      return !!mediaDestination && !!mediaDestination.stream;
+    }).catch(function () {
+      engine = 'html-audio-fallback';
+      return false;
+    });
+  }
+
+  function decodeTrack(url) {
+    if (decodedBuffers[url]) return Promise.resolve(decodedBuffers[url]);
+    return fetch(url).then(function (response) {
+      if (!response.ok) throw new Error('Audio request failed: ' + response.status);
+      return response.arrayBuffer();
+    }).then(function (bytes) {
+      return audioContext.decodeAudioData(bytes.slice(0));
+    }).then(function (buffer) {
+      decodedBuffers[url] = buffer;
+      return buffer;
+    });
+  }
+
+  function createProceduralBuffer(sceneId) {
+    if (synthBufferCache[sceneId]) return synthBufferCache[sceneId];
+
+    var duration = 20;
+    var sampleRate = 16000;
+    var length = duration * sampleRate;
+    var buffer = audioContext.createBuffer(2, length, sampleRate);
+    var seed = 2166136261;
+    for (var c = 0; c < sceneId.length; c++) {
+      seed ^= sceneId.charCodeAt(c);
+      seed = Math.imul(seed, 16777619);
+    }
+    function random() {
+      seed += 0x6D2B79F5;
+      var value = seed;
+      value = Math.imul(value ^ (value >>> 15), value | 1);
+      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    }
+
+    var recipes = {
+      'ocean-dream': { pads: [55, 82.4, 110, 164.8], lfo: 2, texture: 24, textureLow: 45, textureHigh: 850, chimes: false },
+      'forest-sanctuary': { pads: [110, 146.8, 196, 293.7], lfo: 3, texture: 26, textureLow: 180, textureHigh: 3200, chimes: true },
+      'aurora-night': { pads: [110, 164.8, 220, 329.6], lfo: 1, texture: 18, textureLow: 260, textureHigh: 2400, chimes: false },
+      'cosmic-silence': { pads: [41.2, 55, 82.4, 110], lfo: 1, texture: 16, textureLow: 35, textureHigh: 520, chimes: false },
+      'rainy-retreat': { pads: [49, 73.4, 98], lfo: 4, texture: 30, textureLow: 120, textureHigh: 4200, chimes: false },
+      'dreamscape': { pads: [130.8, 164.8, 196, 261.6], lfo: 2, texture: 18, textureLow: 320, textureHigh: 2600, chimes: true }
+    };
+    var recipe = recipes[sceneId] || recipes['ocean-dream'];
+    var tones = [];
+    recipe.pads.forEach(function (frequency, index) {
+      tones.push({
+        cycles: Math.max(1, Math.round(frequency * duration)),
+        phase: random() * Math.PI * 2,
+        amplitude: 0.038 / (1 + index * 0.22)
+      });
+    });
+    for (var i = 0; i < recipe.texture; i++) {
+      var frequency = recipe.textureLow + random() * (recipe.textureHigh - recipe.textureLow);
+      tones.push({
+        cycles: Math.max(1, Math.round(frequency * duration)),
+        phase: random() * Math.PI * 2,
+        amplitude: (0.0038 / Math.sqrt(recipe.texture)) * (0.65 + random() * 0.7)
+      });
+    }
+
+    var chimeTones = [523.25, 659.25, 783.99, 1046.5].map(function (frequency, index) {
+      return { cycles: Math.max(1, Math.round(frequency * duration)), amplitude: 0.018 / (index + 1) };
+    });
+    for (var channel = 0; channel < 2; channel++) {
+      var output = buffer.getChannelData(channel);
+      var channelOffset = channel ? 0.17 : 0;
+      for (var sample = 0; sample < length; sample++) {
+        var phasePosition = sample / length;
+        var value = 0;
+        for (var toneIndex = 0; toneIndex < tones.length; toneIndex++) {
+          var tone = tones[toneIndex];
+          value += tone.amplitude * Math.sin(2 * Math.PI * tone.cycles * phasePosition + tone.phase + channelOffset);
+        }
+        var tide = 0.82 + 0.18 * Math.sin(2 * Math.PI * recipe.lfo * phasePosition + channelOffset);
+        value *= tide;
+
+        if (recipe.chimes) {
+          var seconds = sample / sampleRate;
+          for (var pulse = 0; pulse < 4; pulse++) {
+            var elapsed = seconds - (1.5 + pulse * 5);
+            if (elapsed >= 0 && elapsed < 3.8) {
+              var envelope = Math.exp(-elapsed * 1.15);
+              for (var note = 0; note < chimeTones.length; note++) {
+                var chime = chimeTones[note];
+                value += chime.amplitude * envelope * Math.sin(2 * Math.PI * chime.cycles * elapsed / duration + channelOffset + note * 0.31);
+              }
+            }
+          }
+        }
+        output[sample] = Math.tanh(value * 2.1) * 0.72;
+      }
+    }
+    synthBufferCache = {};
+    synthBufferCache[sceneId] = buffer;
+    return buffer;
+  }
+
+  function playWithWebAudio(track, url, token, mode, sceneId) {
+    return ensureWebAudio().then(function (available) {
+      if (!available || token !== playToken) return false;
+      var bufferPromise = mode === 'synth' ? Promise.resolve(createProceduralBuffer(sceneId)) : decodeTrack(url);
+      return bufferPromise.then(function (buffer) {
+        if (token !== playToken) return false;
+        stopBufferSource();
+        try { audio.pause(); } catch (e) {}
+        audio.removeAttribute('src');
+        audio.srcObject = mediaDestination.stream;
+        audio.dataset.trackSrc = mode === 'synth' ? 'procedural-synth:' + sceneId : url;
+        audio.loop = true;
+        audio.volume = 0;
+
+        var source = audioContext.createBufferSource();
+        var gain = audioContext.createGain();
+        source.buffer = buffer;
+        source.loop = true;
+        source.connect(gain);
+        gain.connect(mediaDestination);
+        activeBufferSource = source;
+        activeBufferGain = gain;
+        source.start(0);
+        setMediaMetadata(track, mode);
+        return Promise.resolve(audio.play()).then(function () {
+          if (token !== playToken) return false;
+          engine = 'web-audio-loop';
+          currentMode = mode;
+          return true;
+        }).catch(function () {
+          stopBufferSource();
+          try { audio.pause(); } catch (e) {}
+          audio.srcObject = null;
+          return false;
+        });
+      });
+    }).catch(function () {
+      if (token === playToken) {
+        stopBufferSource();
+        try { audio.pause(); } catch (e) {}
+        audio.srcObject = null;
+      }
+      return false;
+    });
+  }
+
+  function playWithMediaElement(track, url, token) {
+    if (token !== playToken) return Promise.resolve(false);
+    stopBufferSource();
+    try { audio.pause(); } catch (e) {}
+    audio.srcObject = null;
+    audio.removeAttribute('src');
+    audio.dataset.trackSrc = url;
+    audio.src = url;
+    audio.loop = true;
+    audio.volume = 0;
+    audio.load();
+    setMediaMetadata(track, 'recording');
+    engine = 'html-audio-fallback';
+    currentMode = 'recording';
+    return Promise.resolve(audio.play());
+  }
+
+  try {
+    var savedVolumeRaw = localStorage.getItem('sono.volume');
+    var savedVolume = savedVolumeRaw === null ? NaN : Number(savedVolumeRaw);
+    if (Number.isFinite(savedVolume)) volume = Math.max(0, Math.min(1, savedVolume));
+  } catch (e) {}
+
+  function emit() {
+    document.dispatchEvent(new CustomEvent('sono:audio', { detail: snapshot() }));
+    updateMediaPlaybackState();
+  }
+
+  function snapshot() {
     return {
-      state: state, scene: currentScene, volume: vol,
-      sleepRemaining: sleepEnd ? Math.max(0, sleepEnd - Date.now()) : 0,
-      sleepMs: sleepMs
+      state: state,
+      scene: currentScene,
+      volume: volume,
+      sleepRemaining: sleepEndAt ? Math.max(0, sleepEndAt - Date.now()) : 0,
+      sleepMs: sleepDurationMs / 60000,
+      sleepEndAt: sleepEndAt,
+      error: lastError,
+      engine: engine,
+      gaplessLoop: !!(activeBufferSource && activeBufferSource.loop),
+      audioMode: audioMode,
+      currentMode: currentMode
     };
   }
 
-  function ensureCtx(){
-    if (ctx) return;
-    ctx = new AC();
-    comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -14; comp.knee.value = 24; comp.ratio.value = 4;
-    comp.attack.value = 0.02; comp.release.value = 0.35;
-    master = ctx.createGain();
-    master.gain.value = vol;
-    master.connect(comp); comp.connect(ctx.destination);
+  function updateMediaPlaybackState() {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.playbackState = state === 'playing' ? 'playing' : state === 'paused' ? 'paused' : 'none';
+    } catch (e) {}
   }
 
-  var bufs = {};
-  function makeNoise(mode, sec){
-    var sr = ctx.sampleRate, len = Math.floor(sr * sec), buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
-    var last = 0, i, w;
-    for (i = 0; i < len; i++) {
-      w = Math.random() * 2 - 1;
-      if (mode === 'brown') { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
-      else if (mode === 'pink') { last = 0.985 * last + 0.015 * w; d[i] = w * 0.32 + last * 2.4; }
-      else d[i] = w * 0.5;
-    }
-    var f = Math.floor(sr * 0.08);
-    for (i = 0; i < f; i++) { d[i] *= i / f; d[len - 1 - i] *= i / f; }
-    return buf;
-  }
-  function noise(mode, sec){
-    var k = mode + (sec || 4);
-    if (!bufs[k]) bufs[k] = makeNoise(mode, sec || 4);
-    var s = ctx.createBufferSource(); s.buffer = bufs[k]; s.loop = true; return s;
-  }
-  function osc(type, freq, out, gain){
-    var o = ctx.createOscillator(); o.type = type; o.frequency.value = freq;
-    if (out) {
-      var g = ctx.createGain(); g.gain.value = (gain == null ? 0.05 : gain);
-      o.connect(g); g.connect(out); o.start(); return o;
-    }
-    return o;
-  }
-  function busRamp(level){
-    var b = ctx.createGain(); b.gain.value = 0; b.connect(master);
-    b.gain.linearRampToValueAtTime(level, now() + 2.4);
-    return b;
+  function setMediaMetadata(track, mode) {
+    if (!('mediaSession' in navigator) || typeof window.MediaMetadata !== 'function') return;
+    try {
+      navigator.mediaSession.metadata = new window.MediaMetadata({
+        title: track.cn + ' · ' + track.title + (mode === 'synth' ? ' · 電子合成' : ''),
+        artist: 'SONO WORLD',
+        album: 'Ambient Worlds'
+      });
+    } catch (e) {}
   }
 
-  /* ---------- scene builders ---------- */
-  function scOcean(){
-    var stops = [], bus = busRamp(1);
-    var n = noise('brown', 5), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 0.5;
-    var wg = ctx.createGain(); wg.gain.value = 0.5;
-    n.connect(lp); lp.connect(wg); wg.connect(bus); n.start(); stops.push(n);
-    var lfo = ctx.createOscillator(); lfo.frequency.value = 0.085;
-    var lg = ctx.createGain(); lg.gain.value = 0.28; lfo.connect(lg); lg.connect(wg.gain); lfo.start(); stops.push(lfo);
-    var n2 = noise('white', 3), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2600;
-    var g2 = ctx.createGain(); g2.gain.value = 0.05; n2.connect(hp); hp.connect(g2); g2.connect(bus); n2.start(); stops.push(n2);
-    return { stop: function(){ stops.forEach(function(s){ try { s.stop(); } catch (e) {} }); try { bus.disconnect(); } catch (e) {} } };
+  function installMediaActions() {
+    if (!('mediaSession' in navigator) || !navigator.mediaSession.setActionHandler) return;
+    var actions = {
+      play: function () { toggle(); },
+      pause: function () { pause(); },
+      stop: function () { stop(); }
+    };
+    Object.keys(actions).forEach(function (name) {
+      try { navigator.mediaSession.setActionHandler(name, actions[name]); } catch (e) {}
+    });
   }
 
-  function scForest(){
-    var stops = [], timers = [], alive = true, bus = busRamp(1);
-    var n = noise('pink', 4), bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 0.55;
-    var wg = ctx.createGain(); wg.gain.value = 0.22;
-    n.connect(bp); bp.connect(wg); wg.connect(bus); n.start(); stops.push(n);
-    var lfo = ctx.createOscillator(); lfo.frequency.value = 0.11;
-    var lg = ctx.createGain(); lg.gain.value = 0.07; lfo.connect(lg); lg.connect(wg.gain); lfo.start(); stops.push(lfo);
-    function chirp(){
-      if (!alive) return;
-      var t = ctx.currentTime, f = 1900 + Math.random() * 1300;
-      var o = ctx.createOscillator(); o.type = 'sine'; var g = ctx.createGain();
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.04, t + 0.04);
-      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.4);
-      o.frequency.setValueAtTime(f, t);
-      o.frequency.exponentialRampToValueAtTime(f * 1.32, t + 0.11);
-      o.frequency.exponentialRampToValueAtTime(f * 0.94, t + 0.34);
-      o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.46);
-      if (Math.random() < 0.4) {
-        var t2 = t + 0.2 + Math.random() * 0.12;
-        var o2 = ctx.createOscillator(); o2.type = 'sine'; var g2c = ctx.createGain();
-        g2c.gain.setValueAtTime(0, t2); g2c.gain.linearRampToValueAtTime(0.03, t2 + 0.03); g2c.gain.exponentialRampToValueAtTime(0.0006, t2 + 0.3);
-        o2.frequency.setValueAtTime(f * 1.08, t2); o2.frequency.exponentialRampToValueAtTime(f * 1.2, t2 + 0.2);
-        o2.connect(g2c); g2c.connect(bus); o2.start(t2); o2.stop(t2 + 0.36);
+  function cancelFade() {
+    fadeToken++;
+    if (fadeTimer) clearInterval(fadeTimer);
+    fadeTimer = null;
+    var pending = fadeResolve;
+    fadeResolve = null;
+    if (pending) pending();
+  }
+
+  function fadeTo(target, durationMs) {
+    cancelFade();
+    var token = fadeToken;
+    var start = fadeGain;
+    var began = Date.now();
+    return new Promise(function (resolve) {
+      fadeResolve = resolve;
+      function finish() {
+        if (fadeResolve === resolve) fadeResolve = null;
+        resolve();
       }
-      timers.push(setTimeout(chirp, 2600 + Math.random() * 5200));
-    }
-    timers.push(setTimeout(chirp, 1300));
-    return { stop: function(){ alive = false; timers.forEach(clearTimeout); stops.forEach(function(s){ try { s.stop(); } catch (e) {} }); try { bus.disconnect(); } catch (e) {} } };
-  }
-
-  function scAurora(){
-    var stops = [], bus = busRamp(1);
-    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 850; lp.Q.value = 0.3; lp.connect(bus);
-    [110, 164.81, 220, 329.63].forEach(function(f, i){
-      stops.push(osc(i % 2 ? 'sine' : 'triangle', f, lp, 0.09 / (i + 1)));
+      function tick() {
+        if (token !== fadeToken) { finish(); return; }
+        var progress = durationMs <= 0 ? 1 : Math.min(1, (Date.now() - began) / durationMs);
+        fadeGain = start + (target - start) * progress;
+        audio.volume = Math.max(0, Math.min(1, volume * fadeGain));
+        if (progress >= 1) {
+          if (fadeTimer) clearInterval(fadeTimer);
+          fadeTimer = null;
+          finish();
+        }
+      }
+      tick();
+      if (durationMs > 0) fadeTimer = setInterval(tick, 30);
     });
-    var lfo = ctx.createOscillator(); lfo.frequency.value = 0.06;
-    var lg = ctx.createGain(); lg.gain.value = 260; lfo.connect(lg); lg.connect(lp.frequency); lfo.start(); stops.push(lfo);
-    var n = noise('white', 4), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5200;
-    var g2 = ctx.createGain(); g2.gain.value = 0.02; n.connect(hp); hp.connect(g2); g2.connect(bus); n.start(); stops.push(n);
-    return { stop: function(){ stops.forEach(function(s){ try { s.stop(); } catch (e) {} }); try { bus.disconnect(); } catch (e) {} } };
   }
 
-  function scCosmic(){
-    var stops = [], timers = [], alive = true, bus = busRamp(1);
-    [55, 82.41, 110].forEach(function(f, i){
-      stops.push(osc('sine', f, bus, 0.16 / (i + 1)));
-      stops.push(osc('sine', f * 1.004, bus, 0.07 / (i + 1)));
-    });
-    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300;
-    var n = noise('brown', 5); n.connect(lp); var ng = ctx.createGain(); ng.gain.value = 0.22; lp.connect(ng); ng.connect(bus); n.start(); stops.push(n);
-    function bell(){
-      if (!alive) return;
-      var t = ctx.currentTime, f = [660, 880, 990][Math.floor(Math.random() * 3)];
-      var o = ctx.createOscillator(); o.type = 'sine'; var g = ctx.createGain();
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.035, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0004, t + 4.2);
-      o.frequency.value = f; o.connect(g); g.connect(bus); o.start(t); o.stop(t + 4.4);
-      timers.push(setTimeout(bell, 11000 + Math.random() * 9000));
-    }
-    timers.push(setTimeout(bell, 3500));
-    return { stop: function(){ alive = false; timers.forEach(clearTimeout); stops.forEach(function(s){ try { s.stop(); } catch (e) {} }); try { bus.disconnect(); } catch (e) {} } };
-  }
-
-  function scRain(){
-    var stops = [], bus = busRamp(1);
-    var n = noise('white', 4), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1100;
-    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500;
-    var wg = ctx.createGain(); wg.gain.value = 0.17;
-    n.connect(hp); hp.connect(lp); lp.connect(wg); wg.connect(bus); n.start(); stops.push(n);
-    var lfo = ctx.createOscillator(); lfo.frequency.value = 0.17;
-    var lg = ctx.createGain(); lg.gain.value = 0.035; lfo.connect(lg); lg.connect(wg.gain); lfo.start(); stops.push(lfo);
-    var n2 = noise('brown', 5), lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 170;
-    var g2 = ctx.createGain(); g2.gain.value = 0.42; n2.connect(lp2); lp2.connect(g2); g2.connect(bus); n2.start(); stops.push(n2);
-    return { stop: function(){ stops.forEach(function(s){ try { s.stop(); } catch (e) {} }); try { bus.disconnect(); } catch (e) {} } };
-  }
-
-  function scDream(){
-    var stops = [], timers = [], alive = true, bus = busRamp(1);
-    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1200; lp.Q.value = 0.4; lp.connect(bus);
-    [174.61, 220, 261.63, 329.63].forEach(function(f, i){
-      stops.push(osc('triangle', f, lp, 0.08 / (i + 1)));
-    });
-    var lfo = ctx.createOscillator(); lfo.frequency.value = 0.05;
-    var lg = ctx.createGain(); lg.gain.value = 220; lfo.connect(lg); lg.connect(lp.frequency); lfo.start(); stops.push(lfo);
-    var scale = [523.25, 587.33, 659.25, 783.99, 880];
-    var idx = 0;
-    function note(){
-      if (!alive) return;
-      var t = ctx.currentTime, f = scale[idx % scale.length]; idx += (Math.random() < 0.5 ? 1 : 2);
-      var o = ctx.createOscillator(); o.type = 'sine'; var g = ctx.createGain();
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.028, t + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.0005, t + 1.9);
-      o.frequency.value = f; o.connect(g); g.connect(bus); o.start(t); o.stop(t + 2);
-      timers.push(setTimeout(note, 1400 + Math.random() * 1400));
-    }
-    timers.push(setTimeout(note, 600));
-    return { stop: function(){ alive = false; timers.forEach(clearTimeout); stops.forEach(function(s){ try { s.stop(); } catch (e) {} }); try { bus.disconnect(); } catch (e) {} } };
-  }
-
-  var builders = {
-    'ocean-dream': scOcean, 'forest-sanctuary': scForest, 'aurora-night': scAurora,
-    'cosmic-silence': scCosmic, 'rainy-retreat': scRain, 'dreamscape': scDream
-  };
-
-  function killCurrent(){
-    if (current) { try { current.stop(); } catch (e) {} current = null; }
-  }
-
-  function play(sceneId){
-    if (!AC) return false;
-    if (!builders[sceneId]) return false;
-    ensureCtx();
-    if (ctx.state === 'suspended') ctx.resume();
-    if (currentScene === sceneId && current) {
-      if (state === 'paused') { ctx.resume(); state = 'playing'; emit(); }
-      return true;
-    }
-    killCurrent();
-    current = builders[sceneId]();
-    currentScene = sceneId;
-    state = 'playing';
-    try { localStorage.setItem('sono.scene', sceneId); } catch (e) {}
-    emit();
-    return true;
-  }
-  function pause(){
-    if (ctx && state === 'playing') { try { ctx.suspend(); } catch (e) {} state = 'paused'; emit(); }
-  }
-  function stop(){
-    killCurrent(); currentScene = null; state = 'stopped';
-    clearSleep(); emit();
-  }
-  function toggle(){
-    if (state === 'playing') { pause(); return; }
-    if (state === 'paused') { play(currentScene); return; }
-    var last = null; try { last = localStorage.getItem('sono.scene'); } catch (e) {}
-    play(last && builders[last] ? last : 'ocean-dream');
-  }
-  function setVolume(x){
-    vol = Math.max(0, Math.min(1, Number(x)));
-    try { localStorage.setItem('sono.volume', String(vol)); } catch (e) {}
-    if (master) master.gain.setTargetAtTime(vol, now(), 0.05);
-    emit();
-  }
-  function clearSleep(){
+  function clearSleep(persist) {
     if (sleepTimer) clearTimeout(sleepTimer);
     if (sleepTick) clearInterval(sleepTick);
-    sleepTimer = null; sleepTick = null; sleepMs = 0; sleepEnd = 0;
+    sleepTimer = null;
+    sleepTick = null;
+    sleepEndAt = 0;
+    sleepDurationMs = 0;
+    sleepExpiryStarted = false;
+    if (persist !== false) {
+      try {
+        localStorage.removeItem('sono.sleep.endAt');
+        localStorage.removeItem('sono.sleep.durationMs');
+      } catch (e) {}
+    }
   }
-  function setSleep(min){
-    clearSleep();
-    min = Number(min) || 0;
-    if (min <= 0) { emit(); return; }
-    sleepMs = min;
-    sleepEnd = Date.now() + min * 60000;
-    sleepTick = setInterval(emit, 1000);
-    sleepTimer = setTimeout(function(){ stop(); }, min * 60000);
+
+  function stopSourceNow() {
+    playToken++;
+    cancelFade();
+    stopBufferSource();
+    try { audio.pause(); } catch (e) {}
+    audio.srcObject = null;
+    audio.removeAttribute('src');
+    delete audio.dataset.trackSrc;
+    try { audio.load(); } catch (e) {}
+    fadeGain = 1;
+    audio.volume = volume;
+    currentScene = null;
+    state = 'stopped';
+    lastError = '';
     emit();
   }
 
+  function scheduleSleep() {
+    if (!sleepEndAt) {
+      if (sleepTimer) clearTimeout(sleepTimer);
+      if (sleepTick) clearInterval(sleepTick);
+      sleepTimer = null;
+      sleepTick = null;
+      return;
+    }
+
+    var remaining = sleepEndAt - Date.now();
+    if (remaining <= 0 && sleepExpiryStarted) return;
+    if (sleepTimer) clearTimeout(sleepTimer);
+    if (sleepTick) clearInterval(sleepTick);
+    sleepTimer = null;
+    sleepTick = null;
+
+    if (remaining <= 0) {
+      sleepExpiryStarted = true;
+      sleepTimer = setTimeout(function () {
+        sleepTimer = null;
+        var token = ++playToken;
+        fadeTo(0, 30000).then(function () {
+          if (token !== playToken) return;
+          stopSourceNow();
+          clearSleep();
+          emit();
+        });
+      }, 0);
+    } else {
+      sleepTimer = setTimeout(scheduleSleep, remaining);
+    }
+    sleepTick = setInterval(emit, 1000);
+  }
+
+  function restoreSleep() {
+    try {
+      var end = Number(localStorage.getItem('sono.sleep.endAt'));
+      var duration = Number(localStorage.getItem('sono.sleep.durationMs'));
+      if (Number.isFinite(end) && end > Date.now()) {
+        sleepEndAt = end;
+        sleepDurationMs = Number.isFinite(duration) && duration > 0 ? duration : end - Date.now();
+        scheduleSleep();
+      } else {
+        clearSleep();
+      }
+    } catch (e) { clearSleep(false); }
+  }
+
+  function clearExpiredSleep() {
+    if (sleepEndAt && sleepEndAt <= Date.now()) clearSleep();
+  }
+
+  function reconcileSleepDeadline() {
+    if (sleepEndAt) scheduleSleep();
+  }
+
+  function setSleep(minutes) {
+    clearSleep();
+    var value = Number(minutes) || 0;
+    if (value > 0) {
+      sleepDurationMs = value * 60000;
+      sleepEndAt = Date.now() + sleepDurationMs;
+      try {
+        localStorage.setItem('sono.sleep.endAt', String(sleepEndAt));
+        localStorage.setItem('sono.sleep.durationMs', String(sleepDurationMs));
+      } catch (e) {}
+      scheduleSleep();
+    }
+    emit();
+  }
+
+  function stopWithFade(durationMs, clearTimer) {
+    var token = ++playToken;
+    if (clearTimer !== false) clearSleep();
+    var fade = state === 'playing' ? fadeTo(0, durationMs) : Promise.resolve();
+    return fade.then(function () {
+      if (token !== playToken) return false;
+      stopSourceNow();
+      return true;
+    });
+  }
+
+  var RECENT_KEY = 'sono.recentPlayback';
+  function getRecent() {
+    try {
+      var ids = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      return Array.isArray(ids) ? ids.filter(function (id) { return typeof id === 'string' && id; }).slice(0, 10) : [];
+    } catch (e) { return []; }
+  }
+  function recordRecent(sceneId) {
+    var ids = getRecent().filter(function (id) { return id !== sceneId; });
+    ids.unshift(sceneId);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(ids.slice(0, 10))); } catch (e) {}
+    document.dispatchEvent(new CustomEvent('sono:recent', { detail: getRecent() }));
+  }
+
+  var manifestPromise = window.SonoContent.load();
+  manifestPromise.catch(function (error) {
+    lastError = '環境聲資料載入失敗，請重新載入頁面。';
+    emit();
+  });
+
+  function play(sceneId) {
+    if (!sceneId) return Promise.resolve(false);
+    clearExpiredSleep();
+    var token = ++playToken;
+    lastError = '';
+    return manifestPromise.then(function (data) {
+      if (token !== playToken) return false;
+      var track = data.audio.find(function (item) { return item.id === sceneId; });
+      if (!track) throw new Error('找不到聲景音訊：' + sceneId);
+      try { localStorage.setItem('sono.scene', sceneId); } catch (e) {}
+
+      if (currentScene === sceneId && state === 'playing' && currentMode === audioMode) return true;
+      if (currentScene === sceneId && state === 'paused' && currentMode === audioMode) {
+        audio.volume = volume * fadeGain;
+        var resumeContext = activeBufferSource && audioContext && audioContext.state === 'suspended'
+          ? audioContext.resume()
+          : Promise.resolve();
+        return Promise.resolve(resumeContext).then(function () {
+          return audio.play();
+        }).then(function () {
+          if (token !== playToken) return false;
+          state = 'playing';
+          recordRecent(sceneId);
+          emit();
+          return true;
+        });
+      }
+
+      var transition = state === 'playing' ? fadeTo(0, 400) : Promise.resolve();
+      return transition.then(function () {
+        if (token !== playToken) return false;
+        cancelFade();
+        stopBufferSource();
+        try { audio.pause(); } catch (e) {}
+        audio.srcObject = null;
+        audio.removeAttribute('src');
+        delete audio.dataset.trackSrc;
+        currentScene = sceneId;
+        state = 'loading';
+        var url = new URL(track.file, document.baseURI).href;
+        return playWithWebAudio(track, url, token, audioMode, sceneId).then(function (usedWebAudio) {
+          if (token !== playToken || usedWebAudio) return usedWebAudio;
+          if (audioMode === 'synth') throw new Error('Web Audio is required for procedural synthesis.');
+          return playWithMediaElement(track, url, token);
+        });
+      }).then(function (played) {
+        if (token !== playToken || played === false) return false;
+        state = 'playing';
+        recordRecent(sceneId);
+        fadeGain = 0;
+        emit();
+        return fadeTo(1, 600).then(function () {
+          if (token !== playToken) return false;
+          emit();
+          return true;
+        });
+      });
+    }).catch(function (error) {
+      if (token !== playToken) return false;
+      state = 'stopped';
+      lastError = audioMode === 'synth' ? '此瀏覽器暫不支援電子合成音訊，請改用來源錄音。' : '音訊載入失敗，請稍後再試。';
+      audio.volume = 0;
+      emit();
+      return false;
+    });
+  }
+
+  function pause() {
+    if (state !== 'playing' && state !== 'loading') return;
+    clearExpiredSleep();
+    playToken++;
+    cancelFade();
+    try { audio.pause(); } catch (e) {}
+    if (activeBufferSource && audioContext && audioContext.state === 'running') {
+      audioContext.suspend().catch(function () {});
+    }
+    state = 'paused';
+    audio.volume = volume * fadeGain;
+    emit();
+  }
+
+  function stop() {
+    return stopWithFade(400, true);
+  }
+
+  function toggle() {
+    if (state === 'playing') { pause(); return Promise.resolve(true); }
+    if (state === 'paused' && currentScene) return play(currentScene);
+    var last = null;
+    try { last = localStorage.getItem('sono.scene'); } catch (e) {}
+    return play(last || 'ocean-dream');
+  }
+
+  function setMode(value) {
+    var next = value === 'synth' ? 'synth' : 'recording';
+    if (next === audioMode) return Promise.resolve(true);
+    audioMode = next;
+    try { localStorage.setItem('sono.audio.mode', audioMode); } catch (e) {}
+    var scene = currentScene;
+    var wasPaused = state === 'paused';
+    emit();
+    if (scene && (state === 'playing' || wasPaused)) {
+      return play(scene).then(function (played) {
+        if (played && wasPaused) pause();
+        return played;
+      });
+    }
+    return Promise.resolve(true);
+  }
+
+  function setVolume(value) {
+    volume = Math.max(0, Math.min(1, Number(value)));
+    try { localStorage.setItem('sono.volume', String(volume)); } catch (e) {}
+    audio.volume = volume * fadeGain;
+    emit();
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) reconcileSleepDeadline();
+  });
+  window.addEventListener('pageshow', reconcileSleepDeadline);
+  window.addEventListener('focus', reconcileSleepDeadline);
+
+  audio.addEventListener('error', function () {
+    // Ignore queued/synthetic error events unless the current resource exposes a MediaError.
+    if (!audio.src || !audio.error) return;
+    state = 'stopped';
+    lastError = '環境聲無法播放，請稍後再試，或確認瀏覽器支援 Ogg Opus。';
+    emit();
+  });
+
+  audio.addEventListener('pause', function () {
+    if (state === 'playing' && audio.paused) {
+      state = 'paused';
+      emit();
+    }
+  });
+
+  installMediaActions();
+  restoreSleep();
+
   window.SonoAudio = {
-    play: play, pause: pause, stop: stop, toggle: toggle,
-    setVolume: setVolume, getVolume: function(){ return vol; },
-    setSleep: setSleep, snapshot: snapshot,
-    scenes: Object.keys(builders)
+    play: play,
+    pause: pause,
+    stop: stop,
+    toggle: toggle,
+    setVolume: setVolume,
+    getVolume: function () { return volume; },
+    setMode: setMode,
+    getMode: function () { return audioMode; },
+    setSleep: setSleep,
+    snapshot: snapshot,
+    getRecent: getRecent,
+    scenes: ['ocean-dream', 'forest-sanctuary', 'aurora-night', 'cosmic-silence', 'rainy-retreat', 'dreamscape'],
+    element: audio,
+    getEngine: function () { return engine; }
   };
   emit();
 })();

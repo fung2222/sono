@@ -1,0 +1,80 @@
+[
+  {
+    "id": "ocean-dream",
+    "title": "OCEAN DREAM",
+    "cn": "海洋之夢",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Recording_of_the_Wave_Organ%2C_San_Francisco%2C_in_September_2011.ogg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Recording_of_the_Wave_Organ,_San_Francisco,_in_September_2011.ogg",
+    "author": "Srimech",
+    "license": "CC0 1.0 Universal",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceDate": "2011-09-08",
+    "trimSeconds": 60,
+    "crossfadeSeconds": 3
+  },
+  {
+    "id": "forest-sanctuary",
+    "title": "FOREST SANCTUARY",
+    "cn": "森林聖所",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/7/70/245286_dbspin_grunewald.wav",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:245286_dbspin_grunewald.wav",
+    "author": "dbspin",
+    "license": "CC0 1.0 Universal",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceDate": "Unknown (source page)",
+    "trimSeconds": 60,
+    "crossfadeSeconds": 3
+  },
+  {
+    "id": "aurora-night",
+    "title": "AURORA NIGHT",
+    "cn": "極光之夜",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Howling_wind.ogg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Howling_wind.ogg",
+    "author": "Tvabutzku1234",
+    "license": "CC0 1.0 Universal",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceDate": "2011",
+    "trimSeconds": 60,
+    "crossfadeSeconds": 3
+  },
+  {
+    "id": "cosmic-silence",
+    "title": "COSMIC SILENCE",
+    "cn": "宇宙靜默",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Blue_whale_atlantic3_1x.oga",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Blue_whale_atlantic3_1x.oga",
+    "author": "National Oceanic and Atmospheric Administration (NOAA)",
+    "license": "CC0 1.0 Universal",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceDate": "2019-03-02",
+    "trimSeconds": 60,
+    "crossfadeSeconds": 3
+  },
+  {
+    "id": "rainy-retreat",
+    "title": "RAINY RETREAT",
+    "cn": "雨夜靜居",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Light_Rain_Distant_Thunder_July_5th_2016.wav",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav",
+    "author": "kvgarlic",
+    "license": "CC0 1.0 Universal",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceDate": "2016-07-05",
+    "trimSeconds": 60,
+    "crossfadeSeconds": 3
+  },
+  {
+    "id": "dreamscape",
+    "title": "DREAMSCAPE",
+    "cn": "夢境",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Windglockenspiel.Koshi.ogg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Windglockenspiel.Koshi.ogg",
+    "author": "Membeth",
+    "license": "CC0 1.0 Universal",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceDate": "2012-12-28",
+    "trimSeconds": 50,
+    "crossfadeSeconds": 3
+  }
+]

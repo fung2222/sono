@@ -32,8 +32,8 @@
     $('stageBg').style.backgroundImage = 'url("' + w.image + '")';
     $('stageCn').textContent = w.cn;
     $('stageTitle').textContent = w.title;
-    $('stageHint').textContent = w.sound + ' · 按「播放」開始';
-    stage.setAttribute('aria-label', '沉浸世界：' + w.cn);
+    var audioSnap = window.SonoAudio ? window.SonoAudio.snapshot() : { error: '' };
+    $('stageHint').textContent = audioSnap.error ? '環境聲暫時無法播放，請稍後再試。' : (w.sound + ' · 按「播放」開始');
     document.title = w.title + ' · SONO WORLD';
     paintAudioButton();
     applySleepUI();
@@ -51,6 +51,7 @@
 
   function applySleepUI(){
     var snap = window.SonoAudio ? window.SonoAudio.snapshot() : { sleepRemaining: 0, sleepMs: 0 };
+    var mode = $('stageMode'); if (mode) mode.value = snap.audioMode || window.SonoAudio.getMode();
     var sel = $('stageSleep');
     sel.value = String(snap.sleepMs || 0);
     var c = $('stageCount');
@@ -89,32 +90,35 @@
     if (history.replaceState) history.replaceState(null, '', '#' + worlds[idx].id);
   }
 
-  document.addEventListener('DOMContentLoaded', function(){
+  var controller = null;
+  function listen(target, type, handler){ target.addEventListener(type, handler, { signal: controller.signal }); }
+  function mount(){
+    controller = new AbortController();
     if (!grid || !stage) return;
-    fetch('data/worlds.json', { cache: 'no-cache' }).then(function(r){
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function(list){
-      worlds = list;
+    var signal = controller.signal;
+    window.SonoContent.load().then(function(data){
+      if (signal.aborted) return;
+      worlds = data.worlds;
       render();
       if (location.hash) {
         var id = location.hash.slice(1);
         if (worlds.some(function(w){ return w.id === id; })) open(id, false);
       }
-    }).catch(function(){
-      grid.innerHTML = '<p class="empty">未能載入世界資料。<button class="btn" type="button" onclick="location.reload()">重試</button></p>';
+    }).catch(function(error){
+      if (signal.aborted) return;
+      grid.innerHTML = '<p class="empty">內容載入失敗，請重新載入頁面。' + '<button class="btn" type="button" onclick="location.reload()">重試</button></p>';
     });
 
-    grid.addEventListener('click', function(ev){
+    listen(grid,'click', function(ev){
       var b = ev.target.closest ? ev.target.closest('[data-scene]') : null;
       if (b) open(b.getAttribute('data-scene'));
     });
 
-    $('stageBack').addEventListener('click', close);
-    $('stageNext').addEventListener('click', function(){ step(1); });
-    $('stagePrev').addEventListener('click', function(){ step(-1); });
-    $('stageStop').addEventListener('click', function(){ window.SonoAudio.stop(); paintAudioButton(); });
-    $('stagePlay').addEventListener('click', function(){
+    listen($('stageBack'),'click', close);
+    listen($('stageNext'),'click', function(){ step(1); });
+    listen($('stagePrev'),'click', function(){ step(-1); });
+    listen($('stageStop'),'click', function(){ window.SonoAudio.stop(); paintAudioButton(); });
+    listen($('stagePlay'),'click', function(){
       var w = current(); if (!w) return;
       var sn = window.SonoAudio.snapshot();
       if (sn.scene === w.id && sn.state === 'playing') window.SonoAudio.pause();
@@ -122,21 +126,36 @@
       else window.SonoAudio.play(w.id);
       paintAudioButton();
     });
-    $('stageVol').addEventListener('input', function(e){ window.SonoAudio.setVolume(Number(e.target.value) / 100); });
-    $('stageSleep').addEventListener('change', function(e){ window.SonoAudio.setSleep(Number(e.target.value)); applySleepUI(); });
-    $('stageFs').addEventListener('click', function(){
+    listen($('stageVol'),'input', function(e){ window.SonoAudio.setVolume(Number(e.target.value) / 100); });
+    listen($('stageSleep'),'change', function(e){ window.SonoAudio.setSleep(Number(e.target.value)); applySleepUI(); });
+    listen($('stageMode'),'change', function(e){ window.SonoAudio.setMode(e.target.value); paintAudioButton(); });
+    listen($('stageFs'),'click', function(){
       if (document.fullscreenElement) { document.exitFullscreen && document.exitFullscreen(); }
       else if (stage.requestFullscreen) { stage.requestFullscreen().catch(function(){}); }
       else { this.hidden = true; }
     });
-    document.addEventListener('keydown', function(e){
+    listen(document,'keydown', function(e){
       if (stage.hidden) return;
-      if (e.key === 'Escape') { close(); }
-      else if (e.key === 'ArrowRight') { step(1); }
-      else if (e.key === 'ArrowLeft') { step(-1); }
-      else if (e.key === ' ' || e.code === 'Space') {
+      if (e.key === 'Tab') {
+        var focusable = Array.prototype.slice.call(stage.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'));
+        if (!focusable.length) { e.preventDefault(); return; }
+        var first = focusable[0], last = focusable[focusable.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !stage.contains(document.activeElement))) {
+          e.preventDefault(); last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !stage.contains(document.activeElement))) {
+          e.preventDefault(); first.focus();
+        }
+      } else if (e.key === 'Escape') { close(); }
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        var active = document.activeElement;
+        var tag = (active && active.tagName) || '';
+        var editing = active && (active.isContentEditable || active.closest('[contenteditable="true"]'));
+        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && tag !== 'BUTTON' && !editing) {
+          step(e.key === 'ArrowRight' ? 1 : -1);
+        }
+      } else if (e.key === ' ' || e.code === 'Space') {
         var tag = (document.activeElement && document.activeElement.tagName) || '';
-        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'BUTTON') {
+        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && tag !== 'BUTTON') {
           e.preventDefault();
           var w2 = current();
           if (w2) window.SonoAudio.play(w2.id);
@@ -144,19 +163,34 @@
         }
       }
     });
-    document.addEventListener('sono:audio', function(){
+    listen(document,'sono:audio', function(){
       if (stage.hidden) return;
       paintAudioButton(); applySleepUI();
     });
-    window.addEventListener('hashchange', function(){
+    listen(window,'hashchange', function(){
       var id = location.hash.slice(1);
       if (!id) { if (!stage.hidden) close(); }
       else if (!stage.hidden || worlds.some(function(w){ return w.id === id; })) open(id, false);
     });
-  });
 
-  window.addEventListener('DOMContentLoaded', function(){
     var vol = document.getElementById('stageVol');
     if (vol && window.SonoAudio) vol.value = String(Math.round(window.SonoAudio.getVolume() * 100));
-  });
+    return function(){
+      controller.abort();
+      stage.hidden = true;
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
+    };
+  }
+  window.SonoRoutes = window.SonoRoutes || {};
+  window.SonoRoutes.worlds = { mount: mount };
+  if (!window.SonoRouter || !window.SonoRouter.isNavigating) {
+    var startMount = function(){
+      var dispose = mount();
+      if (window.SonoRouter) window.SonoRouter.currentDispose = dispose;
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startMount, { once: true });
+    else startMount();
+  }
 })();

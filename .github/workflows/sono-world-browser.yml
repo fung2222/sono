@@ -1,0 +1,44 @@
+name: SONO WORLD browser smoke tests
+
+on:
+  push:
+    branches: [feat/sono-world-2.1]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: sono-world-browser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/app.js
+          node --check sw.js
+          node --check js/router.js
+          node --check js/content.js
+          node --check js/audio.js
+          node --check js/home.js
+          node --check js/worlds.js
+          node --check js/ambience.js
+          node --check js/wallpapers.js
+          node --check js/my-space.js
+          node --check tests/sono-world.spec.js
+          node --check playwright.config.js
+          node --check scripts/check-chinese-copy.mjs
+      - name: Check Traditional Chinese product copy
+        run: node scripts/check-chinese-copy.mjs
+      - name: Install Playwright
+        run: npm install --no-save @playwright/test
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser smoke matrix
+        run: npx playwright test
