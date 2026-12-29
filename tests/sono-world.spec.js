@@ -201,7 +201,7 @@ test('rapid SPA link clicks queue the latest destination without a document relo
   await page.locator('.top-nav a[href="wallpapers.html"]').click();
   await page.locator('.top-nav a[href="my-space.html"]').click();
 
-  await expect(page).toHaveURL(/my-space\\.html$/);
+  await expect(page).toHaveURL(/my-space\.html$/);
   await expect(page.locator('#favCount')).toBeVisible();
   expect(await page.evaluate(() => window.__rapidNavMarker)).toBe('persistent');
   expect(mainFrameNavigations).toBe(1);
