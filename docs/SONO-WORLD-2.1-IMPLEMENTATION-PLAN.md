@@ -874,3 +874,11 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - Exact-head browser CI passed before merge (Push #430 and PR #431).
 - GitHub Pages publication must be confirmed from the live site and updated SW cache v14. Do not assume the production browser has refreshed its cached assets until the deployed page and service worker are observed.
 - Next: owner tests the live app on their phone, focusing on both sound modes, mode persistence, lock-screen/background playback, audio interruption/recovery, sleep timer and audible loop transitions. Record practical defects and fix them directly; avoid expanding the process into redundant manual gates.
+
+
+## 2026-12-29 — Post-release maintenance pass
+- Corrected stale release-state descriptions and aligned the README with the two-mode audio architecture.
+- Corrected two user-facing copy mismatches: HOME no longer implies every soundscape was field-recorded; MY SPACE now accurately says recent playback history.
+- Audited content counts, unique IDs, all referenced media paths and local HTML links: no missing references found (6 worlds, 119 wallpapers, 6 audio tracks, 131 referenced media files).
+- Enabled browser smoke workflow on `main` pushes and manual dispatch, in addition to the feature branch and PR triggers.
+- Sound redesign is deferred; preserve the six current CC0 source tracks and their provenance until a future owner-approved replacement has its rights verified.
