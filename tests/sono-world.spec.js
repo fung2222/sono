@@ -301,6 +301,23 @@ test('audio controls expose clear accessible labels and safe playback status', a
   await expect(page.locator('#stagePlay')).toHaveAttribute('aria-label', '播放環境聲');
 });
 
+test('immersive world dialog traps keyboard focus and restores the opener', async ({ page }) => {
+  await page.goto('worlds.html', { waitUntil: 'networkidle' });
+  const opener = page.locator('#worldsGrid .wcard').first();
+  await opener.click();
+  await expect(page.locator('#stage')).toBeVisible();
+  await expect(page.locator('#stageBack')).toBeFocused();
+
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('#stageSleep')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#stageBack')).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#stage')).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
 test('rapid scene changes and stop cannot resurrect stale audio requests', async ({ page }) => {
   await page.goto('ambience.html', { waitUntil: 'networkidle' });
 
