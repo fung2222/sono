@@ -26,26 +26,36 @@
     $('audioScene').textContent = s && s.scene ? s.scene : '—';
     var v = $('setVol'); if (v && s) v.value = String(Math.round(s.volume * 100));
   }
-  document.addEventListener('DOMContentLoaded', function(){
+  var controller = null;
+  function listen(target, type, handler){ listen(target,type, handler, { signal: controller.signal }); }
+  function mount(){
+    controller = new AbortController();
     paintTheme();
-    document.addEventListener('sono:theme', paintTheme);
+    listen(document,'sono:theme', paintTheme);
     document.querySelectorAll('input[name="themePref"]').forEach(function(r){
-      r.addEventListener('change', function(){ if (r.checked) window.SonoTheme.set(r.value); });
+      listen(r,'change', function(){ if (r.checked) window.SonoTheme.set(r.value); });
     });
-    fetch('data/wallpapers.json', { cache: 'no-cache' }).then(function(r){ return r.json(); }).then(function(d){ items = d || []; paintFavs(); }).catch(function(){});
+    fetch('data/wallpapers.json', { cache: 'no-cache', signal: controller.signal }).then(function(r){ return r.json(); }).then(function(d){ items = d || []; paintFavs(); }).catch(function(){});
     paintFavs();
     if (window.SonoAudio) paintAudio();
-    document.addEventListener('sono:audio', paintAudio);
+    listen(document,'sono:audio', paintAudio);
     var v = $('setVol');
     if (v && window.SonoAudio) {
       v.value = String(Math.round(window.SonoAudio.getVolume() * 100));
-      v.addEventListener('input', function(){ window.SonoAudio.setVolume(Number(v.value) / 100); });
+      listen(v,'input', function(){ window.SonoAudio.setVolume(Number(v.value) / 100); });
     }
-    $('resetBtn').addEventListener('click', function(){
+    $('resetBtn'listen(),'click', function(){
       if (!window.confirm('確定清除本機設定？（主題、收藏、音量、睡眠計時）')) return;
       try { ['sono.theme', 'sono.favs', 'sono.volume', 'sono.scene'].forEach(function(k){ localStorage.removeItem(k); }); } catch (e) {}
       if (window.SonoAudio) window.SonoAudio.stop();
       location.reload();
     });
-  });
+    return function(){ controller.abort(); };
+  }
+  window.SonoRoutes = window.SonoRoutes || {};
+  window.SonoRoutes.mySpace = { mount: mount };
+  if (!window.SonoRouter || !window.SonoRouter.isNavigating) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
+    else mount();
+  }
 })();
