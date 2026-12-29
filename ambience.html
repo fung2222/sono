@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AMBIENCE · SONO WORLD</title>
-<meta name="description" content="六種環境聲：海浪、森林、極光、宇宙、雨聲、夢境。瀏覽器即時合成。">
+<meta name="description" content="六種錄製環境聲：海浪、森林、極光、宇宙、雨聲、夢境。">
 <meta name="theme-color" content="#060b18" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -33,7 +33,7 @@
 <div class="page-head">
   <p class="eyebrow">Ambience</p>
   <h1>環境聲</h1>
-  <p class="lead">六種環境聲音 —— 瀏覽器即時合成，唔會自動播放。</p>
+  <p class="lead">六種錄製環境聲音 —— 只會喺你撳下播放後開始。</p>
 </div>
 <section class="section" style="padding-top:26px">
   <div class="amb-grid" id="ambGrid"></div>
@@ -61,7 +61,7 @@
         </select>
         <span class="stage-count" id="pCount" style="color:var(--mut)" aria-live="polite"></span>
       </div>
-      <p class="p-note">切換場景會先停掉上一個聲源，唔會疊聲。睡眠計時一到，會自動停播。</p>
+      <p class="p-note">切換場景會先淡出上一個聲源，再播放新場景，唔會疊聲。睡眠計時到期後會用 30 秒慢慢淡出。</p>
     </div>
   </div>
 </section>
