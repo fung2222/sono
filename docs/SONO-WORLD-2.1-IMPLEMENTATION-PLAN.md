@@ -258,3 +258,10 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Main/live untouched. Physical Android lockscreen playback and iOS Safari Opus decode, plus deployed HTTPS/offline verification, remain mandatory before release.
 
 - Stability rerun #52433720865, attempt 2, passed **28/28** in 20.1s: https://github.com/fung2222/sono/actions/runs/52433720865. No application changes were made after the first 28/28 pass; this is a second confirmation of the offline/PWA suite.
+
+
+### 2026-12-29 — Round 21: current-head audit and release gate
+- Current-head CI #52433720865 passed **28/28**, including the offline PWA test. https://github.com/fung2222/sono/actions/runs/52433720865
+- Verified `main` still equals the original 2.1 baseline SHA `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; all changes remain on `feat/sono-world-2.1` (audit head `814ed2665b6ac6615a3712c46fd6a6025174e10b`). No merge or deployment.
+- Added `docs/PHYSICAL-DEVICE-ACCEPTANCE.md`. Android lockscreen playback/pause after 3 minutes, iOS Safari Opus decode (iOS/Safari 18.4+), and deployed HTTPS/offline verification remain release gates.
+- Do not merge/deploy before physical-device evidence and owner acceptance.
