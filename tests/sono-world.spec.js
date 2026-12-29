@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const routes = [
-  ['index.html', 'SONO WORLD'],
+  ['index.html', 'HOME'],
   ['worlds.html', 'WORLDS'],
   ['ambience.html', 'AMBIENCE'],
   ['wallpapers.html', 'WALLPAPERS'],
