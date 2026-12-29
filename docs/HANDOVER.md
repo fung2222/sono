@@ -761,3 +761,5 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 
 ### Round 57 CI scheduling note
 - The first documentation-triggered run targets the HANDOVER commit preceding the implementation-plan update. A fresh run on the final branch HEAD is required; cancelled intermediate runs do not count as test failures or acceptance.
+
+- Follow-up: the run created by the implementation-plan commit also targets the preceding SHA. This final handover-only commit is intended to trigger the required exact-HEAD CI; wait for that run before marking Round 57 accepted.
