@@ -581,3 +581,15 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Exact-head CI Run 52461277351 passed on `7f9297d96a9942420fc03084376630d46d7aa49b`: 45 browser tests passed; JavaScript syntax and Traditional Chinese copy marker scan (20 files) passed.
 - Rollback in reverse order: revert `7f9297d` (test), then `c1bf2f7` (focus restoration). No data, assets, audio engine, licence or Service Worker/cache changes.
 - Next: inspect remaining controls for specific keyboard focus or state-sync defects; avoid broad cosmetic rewrites. Final physical-device acceptance remains consolidated and pending. Do not merge/deploy without explicit owner approval.
+
+
+
+## Round 53 — Immersive keyboard control boundaries
+
+The immersive-world overlay's Left/Right scene shortcuts now ignore events originating from focused buttons, inputs, selects, textareas and editable content. Space-key playback handling also excludes textareas. This protects native sleep-timer selection and other focused controls from unintended scene changes.
+
+- Runtime: `d4d3688377d83b57d08f9239bf7fea152496496e`
+- Playwright regression test: `f5b8ab4bea56841f860caf645644fe25fb0c088f`
+- Previous exact-head baseline `9770ad8` passed CI Run `52461543197`; the new final HEAD still requires its own green CI.
+- Rollback: revert test commit first, then runtime commit. No cache version bump is needed because no precached file list or asset changed; however, if the runtime script is precached and deployed in a later release, use the normal release cache-version review.
+- Acceptance remains: exact-head CI; then consolidated Android/iOS, lock-screen/background audio, sleep timer and installed/offline PWA checks. No merge or deployment without explicit approval.
