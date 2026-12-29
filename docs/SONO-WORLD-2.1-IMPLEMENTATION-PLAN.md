@@ -898,3 +898,12 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - Workflow change commit: `4d3d313f5bf3ad5bf7d62a3b9b10e73ebe56e45d`; handover synchronization commit: `0285246230314976d2da4d06c509ea9f493bff59`.
 - Exact-head browser CI and Pages deployment for the final documentation-synchronized SHA must be checked before this pass is marked fully verified. Do not infer success from the earlier workflow-only run.
 - Scope remains maintenance-only: no app code, content, media, licensing, playback logic or Service Worker cache change. The sound redesign is still deferred.
+
+
+### 2026-12-29 — Repository-wide Actions runtime cleanup
+- The browser workflow action upgrade was verified on SHA `1fcf2161abb74fb8d8cca238de69f47e6ab10094`: all 55 Playwright tests passed and the matching Pages deployment succeeded.
+- Repository workflow inventory found the separate feature-branch audio-preparation workflow still pinned to `actions/checkout@v4`; upgraded it to `actions/checkout@v7.0.1`.
+- Both active workflows now use Node 24 for GitHub Action execution. The browser workflow retains Node.js 20 as its explicit project test runtime; this is intentional and independent from the action runtime.
+- Audio workflow code update: `25b1e63818ef363acd5b3ecf6f196a7fbe22ab91`; handover sync: `184f516594df5ee69ab30a95738e23e9ee59353b`.
+- Exact final-head CI and Pages checks must be confirmed after this plan update. No product code, content, audio assets, licensing metadata or cache version was changed.
+- Next: verify the final documentation-synchronized main SHA's browser CI and Pages deployment, then continue only when a concrete issue is identified. Owner remains responsible for real-device playback acceptance; sound design remains deferred.
