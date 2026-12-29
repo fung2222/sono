@@ -144,3 +144,11 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Identified missing `js/player.js`; the current player controls live inside WORLDS/AMBIENCE route content. A persistent player shell must be designed and mounted outside replaceable route content.
 - No application code changed and no tests run. This is intentional: a superficial router would silently break page initialization or reset the audio engine.
 - Next: implement the shared shell and route lifecycle as a coherent Batch A, then run browser acceptance before Batch B.
+
+
+### 2026-12-29 — Round 3: implementation gate
+- Revalidated that route HTML files independently own global chrome and load different scripts; the audio engine is not loaded globally.
+- Existing route scripts capture DOM nodes at evaluation and install document-level listeners. A generic DOM swap or synthetic DOMContentLoaded approach is unsafe without mount/unmount and cleanup.
+- No GitHub Actions workflow exists yet; this environment cannot execute a browser test matrix. Do not claim the required responsive/theme/navigation acceptance without CI evidence.
+- No source/data/assets changed and no tests run this round.
+- Next: establish browser automation first, then implement the persistent shell, player host, route lifecycle, and legacy direct-entry fallback as one tested Batch A.
