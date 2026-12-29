@@ -1009,3 +1009,12 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - No concrete product defect was found in this read-only pass. No app code, content, images, audio, licence metadata, playback logic or cache version was changed.
 - Live-site HTML retrieval through the available web preview was unavailable; deployment success is confirmed by the exact-head GitHub Pages workflow, not by claiming an independent browser inspection.
 - Next: avoid speculative changes. Continue with a targeted defect/maintenance review only when there is a concrete reason; physical-device playback and sound-quality acceptance remain with the owner. Sound redesign remains deferred.
+
+
+### 2026-12-29 — Mobile/PWA lifecycle review
+- Confirmed the previous documentation commit `856d1b9a44b9f34f01ca6ab523f66b33e78f2551` passed its exact-head browser CI (55/55) and Pages deployment.
+- Reviewed the existing 55-test browser suite in detail. Its responsive matrix covers all five primary routes at 390×844 and 1280×900 in both light and dark themes, and checks horizontal overflow, uncaught page errors, console errors, failed requests and same-origin HTTP errors.
+- Existing PWA acceptance tests cover manifest/start URL/scope and icon dimensions; Service Worker registration/control; cache isolation from unrelated same-origin caches; legacy Sono cache cleanup; offline route, image and Opus playback; offline 404; and the safe update lifecycle.
+- Verified the update policy is intentionally conservative: a waiting worker does not replace the active worker while an existing controlled page remains open; the new worker activates after the old client closes. This avoids forcing a reload during an active session/audio playback. Do not add `skipWaiting()` or `clients.claim()` without a separately designed user-facing update flow and regression tests.
+- No actionable defect found in this source/test review. No product code, manifest, Service Worker, cache version, content or media changed.
+- Next: no speculative PWA changes. Await owner real-device acceptance; if a concrete install/update/offline issue is reported, reproduce it first and add a focused regression test before changing implementation.

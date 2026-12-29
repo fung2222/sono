@@ -916,3 +916,11 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - Reconfirmed 6 unique CC0 Opus audio records with complete licensing metadata and 119 wallpaper records with unique IDs.
 - No actionable defect found. No application or media changes made; do not modify sound design or add features without a concrete requirement.
 - Next: pause speculative optimization and resume only for a specific defect, requested improvement, or owner-provided real-device feedback.
+
+
+### 2026-12-29 — Mobile/PWA lifecycle review
+- Rechecked the existing responsive and PWA tests after the final 55/55 CI pass. Responsive coverage: five primary routes × 390×844 and 1280×900 × light/dark themes, including horizontal overflow and browser/network error checks.
+- PWA coverage includes manifest and icon integrity, SW control, cache isolation/cleanup, offline SPA navigation and Opus playback, offline 404, and waiting-worker activation only after the old controlled client closes.
+- The delayed activation policy is intentional; do not force immediate activation with `skipWaiting()`/ `clients.claim()` without a designed update UX and regression coverage.
+- No concrete issue found; no app code or assets changed.
+- Next: wait for real-device acceptance or a reproducible defect; add a regression test before any targeted fix.
