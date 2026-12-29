@@ -571,3 +571,13 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - No audio engine, data, media assets, licences, Service Worker cache, production main or deployment changed. Main remains 570374a5e5f4bc33d8723aeb92c9b83ca857353d.
 - Rollback in reverse order: revert 83cb39f (tests), 6e6c274 (initial accessible label), then 59f06fc (scene-state test). R50 has no code change to roll back.
 - Next: review remaining keyboard interaction and accessible status behavior only where a concrete defect or test gap exists. Consolidate installed PWA, offline, background audio, lock-screen and sleep-timer checks for final physical-device acceptance. No merge/deploy without explicit owner approval.
+
+## Round 52 — Wallpaper filter keyboard focus (2026-12-29)
+
+- Found a keyboard usability gap: selecting a wallpaper category rebuilt the category-chip buttons and discarded focus from the activated chip.
+- Updated `setFilter()` to restore focus to the newly rendered selected category button.
+- Added Playwright coverage: keyboard-activate Ocean, assert `aria-pressed=true`, assert focus remains on Ocean, then Tab to Forest.
+- Code commit `c1bf2f7`; regression test commit `7f9297d`.
+- Exact-head CI Run 52461277351 passed on `7f9297d96a9942420fc03084376630d46d7aa49b`: 45 browser tests passed; JavaScript syntax and Traditional Chinese copy marker scan (20 files) passed.
+- Rollback in reverse order: revert `7f9297d` (test), then `c1bf2f7` (focus restoration). No data, assets, audio engine, licence or Service Worker/cache changes.
+- Next: inspect remaining controls for specific keyboard focus or state-sync defects; avoid broad cosmetic rewrites. Final physical-device acceptance remains consolidated and pending. Do not merge/deploy without explicit owner approval.
