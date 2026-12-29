@@ -478,28 +478,33 @@ test.describe('offline PWA acceptance', () => {
 test.use({ serviceWorkers: 'allow' });
 
 test('Service Worker ignores colliding entries in unrelated origin caches', async ({ page }) => {
-  await page.goto('about:blank');
+  await page.route('**/js/app.js', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: ''
+  }));
+  await page.goto('/', { waitUntil: 'networkidle' });
   await page.evaluate(async () => {
     const foreign = await caches.open('another-app-cache');
     await foreign.put('/js/content.js', new Response('window.__foreignCacheExecuted = true;', {
       headers: { 'Content-Type': 'application/javascript' }
     }));
   });
-
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.unroute('**/js/app.js');
+  await page.reload({ waitUntil: 'networkidle' });
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload({ waitUntil: 'networkidle' });
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await page.reload({ waitUntil: 'networkidle' });
 
-  const result = await page.evaluate(() => ({
+  const result = await page.evaluate(async () => ({
     foreignCodeExecuted: window.__foreignCacheExecuted === true,
     contentApiAvailable: !!window.SonoContent,
-    sonoCache: caches.keys().then(keys => keys.includes('sono-world-v11'))
+    sonoCache: (await caches.keys()).includes('sono-world-v11')
   }));
   expect(result.foreignCodeExecuted).toBe(false);
   expect(result.contentApiAvailable).toBe(true);
-  expect(await result.sonoCache).toBe(true);
+  expect(result.sonoCache).toBe(true);
 });
 
 test('Service Worker precaches the app and supports offline SPA/audio navigation', async ({ page, context }) => {
