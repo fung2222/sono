@@ -932,3 +932,13 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Commits include: 192dce7dd7a96705045c8e53745211fad40adb27 (procedural mode); 25bebd1f58fe3ba19830dcd8210a26e5d5834c0a / 06567885b282bb58fa084dca0f6726f006535327 (selectors); d10f201afb99d616f751578fac4c9533ae64fce0 / 1c4c70ddd23da22a6332a4acfd6a13a9d3cbeb80 (UI wiring); 87ee862e1c07ce86c2111a3d952d19667b42c534 (SW v14); 4a5076b5647c1a29824e9fc30ccbb7c919d82250 and a2f42dafe7d23180ec8774dd1eb5508658838905 (provenance docs); 617e949fc5ee7ad57070fd741414db1612900968 (copy/cache tests); 9e304c13cac5b1c430fad16df92d1114ced20515, 1d443230ee1be13d3b9f2dc72b3327a61aafbd24, and c9d7b64826e412a815327289127d00f3e5b3513d (mode switching/persistence tests).
 - Physical-device checklist updated to test both modes and record engine diagnostics. Production URL still serves main; no preview deployment has been performed. Before owner phone testing, arrange a separate isolated HTTPS preview without replacing production.
 - No merge, deployment, production main mutation, or change to the six existing CC0 audio files occurred.
+
+
+### Release deployment — SONO WORLD 2.1 (2026-12-29)
+- Owner explicitly authorized merging and publishing the completed release candidate so that physical-device acceptance can happen on the live site, without a separate preview gate.
+- PR #2 was changed from Draft to Ready for review and squash-merged into `main`.
+- Merged release commit: `8030007aaae76eac6f47694d50b7b95bbdfba81a`.
+- Merged source head: `a10330059192f4a9ef12c67f8cb8a966d6c71a31`.
+- Exact-head pre-merge CI passed: Push Run #430 and PR Run #431.
+- This repository's changed-file list contains no Pages deployment workflow; deployment is expected to follow the repository's GitHub Pages publishing configuration after the `main` update. Verify the public URL and Service Worker cache version before treating publication as complete.
+- Owner will perform the practical phone/browser checks after the release is live. Keep the test process focused on real usability, sound quality, and playback behavior; do not add unnecessary manual approval gates.
