@@ -108,7 +108,39 @@ test('HOME SONO WORLD wordmark ink aligns on mobile and desktop', async ({ page 
       return Math.max(Math.abs(g.mainLeft - g.subLeft), Math.abs(g.mainRight - g.subRight));
     }, { timeout: 5000 }).toBeLessThanOrEqual(1.5);
     const geometry = await ink();
-    expect(geometry.ratio).toBeCloseTo(0.4, 2);
+    expect(geometry.ratio).toBeCloseTo(0.5, 2);
+    const gaps = await page.evaluate(() => {
+      const sub = document.querySelector('.hero-title-sub');
+      const ss = getComputedStyle(sub);
+      const probe = document.createElement('canvas').getContext('2d');
+      const glyphInk = (text, st) => {
+        probe.font = st.fontStyle + ' ' + st.fontWeight + ' ' + st.fontSize + ' ' + st.fontFamily;
+        const adv = probe.measureText(text).width;
+        const pad = 4, h = Math.ceil(parseFloat(st.fontSize) * 1.7) + 8;
+        const cv = document.createElement('canvas');
+        cv.width = Math.ceil(adv) + pad * 2 + 4; cv.height = h;
+        const c = cv.getContext('2d');
+        c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
+        c.fillStyle = '#fff'; c.font = probe.font; c.textBaseline = 'middle';
+        c.fillText(text, pad, h / 2);
+        const data = c.getImageData(0, 0, cv.width, cv.height).data;
+        let minX = -1, maxX = -1;
+        for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {
+          if (data[(y * cv.width + x) * 4] > 128) { if (minX < 0 || x < minX) minX = x; if (x > maxX) maxX = x; }
+        }
+        return { left: minX - pad, right: maxX - pad };
+      };
+      const boxes = [...sub.children].map(el => {
+        const r = el.getBoundingClientRect();
+        const g = glyphInk(el.textContent.trim(), ss);
+        return [r.left + g.left, r.left + g.right];
+      }).sort((a, b) => a[0] - b[0]);
+      const out = [];
+      for (let i = 1; i < boxes.length; i++) out.push(+(boxes[i][0] - boxes[i - 1][1]).toFixed(2));
+      return out;
+    });
+    const gapSpread = Math.max(...gaps) - Math.min(...gaps);
+    expect(gapSpread, 'ink gaps between WORLD letters are even').toBeLessThanOrEqual(2);
     const btnCompensation = await page.evaluate(() => {
       const b = document.querySelector('.hero-cta .btn');
       const st = getComputedStyle(b);

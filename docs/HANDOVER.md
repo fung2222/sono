@@ -1,5 +1,11 @@
 # SONO WORLD 2.1 — Handover（2026-12-29）
 
+## 2.1.6 — Hero 字標字距等化＋比例（2026-12-29）
+
+- D 右邊本來已對齊；視覺「突出」源自 space-between 令 L–D 墨跡空隙偏大。改為逐字墨跡量度、等化 4 個 gap（極差 ≤2px 測試守門），左右墨跡貼齊 SONO。
+- WORLD 字級 .4em→.5em；`row-gap:.1em`、`line-height:1`。
+- SW `sono-world-v23`。
+
 ## 2.1.5 — 首次預設黑夜 ＋ 安裝提示（2026-12-29）
 
 - 未儲存偏好時預設 dark（inline script + app.js）；MY SPACE 仍有系統／淺／深。

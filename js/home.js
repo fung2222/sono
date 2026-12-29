@@ -53,29 +53,48 @@
       if (minX < 0) return null;
       return { adv: adv, left: minX - pad, right: maxX - pad };
     }
-    title.style.width = '';
-    sub.style.width = '';
-    sub.style.marginLeft = '';
-    var ms = getComputedStyle(main), ss = getComputedStyle(sub);
-    var titleRect = title.getBoundingClientRect();
-    var mainRect = main.getBoundingClientRect();
     var spans = sub.children;
-    var firstRect = spans[0].getBoundingClientRect();
-    var lastRect = spans[spans.length - 1].getBoundingClientRect();
+    function reset(){
+      title.style.width = '';
+      sub.style.width = '';
+      sub.style.marginLeft = '';
+      for (var r = 0; r < spans.length; r++) spans[r].style.transform = '';
+    }
+    reset();
+
+    var ms = getComputedStyle(main), ss = getComputedStyle(sub);
     var mMain = ink(main.textContent.trim(), ms, ms.letterSpacing);
-    var mFirst = ink(spans[0].textContent.trim(), ss, '0px');
-    var mLast = ink(spans[spans.length - 1].textContent.trim(), ss, '0px');
-    if (!mMain || !mFirst || !mLast) return;
-    var align = ms.textAlign;
-    var originX = mainRect.left + (align === 'center' ? (mainRect.width - mMain.adv) / 2 : align === 'right' ? mainRect.width - mMain.adv : 0);
-    var inkLeftMain = originX + mMain.left;
-    var inkRightMain = originX + mMain.right;
-    var boxLeft = inkLeftMain - mFirst.left;
-    var boxRight = inkRightMain - mLast.right + lastRect.width;
-    if (!(boxRight > boxLeft)) return;
-    title.style.width = mainRect.width.toFixed(2) + 'px';
-    sub.style.width = (boxRight - boxLeft).toFixed(2) + 'px';
-    sub.style.marginLeft = (boxLeft - titleRect.left).toFixed(2) + 'px';
+    if (!mMain) return;
+
+    /* Pin the container to the SONO line so measuring is stable, then re-measure. */
+    var mainRect0 = main.getBoundingClientRect();
+    title.style.width = mainRect0.width.toFixed(2) + 'px';
+    var mainRect = main.getBoundingClientRect();
+    var titleRect = title.getBoundingClientRect();
+    var originX = mainRect.left + (ms.textAlign === 'center' ? (mainRect.width - mMain.adv) / 2 : ms.textAlign === 'right' ? mainRect.width - mMain.adv : 0);
+    var inkLeft = originX + mMain.left;
+    var inkRight = originX + mMain.right;
+    sub.style.width = Math.max(0, inkRight - titleRect.left).toFixed(2) + 'px';
+    sub.style.marginLeft = '0px';
+    void sub.offsetWidth;
+
+    var glyphs = [];
+    for (var g = 0; g < spans.length; g++) {
+      var gr = spans[g].getBoundingClientRect();
+      var gm = ink(spans[g].textContent.trim(), ss, '0px');
+      if (!gm) { reset(); return; }
+      glyphs.push({ rect: gr, left: gm.left, width: gm.right - gm.left });
+    }
+    var totalInk = glyphs.reduce(function (sum, item) { return sum + item.width; }, 0);
+    var gaps = glyphs.length - 1;
+    var gap = gaps > 0 ? (inkRight - inkLeft - totalInk) / gaps : 0;
+    var cursor = inkLeft;
+    for (var k = 0; k < glyphs.length; k++) {
+      var item = glyphs[k];
+      var delta = cursor - item.left - item.rect.left;
+      spans[k].style.transform = 'translateX(' + delta.toFixed(2) + 'px)';
+      cursor += item.width + gap;
+    }
   }
 
   function slides(){
