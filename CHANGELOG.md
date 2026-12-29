@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 2.1.5 — 首次預設黑夜 ＋ 安裝／加入主畫面提示（2026-12-29）
+
+- 首次進入（未儲存偏好）預設 **dark**（之前跟隨系統）；六頁 head inline script 同 `app.js` 同步改；MY SPACE 仍可選「跟隨系統／淺色／深色」。
+- 安裝提示（`js/app.js` `setupInstallPrompt()`，只限未安裝 standalone）：
+  - Android Chrome：聽 `beforeinstallprompt`，2.5 秒後底部顯示「安裝 SONO WORLD 到主畫面，離線亦可使用。」＋「安裝」掣（觸發原生安裝）＋「略過」。
+  - iOS Safari：2.5 秒後顯示「加入主畫面：按瀏覽器的分享圖示，再選『加入主畫面』。」＋「略過」。
+  - 略過 / 已安裝記錄喺 localStorage（14 日內不再彈）；`appinstalled` 事件都會收起。
+- 測試：新增 3 項（預設 dark、Android 安裝流程、iOS 提示只出一次）→ 全套 60 passed。
+- SW → `sono-world-v22`。
+
 ## 2.1.4 — 按鈕文字視覺置中（2026-12-29）
 
 - `.btn` 有 `letter-spacing:.18em`，最後一個字後面嘅空位令文字目測偏左（實測「開始聆聽」墨水中心比按鈕中心左 1.4px）。

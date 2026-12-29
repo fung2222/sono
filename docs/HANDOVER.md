@@ -1,5 +1,11 @@
 # SONO WORLD 2.1 — Handover（2026-12-29）
 
+## 2.1.5 — 首次預設黑夜 ＋ 安裝提示（2026-12-29）
+
+- 未儲存偏好時預設 dark（inline script + app.js）；MY SPACE 仍有系統／淺／深。
+- `setupInstallPrompt()`：Android `beforeinstallprompt` 自訂安裝 bar（安裝／略過）；iOS 顯示分享→加入主畫面指示；略過或 appinstalled 記 localStorage，14 日內不再彈。
+- 測試 +3（60 passed）；SW `sono-world-v22`。
+
 ## 2.1.4 — 按鈕文字視覺置中（2026-12-29）
 
 - `.btn` letter-spacing .18em 尾部空白令文字偏左 1.4px → 左右 padding 補償（+ .09em / - .09em，總闊不變）。

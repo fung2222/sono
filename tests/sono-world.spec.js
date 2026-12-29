@@ -1171,3 +1171,56 @@ test('ambience scene selection state stays in sync with playback and stop', asyn
   await expect(page.locator('#pStop')).toBeDisabled();
   await expect(forest).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('first visit defaults to dark theme even when the system prefers light', async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: 'light' });
+  const page = await context.newPage();
+  await page.goto('index.html', { waitUntil: 'networkidle' });
+  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
+  expect(await page.evaluate(() => localStorage.getItem('sono.theme'))).toBeNull();
+  await page.locator('#themeBtn').click();
+  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
+  expect(await page.evaluate(() => localStorage.getItem('sono.theme'))).toBe('light');
+  await context.close();
+});
+
+test('Android install prompt uses the deferred beforeinstallprompt event and can be dismissed', async ({ browser }) => {
+  const context = await browser.newContext({
+    userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36'
+  });
+  const page = await context.newPage();
+  await page.goto('index.html', { waitUntil: 'networkidle' });
+  await page.evaluate(() => {
+    window.__prompted = 0;
+    const event = new Event('beforeinstallprompt');
+    event.prompt = () => { window.__prompted += 1; };
+    event.userChoice = Promise.resolve({ outcome: 'accepted' });
+    window.dispatchEvent(event);
+  });
+  const bar = page.locator('#installBar');
+  await expect(bar).toBeVisible({ timeout: 8000 });
+  await expect(bar.locator('.install-msg')).toContainText('安裝 SONO WORLD');
+  await bar.locator('.install-ok').click();
+  expect(await page.evaluate(() => window.__prompted)).toBe(1);
+  await expect(bar).toHaveCount(0);
+  expect(await page.evaluate(() => Number(localStorage.getItem('sono.install.dismissed')) > 0)).toBe(true);
+  await context.close();
+});
+
+test('iOS Safari shows add-to-home-screen instructions once', async ({ browser }) => {
+  const context = await browser.newContext({
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+  });
+  const page = await context.newPage();
+  await page.goto('index.html', { waitUntil: 'networkidle' });
+  const bar = page.locator('#installBar');
+  await expect(bar).toBeVisible({ timeout: 8000 });
+  await expect(bar.locator('.install-msg')).toContainText('加入主畫面');
+  await expect(bar.locator('.install-ok')).toHaveCount(0);
+  await bar.locator('.install-no').click();
+  await expect(bar).toHaveCount(0);
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(3200);
+  await expect(page.locator('#installBar')).toHaveCount(0);
+  await context.close();
+});

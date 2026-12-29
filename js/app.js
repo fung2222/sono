@@ -5,7 +5,7 @@
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
   function stored(){
-    try { return localStorage.getItem(KEY) || 'system'; } catch (e) { return 'system'; }
+    try { return localStorage.getItem(KEY) || 'dark'; } catch (e) { return 'dark'; }
   }
   function effective(){
     var t = stored();
@@ -39,6 +39,73 @@
   }
   window.addEventListener('storage', function(e){ if (e.key === KEY) apply(); });
   apply();
+
+
+  function setupInstallPrompt(){
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    if (standalone) return;
+    var KEY = 'sono.install.dismissed';
+    var dismissedAt = 0;
+    try { dismissedAt = Number(localStorage.getItem(KEY)) || 0; } catch (e) {}
+    if (dismissedAt && Date.now() - dismissedAt < 14 * 86400000) return;
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/i.test(ua);
+    if (!isIOS && !isAndroid) return;
+    var deferred = null;
+    function removeBar(){
+      var bar = document.getElementById('installBar');
+      if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+    }
+    function dismiss(remember){
+      if (remember !== false) { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
+      removeBar();
+    }
+    function show(mode){
+      if (document.getElementById('installBar')) return;
+      var bar = document.createElement('div');
+      bar.id = 'installBar';
+      bar.className = 'install-bar';
+      bar.setAttribute('role', 'dialog');
+      bar.setAttribute('aria-label', '安裝應用程式');
+      var msg = document.createElement('p');
+      msg.className = 'install-msg';
+      msg.textContent = mode === 'ios'
+        ? '加入主畫面：按瀏覽器的分享圖示，再選「加入主畫面」。'
+        : '安裝 SONO WORLD 到主畫面，離線亦可使用。';
+      bar.appendChild(msg);
+      if (mode === 'android') {
+        var ok = document.createElement('button');
+        ok.type = 'button';
+        ok.className = 'btn primary install-ok';
+        ok.textContent = '安裝';
+        ok.addEventListener('click', function(){
+          if (deferred && deferred.prompt) { try { deferred.prompt(); } catch (e) {} }
+          dismiss();
+        });
+        bar.appendChild(ok);
+      }
+      var no = document.createElement('button');
+      no.type = 'button';
+      no.className = 'btn install-no';
+      no.textContent = '略過';
+      no.addEventListener('click', function(){ dismiss(); });
+      bar.appendChild(no);
+      document.body.appendChild(bar);
+    }
+    if (isAndroid) {
+      window.addEventListener('beforeinstallprompt', function(event){
+        event.preventDefault();
+        deferred = event;
+        setTimeout(function(){ show('android'); }, 2500);
+      });
+      window.addEventListener('appinstalled', function(){ dismiss(); });
+    } else {
+      setTimeout(function(){ show('ios'); }, 2500);
+    }
+  }
+
+  setupInstallPrompt();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '::1')) {
     window.addEventListener('load', function(){
