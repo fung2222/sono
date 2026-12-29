@@ -809,3 +809,48 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 3. Decide whether the six procedural synth previews should become an optional in-app sound mode after listening review; never overwrite the six source-recording tracks.
 4. Once code and automated checks are complete, push the final feature branch and leave PR #2 Draft for owner physical-device testing.
 5. No merge or deployment without explicit owner approval.
+
+
+### Round 68 — Optional procedural electronic sound mode (2026-12-29)
+**Status: feature branch pushed; latest exact-head CI pending; no merge/deploy.**
+
+#### Product behavior
+- Added a shared sound-mode preference: recording (default) or synth.
+- AMBIENCE and WORLDS expose selectors for 來源錄音 / 電子合成.
+- The preference persists in localStorage and is synchronized across both pages.
+- Changing mode during playback switches the current scene. Changing mode while paused restores the paused state after the replacement sound is prepared.
+- Media Session metadata identifies electronic mode.
+
+#### Procedural synthesis
+- The in-app electronic mode is generated locally by deterministic Web Audio synthesis; it is not AI-model generated.
+- Scene recipes combine periodic oscillator partials, soft tonal pads, slow amplitude modulation and optional chime accents.
+- Each selected scene is rendered into a 20-second, 16 kHz AudioBuffer and looped with AudioBufferSourceNode.loop=true. Frequencies and modulation cycles are quantized to the buffer period to support a periodic loop.
+- No third-party samples or recordings are used. The six CC0 source-recording assets remain untouched and are still the default mode.
+- The six Round 66 external preview Opus files remain review-only and are not part of the app asset manifest.
+- No independent open licence is asserted for the generated procedural output or implementation.
+
+#### Playback and cache
+- Web Audio routes the buffer through MediaStreamAudioDestinationNode into the existing single HTMLAudioElement, retaining the media-element surface for volume/fades and Media Session.
+- Source recordings use decoded AudioBuffer looping when Web Audio is supported; otherwise they fall back to native HTMLAudioElement file playback.
+- Electronic mode requires Web Audio; unsupported browsers show an explanatory message rather than silently playing the recording under a synth label.
+- Service Worker cache version is v14 so installed clients can receive the changed runtime scripts and HTML after approved deployment.
+
+#### Tests
+- Added tests for electronic-mode playback/loop diagnostics, switching back to source recordings, mode synchronization between AMBIENCE and WORLDS, and persistence after reload.
+- Existing stale requests, scene-switch cancellation, pause/resume, sleep timer, SPA lifecycle, offline cache and Media Session tests remain enabled.
+- Round 67 exact-head CI passed on SHA 90d52359439f74042522065b771852bd1f8b33f1: push #402 and PR #403.
+- Round 68 integrated mode/cache exact-head CI passed on SHA 617e949fc5ee7ad57070fd741414db1612900968: push #419 and PR #420.
+- Additional test commits followed, ending at c9d7b64826e412a815327289127d00f3e5b3513d; verify the latest exact-head CI after this docs update.
+
+#### Physical acceptance
+- Test both sound modes and record reported engine (web-audio-loop or html-audio-fallback), gaplessLoop state, device model, OS/browser version and audible result.
+- Verify mode switching while playing and paused; verify preference across AMBIENCE/WORLDS and after reload.
+- Test background/lock-screen playback, Media Session metadata/controls, headset controls, audio-focus interruption, offline startup and audible loop boundaries.
+- If html-audio-fallback is active, native media-element looping remains and may still produce a gap. Do not claim gapless merely because the UI says electronic mode.
+- Production URL still serves main and does not contain this feature branch. An isolated HTTPS preview is required for owner phone testing; do not deploy this branch to production without explicit approval.
+
+#### Next
+1. Verify exact-head CI for the final Round 68 documentation commit.
+2. Recheck PR #2 is Draft/Open/unmerged and production main unchanged.
+3. Prepare an isolated HTTPS preview only with separate explicit deployment approval.
+4. Then hand over the device checklist. No merge/deploy without explicit owner approval.
