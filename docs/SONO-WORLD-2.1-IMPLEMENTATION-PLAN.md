@@ -160,3 +160,10 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - CI run #5 was queued at log time; result pending. Do not treat this smoke suite as SPA/audio acceptance.
 - No application runtime, assets, or content records changed.
 - Next: resolve CI result and extend tests for same-document navigation and persistent audio state before shipping Batch A.
+
+
+### 2026-12-29 — Round 5: responsive smoke-test correction
+- CI run #5 exposed an invalid test assumption: desktop navigation and mobile tabbar are mutually hidden by responsive CSS at their respective viewport sizes. The single content-invariant test passed.
+- Updated the test assertions: 390px expects mobile tabbar visible and desktop nav hidden; 1280px expects desktop nav visible and mobile tabbar hidden. No product code or styles changed.
+- Test commit: 74ae83d2e16d25d9da5ee15d1159f333e627f241. Documentation commit: 726e969228c9084cb1682c1c462632ad116183d9. CI rerun status pending.
+- Next: verify rerun; then Batch A lifecycle/router implementation. Keep main/live untouched.
