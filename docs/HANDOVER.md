@@ -302,3 +302,12 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Browser workflow #52430531964 failed on the immediately preceding manifest commit `7acb3bd`. The failing manifest contained a Public Domain license label for one source while `content.js` and tests intentionally require CC0 1.0; this caused the common content loader to reject, so the dependent SPA render tests could not find their route cards. The subsequent successful asset-generation commit regenerated the manifest with CC0 labels and the asset workflow validated it. This browser run therefore tested an intermediate pre-generation state, not the current head.
 - Next: rerun browser matrix against the final generated asset commit before modifying code. Do not weaken the CC0-only gate to make tests pass. Physical Android lockscreen and iOS Opus compatibility remain unverified.
 - Main and live deployment remain untouched.
+
+
+### 2026-12-29 — Round 16: final CC0/native-audio browser acceptance
+- Fresh browser run on the generated CC0-only audio manifest completed successfully: GitHub Actions #52430874057, **23/23 passed**. https://github.com/fung2222/sono/actions/runs/52430874057
+- Verified all six CC0 audio records and local Opus files, each under 1 MB; the common loader accepted all 6 worlds / 119 wallpapers / 6 audio tracks and metadata. The previous run #52430531964 was an expected intermediate failure against the pre-regeneration manifest; it is superseded by the successful current-head run.
+- The SPA browser test now actually plays `ocean-dream.opus` in Chromium, checks one persistent HTMLAudio element, default volume 0.7, Media Session title/playback state where supported, same audio object/state across route navigation and Back/Forward, and sleep deadline persistence across routes. Repeated mount/dispose test also passes.
+- Node syntax checks for SW/router/content/audio/page modules pass. Service Worker remains `sono-world-v8` with all six audio files and content manifest precached.
+- This confirms desktop Chromium behavior only. Android Chrome physical lockscreen playback for 3 minutes, lockscreen pause/resume, iOS Safari Ogg Opus decode (Safari/iOS 18.4+ support required), and HTTPS live offline behavior remain pending. No main merge or deployment.
+- Next: implement P1 wallpaper title/category search, recent viewed wallpapers (max 10 in localStorage), and date-hash daily recommendation without changing the 119-record dataset.
