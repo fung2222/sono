@@ -474,3 +474,9 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Corrected the regression test to advance the Playwright clock by 1 ms after dispatching resume events, allowing the zero-delay expiry callback to execute before asserting the 30-second fade interval. Commit: `c89ed834f180bc89d7401b6d30874b270a3d9a7b`.
 - The corrected test is awaiting fresh CI. Do not treat Round 31 as fully green until the new run reports success. Previous failed run: https://github.com/fung2222/sono/actions/runs/52445218597
 - No production code changed in this follow-up; no merge/deploy. `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
+
+#### Round 31 CI follow-up — asynchronous assertion fix
+- The rerun of workflow #52445961846 still reported 36 passed / 1 failed. Further inspection found the test captured the fade-interval counter synchronously inside the same page evaluation that dispatched resume events; the zero-delay expiry callback ran later, so the returned number was a stale snapshot even after the Playwright clock advanced.
+- Corrected the test to store the counter on `window`, advance the Playwright clock by 1 ms to flush the queued expiry callback, and then read the counter in a fresh page evaluation. Test-only commit: `52a0573392868acf93d111d62f2d57a0ab8b394c`.
+- Fresh CI is required. Do not mark Round 31 green until the run for this code head completes successfully. Failed diagnostic run: https://github.com/fung2222/sono/actions/runs/52445961846
+- No production code changed in this correction; no merge/deploy. `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
