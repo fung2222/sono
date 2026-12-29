@@ -510,18 +510,8 @@ test('Service Worker ignores colliding entries in unrelated origin caches', asyn
 });
 
 test('Service Worker update waits for an existing controlled client to close', async ({ page, context }) => {
-  let workerVersion = 'v1';
-  await context.route('**/sw-lifecycle/sw.js', route => route.fulfill({
-    status: 200,
-    contentType: 'application/javascript',
-    headers: { 'Cache-Control': 'no-cache' },
-    body: "const VERSION = '" + workerVersion + "';\n" +
-      "self.addEventListener('install', event => event.waitUntil(Promise.resolve()));\n" +
-      "self.addEventListener('message', event => { if (event.data === 'version' && event.ports[0]) event.ports[0].postMessage(VERSION); });"
-  }));
-
-  await page.goto('/sw-lifecycle/client.html', { waitUntil: 'domcontentloaded' });
-  await page.evaluate(() => navigator.serviceWorker.register('/sw-lifecycle/sw.js', { scope: '/sw-lifecycle/' }));
+  await page.goto('/tests/fixtures/client.html', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => navigator.serviceWorker.register('/tests/fixtures/sw-update-v1.js', { scope: '/tests/fixtures/' }));
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
@@ -533,13 +523,9 @@ test('Service Worker update waits for an existing controlled client to close', a
   }));
   expect(activeBeforeUpdate).toBe('v1');
 
-  workerVersion = 'v2';
-  await page.evaluate(async () => {
-    const registration = await navigator.serviceWorker.getRegistration('/sw-lifecycle/');
-    await registration.update();
-  });
+  await page.evaluate(() => navigator.serviceWorker.register('/tests/fixtures/sw-update-v2.js', { scope: '/tests/fixtures/' }));
   await expect.poll(() => page.evaluate(async () => {
-    const registration = await navigator.serviceWorker.getRegistration('/sw-lifecycle/');
+    const registration = await navigator.serviceWorker.getRegistration('/tests/fixtures/');
     return !!registration && !!registration.waiting;
   })).toBe(true);
 
@@ -552,7 +538,7 @@ test('Service Worker update waits for an existing controlled client to close', a
 
   await page.close();
   const nextPage = await context.newPage();
-  await nextPage.goto('/sw-lifecycle/client.html', { waitUntil: 'domcontentloaded' });
+  await nextPage.goto('/tests/fixtures/client.html', { waitUntil: 'domcontentloaded' });
   await expect.poll(() => nextPage.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   const activeAfterOldClientClosed = await nextPage.evaluate(() => new Promise(resolve => {
     const channel = new MessageChannel();
