@@ -26,7 +26,7 @@
   }
 
   var controller = null;
-  function listen(target, type, handler){ listen(target,type, handler, { signal: controller.signal }); }
+  function listen(target, type, handler){ target.addEventListener(type, handler, { signal: controller.signal }); }
   function mount(){
     controller = new AbortController();
     slides();
