@@ -356,3 +356,8 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Confirmed GitHub `main` remains exactly at baseline `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; work remains isolated on `feat/sono-world-2.1` (head at audit: `814ed2665b6ac6615a3712c46fd6a6025174e10b`). No merge, Pages deployment, or production change was performed.
 - Added `docs/PHYSICAL-DEVICE-ACCEPTANCE.md` with Android Chrome lockscreen/3-minute playback, pause/resume, scene switch, sleep timer, offline checks and iOS Safari codec checks. Safari Ogg Opus requires iOS/Safari 18.4+; older versions must be reported before selecting another codec.
 - Remaining release gates are real-device Android lockscreen playback and iOS Safari decode (if iOS is a target), plus verification on the deployed HTTPS Pages origin. Keep main/live unchanged until those are recorded.
+
+
+### 2026-12-29 — Round 22: physical-test preview prerequisite
+- Clarified `docs/PHYSICAL-DEVICE-ACCEPTANCE.md`: current production Pages URL still serves `main` and must not be used to claim 2.1 physical acceptance. A separate HTTPS preview origin for `feat/sono-world-2.1` is required first.
+- No Pages source setting, production URL, main branch, or deployment was changed. Do not change the Pages source branch or overwrite production merely to obtain a test URL. The isolated preview mechanism needs an explicit, controlled setup before Android/iOS testing.
