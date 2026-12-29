@@ -110,7 +110,7 @@
     if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
     var url;
     try { url = new URL(link.href, location.href); } catch (e) { return; }
-    if (url.origin !== location.origin || !routeFor(url)) return;
+    if (url.origin !== location.origin || !routeFor(url) || busy) return;
     if (url.pathname === location.pathname && url.search === location.search) return;
     event.preventDefault();
     navigate(url, { push: true });
