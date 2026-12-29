@@ -208,6 +208,7 @@ test('SPA route modules can be mounted and disposed repeatedly', async ({ page }
     await expect(page.locator(readySelector).first()).toBeVisible();
     await expect.poll(() => page.evaluate(() => typeof window.SonoRouter.currentDispose)).toBe('function');
     expect(await page.evaluate(() => window.__sonoLifecycleMarker)).toBe(2026);
+    expect(await page.evaluate(() => document.querySelectorAll('audio').length)).toBe(1);
   }
 
   expect(pageErrors, 'uncaught repeated-route errors').toEqual([]);
