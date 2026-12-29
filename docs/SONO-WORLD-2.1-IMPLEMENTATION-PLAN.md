@@ -135,3 +135,12 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Verified main HEAD `570374a5e5f4bc33d8723aeb92c9b83ca857353d`, SW `sono-world-v5`, five independent HTML documents, Web Audio synthetic audio engine, and 119 wallpaper records.
 - Authored this scope/architecture/acceptance contract. No application source, assets, production data, or live deployment changed in Round 1.
 - Next action: Batch A, then Batch B and C; one final consolidated real-device test after automated acceptance.
+
+
+### 2026-12-29 — Round 2: route lifecycle audit
+- Audited the five route HTML documents and their JavaScript initialization patterns.
+- Verified 6 world records and exactly 119 wallpaper records on `feat/sono-world-2.1`.
+- Identified the critical SPA refactor requirement: route modules must expose idempotent mount/unmount lifecycle and clean up listeners/timers/dialog state. Existing DOMContentLoaded-only IIFEs cannot safely be re-executed after PJAX swaps.
+- Identified missing `js/player.js`; the current player controls live inside WORLDS/AMBIENCE route content. A persistent player shell must be designed and mounted outside replaceable route content.
+- No application code changed and no tests run. This is intentional: a superficial router would silently break page initialization or reset the audio engine.
+- Next: implement the shared shell and route lifecycle as a coherent Batch A, then run browser acceptance before Batch B.
