@@ -5,7 +5,9 @@
 > - PR #2 is **merged and closed**. Release merge commit: `8030007aaae76eac6f47694d50b7b95bbdfba81a`; merged feature head: `a10330059192f4a9ef12c67f8cb8a966d6c71a31`.
 > - Handover, implementation plan, practical device notes and README have been synchronized with the merged release and subsequent maintenance changes; the latest `main` history is the source of truth.
 > - Pre-merge exact-head browser CI passed: Push Run #430 and PR Run #431, both on feature head `a10330059192f4a9ef12c67f8cb8a966d6c71a31`.
-> - Browser CI now runs on pushes to both `main` and `feat/sono-world-2.1`, and supports manual `workflow_dispatch`; this closes the gap where production-main maintenance commits were not automatically smoke-tested.
+ > - Browser CI now runs on pushes to both `main` and `feat/sono-world-2.1`, and supports manual `workflow_dispatch`; this closes the gap where production-main maintenance commits were not automatically smoke-tested.
+> - Latest post-maintenance exact-main CI: Run #439, SHA `f4c65f9db5dc63bcf0f98aae281855014bb9cab6`, **55 tests passed**; JavaScript syntax and Traditional Chinese copy checks passed. [CI Run #439](https://github.com/fung2222/sono/actions/runs/52483717888).
+> - GitHub Pages build/deploy Run #872 for the same SHA completed successfully. [Pages deployment #872](https://github.com/fung2222/sono/actions/runs/52483716494).
 > - Post-release content audit: 6 world records, 119 wallpaper records and 6 audio records; IDs unique; all 131 referenced image/audio assets exist in the repository tree; all six primary HTML pages' local href/src references resolve. No missing references found.
 > - Production code contains Service Worker cache `sono-world-v14`. GitHub Pages publication and the live Service Worker refresh must be confirmed in the browser; web preview retrieval was unavailable during this documentation pass. Do not claim live deployment verification without observing the live page/cache.
 > - Owner reports the real-device app operation is currently satisfactory. The sound character differs from the owner's expectation; this is a **deferred creative/audio-production improvement**, not a reason to block the app release. Keep the six existing CC0 source recordings and their provenance unchanged. Future sound redesign may use owner-produced Suno/other audio, but only after reviewing exact track rights, commercial-use terms, attribution and redistribution conditions before adding any generated audio.
@@ -967,3 +969,11 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Reviewed existing Playwright coverage: route/theme/viewport matrix, navigation/history, keyboard focus and skip link, dialogs, favorites/storage sync, audio mode switching and stale requests, sleep timer, manifest, Service Worker update and offline navigation. The suite contains 36 test declarations plus the responsive route/theme matrix.
 - No new sound files, third-party trackers, external runtime CDN dependencies, account system or backend were added. Sound redesign remains deferred by owner preference.
 - Main-branch browser CI was enabled and the current main push is being checked; Pages deployment is handled by the repository's GitHub Pages workflow.
+
+
+### Verification result — 2026-12-29
+- Main SHA tested: `f4c65f9db5dc63bcf0f98aae281855014bb9cab6`.
+- Browser workflow Run #439: 55 passed; JavaScript syntax check passed; Traditional Chinese copy guard passed.
+- The content-invariant test now checks every unique curated wallpaper image path using HTTP HEAD, in addition to checking all six Opus audio files and metadata.
+- GitHub Pages build and deploy Run #872 for the same SHA succeeded.
+- The only observed workflow warning was the upstream Node.js 20 deprecation notice for GitHub-hosted actions; it did not fail the workflow. Review action runtime upgrades in a future maintenance pass rather than mixing them into the current product release.
