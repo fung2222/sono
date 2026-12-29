@@ -432,8 +432,8 @@ test('sleep timer persists an absolute deadline and fades to stop after expiry',
   expect(before.endAt).toBeGreaterThan(0);
   expect(before.stored).toBe(before.endAt);
 
-  await page.clock.fastForward(60);
-  await page.clock.fastForward(30000);
+  await page.clock.runFor(60);
+  await page.clock.runFor(30000);
   await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('stopped');
   const after = await page.evaluate(() => ({
     endAt: window.SonoAudio.snapshot().sleepEndAt,
