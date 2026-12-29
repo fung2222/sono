@@ -79,7 +79,7 @@
       if (searchQuery) {
         grid.innerHTML = '<div class="empty">找不到符合「' + esc(searchQuery) + '」的桌布。<button class="btn" type="button" data-clear-search>清除搜尋</button></div>';
       } else if (filter === 'favs') {
-        grid.innerHTML = '<div class="empty">尚未收藏任何桌布。按下桌布右上角的心形圖示，即可將其加入「我的空間」。<br><button class="btn" type="button" data-filter="all">查看全部桌布</button></div>';
+        grid.innerHTML = '<div class="empty">尚未收藏任何桌布。按下桌布右上角的心形圖示，便可收藏至「我的空間」。<br><button class="btn" type="button" data-filter="all">查看全部桌布</button></div>';
       } else {
         grid.innerHTML = '<div class="empty">此分類目前尚無桌布。<button class="btn" type="button" data-filter="all">查看全部</button></div>';
       }
