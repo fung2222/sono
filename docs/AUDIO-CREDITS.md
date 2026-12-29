@@ -2,9 +2,9 @@
 
 Prepared: 2026-12-29
 
-All six tracks are local, loop-ready Ogg Opus assets. Each was trimmed, given a short wraparound crossfade, loudness-normalized for ambience, and encoded at 64 kbps stereo / 48 kHz. Every output is checked to remain below 1 MB and verified as Opus by ffprobe.
+All six playable soundscapes are project-prepared, loop-ready Ogg Opus assets built from the source recordings listed below. They are not represented as untouched source recordings. Each output was trimmed, given a short wraparound crossfade, loudness-normalized for ambience, and encoded at 64 kbps stereo / 48 kHz. Every output is checked to remain below 1 MB and verified as Opus by ffprobe.
 
-All six source recordings are dedicated under CC0 1.0. The source and license pages are linked per track.
+The source recordings listed below are dedicated under CC0 1.0 according to their source pages. Source, author and licence details are retained per track so the provenance of each prepared soundscape remains traceable.
 
 | Scene | Source | Author | License | License URL | Source date | Local asset |
 |---|---|---|---|---|---|---|
