@@ -2,9 +2,10 @@
   'use strict';
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
-  var FAV_KEY = 'sono.favs';
+  var FAV_KEY = 'sono.favs', RECENT_KEY = 'sono.recent';
   var items = [];
   function favs(){ try { var a = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function recentIds(){ try { var a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(a) ? a.filter(function(id){ return typeof id === 'string'; }).slice(0, 10) : []; } catch (e) { return []; } }
 
   function paintTheme(){
     var pref = window.SonoTheme.pref();
@@ -18,6 +19,19 @@
     if (!its.length) { box.innerHTML = '<div class="empty" style="grid-column:1/-1">仲未收藏桌布。去「WALLPAPERS」撳心形就見到。 <a class="btn" href="wallpapers.html">睇桌布</a></div>'; return; }
     box.innerHTML = its.slice(0, 8).map(function(it){
       return '<a href="wallpapers.html?f=favs" aria-label="' + esc(it.title) + '"><img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy"></a>';
+    }).join('');
+  }
+  function paintRecent(){
+    var ids = recentIds();
+    var recent = ids.map(function(id){ return items.find(function(item){ return item.id === id; }); }).filter(Boolean);
+    var box = $('recentPreview');
+    if (!box) return;
+    if (!recent.length) {
+      box.innerHTML = '<div class="empty" style="grid-column:1/-1">你開啟過的桌布會喺呢度保留，最多 10 張。</div>';
+      return;
+    }
+    box.innerHTML = recent.map(function(it){
+      return '<a href="wallpapers.html?open=' + encodeURIComponent(it.id) + '" aria-label="再次開啟 ' + esc(it.title) + '"><img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy"></a>';
     }).join('');
   }
   function paintAudio(){
@@ -41,10 +55,12 @@
       if (signal.aborted) return;
       items = data.wallpapers;
       paintFavs();
+      paintRecent();
     }).catch(function(error){
       if (signal.aborted) return;
       $('favCount').textContent = '—';
       $('favPreview').innerHTML = '<div class="empty" style="grid-column:1/-1">內容資料載入失敗：' + esc(error.message) + '</div>';
+      if ($('recentPreview')) $('recentPreview').innerHTML = '<div class="empty" style="grid-column:1/-1">暫時未能載入最近瀏覽。</div>';
     });
     if (window.SonoAudio) paintAudio();
     listen(document,'sono:audio', paintAudio);
