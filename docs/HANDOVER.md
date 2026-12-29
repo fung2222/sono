@@ -716,3 +716,15 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - No data, media, licences, audio engine, Service Worker cache, main branch or production deployment changed. No merge/deploy.
 - Rollback: revert the test commit first, then the runtime commit.
 - Next: verify the exact final-head CI; then continue targeted keyboard/focus and dynamic accessibility-state audits. Consolidate Android/iOS, lock-screen/background audio, sleep timer and installed/offline PWA checks for final acceptance. Do not merge or deploy without explicit approval.
+
+
+## Round 55 — Favorite-filter consistency after preview changes (2026-12-29)
+
+- Found a state consistency defect: when the user removed a wallpaper from Favorites inside the preview while viewing the Favorites filter, the dialog correctly updated its button state but the underlying grid retained the now-unfavorited item after closing.
+- The preview now remains open after un-favoriting. On dialog close, the Favorites result list is recalculated, the empty state is shown when appropriate, and keyboard focus is restored to the Favorites filter chip.
+- Added Playwright regression coverage for adding a favorite, entering the Favorites filter, removing it inside the preview, keeping the preview open, closing it, verifying the empty state and checking focus restoration.
+- Runtime commit: `1b676a390673bc127daa3f1a450c1bccfb755a3b`; test commit: `6a0d013b55fe4c7889545a9897175c63efc8e649`.
+- Previous Round 54 exact-head CI passed: Run `52463627447`, SHA `b4654a56f3e0452ddf9f142d4bd6b6b22e1cba10`. Round 55 requires a fresh green CI on its final documentation HEAD.
+- No data, assets, audio, licences, Service Worker cache, main branch or production deployment changed. No merge/deploy.
+- Rollback: revert test commit first, then runtime commit.
+- Next: validate exact-head CI; continue focused state consistency and PWA/offline release checks. Final physical-device acceptance remains a separate gate. Do not merge/deploy without explicit approval.
