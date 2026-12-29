@@ -1,18 +1,18 @@
 # SONO WORLD 2.0 — Handover（2026-12-29）
 
-> **目前狀態摘要（2026-12-29 Round 66；優先於下方早期歷史紀錄）**
+> **目前狀態摘要（2026-12-29 Round 67；優先於下方早期歷史紀錄）**
 >
 > - Repo：`fung2222/sono`；工作分支：`feat/sono-world-2.1`；PR #2：Draft / Open / 未合併。
-> - 最新已核實 feature HEAD：`80926470d23a1be09efc55bad5a3fe08b01d16a5`；Round 65 exact-head CI Run `52473932237`（#389）及 PR CI Run `52473934970`（#390）均成功。
-> - PR #2：388 commits、42 changed files；正式版 `main` 基準仍為 `570374a5e5f4bc33d8723aeb92c9b83ca857353d`。未合併、未部署。
+> - Round 67 程式與測試已推送至 `feat/sono-world-2.1`；最新程式提交 `9b089766d3e073a3ba49a33488908c4d5ee5dc6c`，該提交 CI Run `52476222756`（#398）於文件更新前仍在執行；文件更新後須再核對最新 HEAD 的 CI。
+> - PR #2：Draft / Open / 未合併；正式版 `main` 基準仍為 `570374a5e5f4bc33d8723aeb92c9b83ca857353d`。未合併、未部署。
 > - 六個世界、119 張桌布、六條音軌；125 張視覺素材均由擁有人確認使用 Grok（xAI）生成，視覺素材 `license: null` 保持不變。
 > - 六條現有音軌繼續保留 CC0 來源錄音、作者及授權紀錄。可播放的 Opus 檔是經裁切、交疊淡化、音量標準化及編碼的製作版本。
 > - Round 66：已建立六個 30 秒立體聲電子合成循環預覽（程式化合成、無第三方錄音素材），僅供聲音方向評估；尚未放入 repo、未取代現有音軌、未部署。預覽壓縮包在當前對話附件，不是 repo 檔案。
-> - 循環斷續問題：目前使用隱藏 `HTMLAudioElement` 原生 `loop=true` 播放 Ogg Opus。下一步應在獨立測試分支評估 Web Audio `AudioBufferSourceNode.loop` 的 sample-buffer 循環，並保留 HTMLMediaElement / Media Session / 背景播放相容性；不可未經真機驗收就取代現有播放引擎。
+> - Round 67 已在功能分支加入 Web Audio 優先循環引擎：解碼為 `AudioBuffer` 後以 `AudioBufferSourceNode.loop=true` 循環，經 `MediaStreamAudioDestinationNode` 輸出至原有單一隱藏 `HTMLAudioElement`，盡量保留 Media Session 與媒體元素播放生命週期；不支援或解碼失敗時回退原生 HTMLAudioElement。此為待 CI 及真機驗收的功能分支實作，不能視為已證實所有手機都無縫或可鎖屏播放。
 > - 音效合成不等於自動無縫循環；需同時確保循環波形接縫、編碼延遲及播放引擎循環方式。
 > - SW cache：`sono-world-v13`。繁體中文規範及人工校對要求不變。
 > - Android/iOS 真機鎖屏、背景播放、音訊焦點及正式部署後離線驗收仍未完成。
-> - 下一位 AI：先讀本摘要、Round 65–66、`docs/SONO-WORLD-2.1-IMPLEMENTATION-PLAN.md`、`docs/PHYSICAL-DEVICE-ACCEPTANCE.md`；保留現有來源錄音版本，先確認合成聲景方向及 gapless POC，再決定是否整合。
+> - 下一位 AI：先讀本摘要、Round 65–67、`docs/SONO-WORLD-2.1-IMPLEMENTATION-PLAN.md`、`docs/PHYSICAL-DEVICE-ACCEPTANCE.md`；先核對最新 exact-head CI，再檢查 Web Audio 引擎、fallback 及手機媒體工作階段；保留六條來源錄音及其授權紀錄。
 >
 
 ## 0. 初始重設計記錄（歷史背景；非目前程式狀態）
@@ -899,3 +899,18 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - No source recording, source URL, author, CC0 field, existing audio binary, application code, data manifest, SW cache, main branch or production deployment was changed in this round.
 - Exact-head CI for Round 65 documentation changes passed: push Run `52473932237` (#389) and PR Run `52473934970` (#390), both on `80926470d23a1be09efc55bad5a3fe08b01d16a5`.
 - PR #2 remains Draft/Open/unmerged. Do not merge or deploy without explicit owner approval.
+
+
+### Round 67 — Web Audio buffer looping prototype and regression coverage (2026-12-29)
+- Owner authorized continuing implementation through a feature-branch push, with physical-device testing deferred until the work is ready. Keep PR #2 Draft; do not merge or deploy.
+- Rechecked Round 66 exact-head CI: Run 52475471772 (#392) completed successfully on SHA f4063e1e6971b6849865d6aba766d6f60e61325e. JavaScript syntax, Traditional Chinese copy scan, Playwright installation/Chromium and browser smoke all passed.
+- Updated `js/audio.js` to prefer a Web Audio playback path when supported: fetch the selected local Opus file, decode it to an AudioBuffer, loop it using AudioBufferSourceNode.loop=true, route it through a MediaStreamAudioDestinationNode, and use the existing single hidden HTMLAudioElement as the stream sink. The media element remains the output surface for volume/fades and Media Session integration.
+- Added a compatibility fallback to the original HTMLAudioElement file playback when Web Audio, MediaStream destination output, buffer decoding or stream playback is unavailable. This fallback preserves broad compatibility but retains the possibility of native media-element loop boundary gaps.
+- Preserved existing public controls and state behavior: play/pause/resume, one active scene, scene-switch fade, stop/fade cancellation tokens, volume persistence, recent playback, sleep timer and deadline reconciliation, Media Session metadata/actions, and single audio element. Pausing suspends the AudioContext; resuming attempts to resume it before playing the stream.
+- Exposed engine and loop diagnostics in the audio snapshot (`engine`, `gaplessLoop`) and the active track URL in `audio.dataset.trackSrc`, because stream-backed media elements do not expose the decoded file through `currentSrc`.
+- Updated Playwright assertions to use the explicit track metadata and added a test for Web Audio loop mode versus HTML media fallback. Existing stale-request, stop/fade, sleep timer, SPA persistence, offline playback and Media Session tests remain in the suite.
+- Commits: audio engine `f3d5d3e55addb35c9388428fbedef50222e453c0`; initial loop/fallback regression test `b41c557673f1d9610cd4a42c757006a266f932cb`; track-metadata assertion updates `9b089766d3e073a3ba49a33488908c4d5ee5dc6c`.
+- Exact-head CI for SHA `9b089766d3e073a3ba49a33488908c4d5ee5dc6c` started as Run `52476222756` (#398); it was still in progress when this record was prepared. Recheck the final docs commit's exact-head run before declaring automated acceptance.
+- No audio binary, audio manifest, source attribution, CC0 metadata, world/wallpaper data, visual assets, Service Worker cache version, `main`, or production deployment was changed in this round.
+- Known acceptance limitation: Chromium automation cannot establish Android/iOS lock-screen playback, media notification behavior, headset controls, audio focus recovery, background suspension, or audible gaplessness on physical hardware. The Web Audio path is only used when runtime support and decode succeed; the HTMLMediaElement fallback is not guaranteed gapless. Owner must test both modes/engines as reported by `SonoAudio.snapshot().engine`.
+- Next: wait for exact-head CI; review any failures without weakening existing assertions; consider procedural electronic alternatives only as a clearly labelled optional mode after owner sound review; then push the completed branch for the owner's consolidated physical-device checklist. No merge/deploy.
