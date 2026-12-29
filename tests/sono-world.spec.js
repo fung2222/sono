@@ -281,7 +281,7 @@ test('daily wallpaper pick is stable for a date and changes the following day', 
 
   const href = await page.locator('#dailyPick a').getAttribute('href');
   await page.locator('#dailyPick a').click();
-  await expect(page).toHaveURL(/wallpapers\\.html\\?open=/);
+  await expect(page).toHaveURL(/wallpapers\.html\?open=/);
   await expect(page.locator('#lb')).toBeVisible();
   expect(await page.locator('#lbTitle').textContent()).toBeTruthy();
   expect(href).toContain('open=');
