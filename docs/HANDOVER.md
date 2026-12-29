@@ -1,8 +1,8 @@
 # SONO WORLD 2.0 — Handover（2026-12-29）
 
-> **目前狀態摘要（2026-12-29 Round 38；優先於下方早期歷史紀錄）**
+> **目前狀態摘要（2026-12-29 Round 41；優先於下方早期歷史紀錄）**
 >
-> - 目前工作分支：`feat/sono-world-2.1`；Round 37 最新已驗證程式碼基準：`73e4bad909d3cf41afb84b650c8587a6af66e139`；Round 38–40 文檔、文案及無障礙更新；Round 39 CI 已通過，Round 40 CI 尚待確認。
+> - 目前工作分支：`feat/sono-world-2.1`；Round 40 最新完成版本：`76af37f5dc20224bc425f1cd73f447f23369dad3`，CI Run `52452717346` 已通過。Round 41 增加沉浸世界對話框鍵盤焦點限制、返回觸發按鈕的焦點恢復及螢幕閱讀器描述；最新文件／測試提交為 `7c86946c3ee659579b97e2fe9c2c538652b502af`，CI 尚待確認。
 > - 正式版 `main` 保持 `570374a5e5f4bc33d8723aeb92c9b83ca857353d`；尚未合併、尚未部署。不得自行合併或發布。
 > - 現行架構：五個主要頁面共用 SPA router；單一持續存在的 `HTMLAudioElement` 播放器；六條本地 Ogg Opus 環境聲；Media Session；睡眠計時與頁面恢復檢查。
 > - 現行資料不變量：6 個世界、119 筆桌布、6 條音軌；桌布及世界來源資料未能核實的欄位維持 `null`；六條音軌採 CC0 1.0。
@@ -603,3 +603,16 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Round 40 exact-head CI remains pending. Round 39 success must not be presented as validation of Round 40.
 - Rollback: revert Round 40 commits in reverse order; keep Round 38/39 changes.
 - Next: validate exact final HEAD CI and review any failures. Then continue checking dialog focus behavior, dynamic aria state and reduced-motion/keyboard operation before final consolidated Android/iOS and deployed PWA acceptance. Do not merge/deploy without explicit owner approval.
+
+
+### 2026-12-29 — Round 41: immersive dialog keyboard accessibility
+- Round 40 final source HEAD `76af37f5dc20224bc425f1cd73f447f23369dad3` CI Run `52452717346` completed successfully. Round 40 added safer audio error/status copy, explicit play/pause/stop accessible names, Playwright assertions and router copy-lint coverage.
+- A focused keyboard audit found that the immersive-world overlay had `role="dialog"` and initial focus placement, but did not contain Tab / Shift+Tab navigation. Keyboard focus could leave the modal while it remained open.
+- Added a focus trap around enabled buttons, inputs, selects, links and explicit tabindex targets inside the immersive stage. Tab from the last control wraps to the first; Shift+Tab from the first wraps to the last. Escape still closes the stage, and close restores focus to the world card that opened it.
+- Added `aria-describedby="stageHint"` so assistive technology receives the current scene instruction / playback status with the dialog. Existing dynamic `aria-label` continues to identify the selected world.
+- Added Playwright regression coverage for initial focus, reverse/forward wrap, Escape close, hidden dialog state and focus restoration.
+- Commits: `7dfb493382973ad9c10244386af0674be2b4e73d` (focus trap), `0fe7308afa952349f48b1e29bf03e6f416a15ac3` (keyboard test), `7c86946c3ee659579b97e2fe9c2c538652b502af` (dialog description).
+- Automated CI for the final Round 41 source/test/docs head is pending; require a green run on the exact latest SHA. The intermediate focus-trap-only run was cancelled by the subsequent test commit and is not a failure or pass.
+- No audio engine, routing, data records, media, Service Worker cache, production main or live deployment changed. Main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; no merge/deploy.
+- Rollback: revert `7c86946`, then `0fe7308`, then `7dfb493` in reverse chronological order. This removes only the Round 41 accessibility changes and test.
+- Next: verify exact-head CI; if green, continue checking focus restoration on route changes, accessible live status announcements, and reduced-motion behavior. Keep Android/iOS and deployed-PWA/offline checks for the final consolidated acceptance. Do not merge/deploy without explicit owner approval.
