@@ -686,3 +686,16 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Rollback in reverse order: revert test commit `7f9297d`, then code commit `c1bf2f7`.
 - No production main changes, merge or deployment. No changes to audio, data, media assets, licences or Service Worker/cache. Main baseline remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
 - Next AI: continue from branch `feat/sono-world-2.1` at the latest HEAD. Look for concrete keyboard/accessibility regressions, not duplicate audits. Android/iOS installed-PWA, offline, background audio, lock-screen and sleep-timer checks remain final acceptance items. Do not merge/deploy without explicit owner approval.
+
+
+
+## Round 53 — Immersive keyboard shortcuts respect focused controls (2026-12-29)
+
+- Confirmed the exact previous HEAD `9770ad87f58743d0860a10e8ad1f12eec4217b6a` passed CI Run `52461543197` (browser-smoke success).
+- Fixed a keyboard interaction conflict in the immersive-world dialog: Left/Right arrow shortcuts now change scenes only when focus is outside buttons, inputs, selects, textareas and editable content. This prevents scene navigation from hijacking native select controls such as the sleep timer.
+- Space-key handling now also explicitly excludes textareas.
+- Added Playwright regression coverage proving ArrowRight on the sleep selector and ArrowLeft on the play button preserve focus and do not change the active scene.
+- Runtime commit: `d4d3688377d83b57d08f9239bf7fea152496496e`; regression test commit: `f5b8ab4bea56841f860caf645644fe25fb0c088f`.
+- Exact-head CI is required for these commits and the documentation update; do not infer success from the previous green run.
+- Rollback in reverse order: revert `f5b8ab4` (test), then `d4d3688` (keyboard guard). No content data, assets, audio files, licence metadata, Service Worker cache, production main or deployment changed.
+- Next: verify final-head CI, then continue only with reproducible keyboard/focus/state defects. Physical Android/iOS, lock-screen, background timer and installed/offline PWA checks remain consolidated final acceptance gates. Do not merge/deploy without explicit owner approval.
