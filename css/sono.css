@@ -127,7 +127,7 @@ main{padding-top:var(--head-h)}
 .hero-eyebrow{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:rgba(243,246,251,.9);margin:0 0 18px;text-shadow:0 1px 10px rgba(0,0,0,.55)}
 .hero-title{display:flex;flex-direction:column;align-items:stretch;width:max-content;max-width:calc(100vw - 40px);margin:0 auto 16px;font-family:var(--serif);font-weight:400;font-size:clamp(54px,12vw,100px);letter-spacing:.2em;line-height:.98;text-align:center;text-shadow:0 2px 26px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.45)}
 .hero-title-main{display:block;white-space:nowrap}
-.hero-title-sub{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:.55em;letter-spacing:0;line-height:1.2;white-space:nowrap}
+.hero-title-sub{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:.4em;letter-spacing:0;line-height:1.2;white-space:nowrap}
 .hero-sub{font-size:clamp(14px,2.6vw,17px);letter-spacing:.07em;color:rgba(243,246,251,.9);margin:0 auto 30px;max-width:36ch;text-shadow:0 1px 12px rgba(0,0,0,.55)}
 .hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .hero .btn{color:#f3f6fb;border-color:rgba(243,246,251,.55);background:rgba(4,9,18,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}

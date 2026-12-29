@@ -81,7 +81,7 @@ test('HOME SONO WORLD wordmark aligns on mobile and desktop', async ({ page }) =
     expect(geometry.titleVisible).toBe(true);
     expect(Math.abs(geometry.mainLeft - geometry.subLeft), 'wordmark left edges align').toBeLessThanOrEqual(1);
     expect(Math.abs(geometry.mainRight - geometry.subRight), 'wordmark right edges align').toBeLessThanOrEqual(1);
-    expect(geometry.subFont / geometry.mainFont).toBeCloseTo(0.55, 2);
+    expect(geometry.subFont / geometry.mainFont).toBeCloseTo(0.4, 2);
   }
 });
 
