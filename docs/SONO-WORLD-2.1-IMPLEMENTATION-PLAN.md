@@ -216,3 +216,11 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Current branch includes Batch A SPA router/lifecycle and Batch B native HTMLAudio/Media Session/sleep timer implementation. Six looped Opus assets and `docs/AUDIO-CREDITS.md` were generated through the dedicated FFmpeg workflow; workflow #52430531950 passed its CC0/provenance/codec/size validations. Latest generated asset commit: `9b2879a2e5a2fdc5e3ab11d40e4b4efb60b72a22`.
 - Browser run #52430531964 failed on earlier commit `7acb3bd`, because that intermediate audio manifest had one non-CC0 license label; strict content validation rejected it, which also prevented route modules from rendering their cards. The asset workflow then regenerated the six-track manifest and assets with CC0 labels and passed. Rerun browser tests against the final head before drawing conclusions; do not loosen license validation.
 - Current SW version: `sono-world-v8`. Main/live untouched. Real Android lockscreen and iOS Safari Opus decode checks still require physical devices.
+
+
+### 2026-12-29 — Round 16: final native audio verification
+- Current CC0-only manifest and six generated Opus tracks passed the fresh browser suite: GitHub Actions #52430874057, **23/23 passed**. https://github.com/fung2222/sono/actions/runs/52430874057
+- Chromium actually played `ocean-dream.opus`; tests confirmed one persistent HTMLAudio element, volume default 0.7, Media Session metadata/playback state when available, audio object/state continuity across SPA routes and Back/Forward, and sleep deadline persistence. All six audio files returned HTTP 200 and were under 1 MB; CC0 metadata validation passed.
+- The earlier failed run #52430531964 used the stale pre-generation manifest with Public Domain labels; it is superseded by the successful current-head run. Do not weaken CC0 validation.
+- SW v8, syntax checks and repeated route lifecycle tests pass. Main/live untouched.
+- Remaining physical gates: Android lockscreen playback and pause/resume after 3 minutes, iOS Safari Ogg Opus decode (Safari/iOS 18.4+), and deployed HTTPS offline behavior. Next: P1 wallpaper search, recent list max 10, deterministic daily pick.
