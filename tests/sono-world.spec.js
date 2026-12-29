@@ -294,3 +294,33 @@ test('daily wallpaper pick is stable for a date and changes the following day', 
   expect(await page.locator('#lbTitle').textContent()).toBeTruthy();
   expect(href).toContain('open=');
 });
+
+test('sleep timer persists an absolute deadline and fades to stop after expiry', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-29T12:00:00Z') });
+  await page.goto('ambience.html', { waitUntil: 'networkidle' });
+  await page.locator('.amb-card[data-scene="ocean-dream"]').click();
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+
+  const before = await page.evaluate(() => {
+    window.SonoAudio.setSleep(0.001);
+    return {
+      endAt: window.SonoAudio.snapshot().sleepEndAt,
+      stored: Number(localStorage.getItem('sono.sleep.endAt'))
+    };
+  });
+  expect(before.endAt).toBeGreaterThan(0);
+  expect(before.stored).toBe(before.endAt);
+
+  await page.clock.fastForward(60);
+  await page.clock.fastForward(30000);
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('stopped');
+  const after = await page.evaluate(() => ({
+    endAt: window.SonoAudio.snapshot().sleepEndAt,
+    stored: localStorage.getItem('sono.sleep.endAt'),
+    source: window.SonoAudio.element.getAttribute('src')
+  }));
+  expect(after.endAt).toBe(0);
+  expect(after.stored).toBeNull();
+  expect(after.source).toBeNull();
+});
+
