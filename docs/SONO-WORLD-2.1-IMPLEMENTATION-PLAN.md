@@ -889,3 +889,12 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - Main SHA `f4c65f9db5dc63bcf0f98aae281855014bb9cab6`: browser smoke Run #439 passed **55 tests**; syntax and Traditional Chinese copy checks passed.
 - GitHub Pages build/deploy Run #872 succeeded for the same SHA.
 - A Node.js 20 deprecation notice was emitted by upstream GitHub Actions; no test failure resulted.
+
+
+### 2026-12-29 — CI runtime maintenance follow-up
+- Rechecked the outstanding main verification from the previous pass: browser workflow Run #441 and GitHub Pages deployment Run #874 both completed successfully on SHA `af10b4fc522fb16c3b1366ae6a1b108d3a0a8854`.
+- The prior Node.js 20 deprecation notice came from the JavaScript runtime used by older GitHub Actions, not from the application's explicit Node.js 20 test environment.
+- Upgraded the browser workflow actions to `actions/checkout@v7.0.1` and `actions/setup-node@v7.2.0`. Their official tagged action manifests both declare Node.js 24 runtimes. Kept `node-version: 20` unchanged for project syntax checks and Playwright installation.
+- Workflow change commit: `4d3d313f5bf3ad5bf7d62a3b9b10e73ebe56e45d`; handover synchronization commit: `0285246230314976d2da4d06c509ea9f493bff59`.
+- Exact-head browser CI and Pages deployment for the final documentation-synchronized SHA must be checked before this pass is marked fully verified. Do not infer success from the earlier workflow-only run.
+- Scope remains maintenance-only: no app code, content, media, licensing, playback logic or Service Worker cache change. The sound redesign is still deferred.
