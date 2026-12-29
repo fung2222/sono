@@ -239,3 +239,11 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Corrected wallpaper metadata copy to 119 and bumped SW cache to `sono-world-v9`.
 - GitHub Actions #52431755550: **27/27 passed**. Tests cover all six actual Opus playback paths, CC0/size/provenance, SPA audio continuity, repeated route lifecycle, search, recent playback, daily pick, sleep timer fade, and 20 responsive/theme direct-route cases. https://github.com/fung2222/sono/actions/runs/52431755550
 - Main/live untouched. Physical Android lockscreen, iOS Safari Ogg Opus, and deployed HTTPS offline acceptance remain mandatory release gates.
+
+
+### 2026-12-29 — Rounds 17–18: P1-4 and sleep-timer verification
+- P1-4 implemented: wallpaper search by title/category; deterministic date-hash daily recommendation; recent *audio playback* history stored locally in `sono.recentPlayback`, deduplicated and capped at 10, surfaced in MY SPACE and selectable again through AMBIENCE. Removed the out-of-scope recent-wallpaper-history tracking. Wallpaper collection remains exactly 119 items.
+- Added automated tests for title/category search, stable daily pick and next-day change, actual Chromium decoding/playback of all six Opus files, recent-scene persistence/reselection, and sleep timer deadline persistence plus 30-second fade-to-stop.
+- Browser CI #52431755550 passed **27/27**: https://github.com/fung2222/sono/actions/runs/52431755550. The only later change was wording clarification in commit `b4bd35fc83df2e1344a8feecf0e9edd84a64a228`; current-head rerun pending.
+- Reviewed all six Wikimedia Commons source pages: each identifies CC0 1.0. Credits and provenance remain in `docs/AUDIO-CREDITS.md`.
+- SW cache v9. Main/live unchanged. Physical Android lockscreen, iOS Safari Opus, and deployed HTTPS offline checks remain mandatory before merge/deploy.
