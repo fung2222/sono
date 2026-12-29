@@ -10,6 +10,7 @@
   };
 
   var busy = false;
+  var pendingNavigation = null;
   var activeUrl = new URL(location.href);
   function routeFor(url) {
     var name = url.pathname.endsWith('/') ? 'index.html' : (url.pathname.split('/').filter(Boolean).pop() || 'index.html');
@@ -52,7 +53,11 @@
     options = options || {};
     var url = new URL(targetUrl, location.href);
     var route = routeFor(url);
-    if (!route || busy) return false;
+    if (!route) return false;
+    if (busy) {
+      pendingNavigation = { url: url.href, options: options };
+      return false;
+    }
     if (url.pathname === activeUrl.pathname && url.search === activeUrl.search) return true;
 
     busy = true;
@@ -101,6 +106,11 @@
       return false;
     } finally {
       busy = false;
+      if (pendingNavigation) {
+        var queued = pendingNavigation;
+        pendingNavigation = null;
+        Promise.resolve().then(function () { navigate(queued.url, queued.options); });
+      }
     }
   }
 
@@ -110,7 +120,7 @@
     if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
     var url;
     try { url = new URL(link.href, location.href); } catch (e) { return; }
-    if (url.origin !== location.origin || !routeFor(url) || busy) return;
+    if (url.origin !== location.origin || !routeFor(url)) return;
     if (url.pathname === location.pathname && url.search === location.search) return;
     event.preventDefault();
     navigate(url, { push: true });
