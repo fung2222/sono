@@ -35,8 +35,17 @@
     document.querySelectorAll('input[name="themePref"]').forEach(function(r){
       listen(r,'change', function(){ if (r.checked) window.SonoTheme.set(r.value); });
     });
-    fetch('data/wallpapers.json', { cache: 'no-cache', signal: controller.signal }).then(function(r){ return r.json(); }).then(function(d){ items = d || []; paintFavs(); }).catch(function(){});
-    paintFavs();
+    var signal = controller.signal;
+    $('favPreview').innerHTML = '<div class="empty" style="grid-column:1/-1">載入收藏中…</div>';
+    window.SonoContent.load().then(function(data){
+      if (signal.aborted) return;
+      items = data.wallpapers;
+      paintFavs();
+    }).catch(function(error){
+      if (signal.aborted) return;
+      $('favCount').textContent = '—';
+      $('favPreview').innerHTML = '<div class="empty" style="grid-column:1/-1">內容資料載入失敗：' + esc(error.message) + '</div>';
+    });
     if (window.SonoAudio) paintAudio();
     listen(document,'sono:audio', paintAudio);
     var v = $('setVol');
