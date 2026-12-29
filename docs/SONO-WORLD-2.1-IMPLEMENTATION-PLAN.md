@@ -907,3 +907,12 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - Audio workflow code update: `25b1e63818ef363acd5b3ecf6f196a7fbe22ab91`; handover sync: `184f516594df5ee69ab30a95738e23e9ee59353b`.
 - Exact final-head CI and Pages checks must be confirmed after this plan update. No product code, content, audio assets, licensing metadata or cache version was changed.
 - Next: verify the final documentation-synchronized main SHA's browser CI and Pages deployment, then continue only when a concrete issue is identified. Owner remains responsible for real-device playback acceptance; sound design remains deferred.
+
+
+### 2026-12-29 — Final CI confirmation and PWA audit
+- Final main SHA `88d42c2d194184eb4879e8d3a452c6797b29fda7`: browser CI Run #447 passed **55/55**; matching Pages deployment succeeded (run IDs recorded in HANDOVER).
+- Both active workflows now use Node 24-compatible GitHub Actions; project test runtime remains Node 20.
+- Read-only manifest/SW audit passed: consistent `./` PWA scope/start URL/ID, standalone portrait display, icon references, and cache `sono-world-v14` precache coverage.
+- Reconfirmed 6 unique CC0 Opus audio records with complete licensing metadata and 119 wallpaper records with unique IDs.
+- No actionable defect found. No application or media changes made; do not modify sound design or add features without a concrete requirement.
+- Next: pause speculative optimization and resume only for a specific defect, requested improvement, or owner-provided real-device feedback.

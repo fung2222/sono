@@ -998,3 +998,14 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Audio-preparation workflow update commit: `25b1e63818ef363acd5b3ecf6f196a7fbe22ab91`.
 - Exact-head browser CI Run ID `52485263422` and Pages deployment Run ID `52485260647` were triggered for this final workflow-only commit; check their completion before final acceptance. No application source, media, data, licensing, playback behavior or Service Worker cache changed.
 - Next: verify the latest main CI and Pages deployment; keep sound redesign deferred pending owner preference and physical-device feedback.
+
+
+### 2026-12-29 — Final CI confirmation and PWA maintenance audit
+- Confirmed the final documentation-synchronized main SHA `88d42c2d194184eb4879e8d3a452c6797b29fda7`: browser CI Run #447 (ID `52485345312`) completed successfully; logs explicitly report **55 passed (42.0s)**. JavaScript syntax, Traditional Chinese copy marker scan (20 files), Playwright/Chromium setup and all action post-steps also passed.
+- GitHub Pages deployment Run (ID `52485343830`) for the exact same SHA completed successfully.
+- Repository-wide workflow inventory contains two active workflow files only. Both use Node 24-compatible actions: checkout v7.0.1; browser workflow also uses setup-node v7.2.0. The application's test runtime remains Node.js 20 by design.
+- Read-only PWA audit: `manifest.webmanifest` has consistent `./` start URL, scope and ID, standalone display, portrait orientation, and existing 192/512 icons. `sw.js` currently uses cache `sono-world-v14` and precaches the primary pages, CSS/JS, JSON data, six Opus tracks, manifest and app icons.
+- Content audit reconfirmed 6 audio records with unique IDs and complete CC0 1.0/license URL/Opus/loop metadata; 119 wallpaper records have unique IDs. Existing asset-reference and local-link checks from the prior pass remain the recorded basis for path integrity.
+- No concrete product defect was found in this read-only pass. No app code, content, images, audio, licence metadata, playback logic or cache version was changed.
+- Live-site HTML retrieval through the available web preview was unavailable; deployment success is confirmed by the exact-head GitHub Pages workflow, not by claiming an independent browser inspection.
+- Next: avoid speculative changes. Continue with a targeted defect/maintenance review only when there is a concrete reason; physical-device playback and sound-quality acceptance remain with the owner. Sound redesign remains deferred.
