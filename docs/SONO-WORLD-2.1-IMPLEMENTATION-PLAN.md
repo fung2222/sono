@@ -924,3 +924,10 @@ The immersive-world overlay's Left/Right scene shortcuts now ignore events origi
 - The delayed activation policy is intentional; do not force immediate activation with `skipWaiting()`/ `clients.claim()` without a designed update UX and regression coverage.
 - No concrete issue found; no app code or assets changed.
 - Next: wait for real-device acceptance or a reproducible defect; add a regression test before any targeted fix.
+
+
+### 2026-12-29 — Brand identity alignment
+- Owner-approved direction: Icon A (minimal ringed planet) and homepage title layout 1 (larger SONO with WORLD beneath and visually aligned).
+- Implemented a shared SVG brand mark for favicon, page-header mark and PWA manifest; changed homepage hero title to two lines and bumped SW cache to `sono-world-v15` with the SVG in precache.
+- Updated PWA automated assertions for the vector manifest icon. Legacy PNG assets remain for compatibility; matching Apple touch PNG and separately packaged Android TWA/Play listing icon remain outside this change and must not be reported as updated.
+- Next: verify exact-head CI and Pages deployment, then owner checks title proportions and installed icon on a physical device.

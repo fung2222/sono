@@ -54,7 +54,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   border-bottom:1px solid var(--line);
 }
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand-mark{width:30px;height:30px;border-radius:9px;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-family:var(--serif);font-size:17px;line-height:1}
+.brand-mark{width:30px;height:30px;border-radius:9px;object-fit:cover;display:block;flex:0 0 auto}
 .brand-word{font-size:12px;letter-spacing:.32em;white-space:nowrap;color:var(--fg)}
 .top-nav{display:none;align-items:center;gap:clamp(12px,2.2vw,28px)}
 .top-nav a{position:relative;font-size:11px;letter-spacing:.22em;color:var(--mut);padding:10px 0;transition:color .25s}
@@ -125,7 +125,7 @@ main{padding-top:var(--head-h)}
 .hero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;z-index:-1;background:linear-gradient(180deg,transparent,var(--bg))}
 .hero-inner{position:relative;max-width:900px;padding:clamp(70px,12vw,120px) clamp(20px,5vw,40px);text-align:center;color:#f3f6fb}
 .hero-eyebrow{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:rgba(243,246,251,.9);margin:0 0 18px;text-shadow:0 1px 10px rgba(0,0,0,.55)}
-.hero-title{font-family:var(--serif);font-weight:400;font-size:clamp(38px,10vw,86px);letter-spacing:.2em;line-height:1.05;margin:0 0 16px;text-indent:.2em;text-shadow:0 2px 26px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.45)}
+.hero-title{display:flex;flex-direction:column;align-items:stretch;width:max-content;max-width:100%;margin:0 auto 16px;font-family:var(--serif);font-weight:400;font-size:clamp(54px,12vw,100px);letter-spacing:.2em;line-height:.98;text-align:center;text-shadow:0 2px 26px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.45)}\n.hero-title-main{display:block;white-space:nowrap;text-indent:.2em}\n.hero-title-sub{display:block;font-size:.55em;letter-spacing:.43em;line-height:1.2;text-align:justify;text-align-last:justify;padding-left:.43em;white-space:nowrap}
 .hero-sub{font-size:clamp(14px,2.6vw,17px);letter-spacing:.07em;color:rgba(243,246,251,.9);margin:0 auto 30px;max-width:36ch;text-shadow:0 1px 12px rgba(0,0,0,.55)}
 .hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .hero .btn{color:#f3f6fb;border-color:rgba(243,246,251,.55);background:rgba(4,9,18,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}

@@ -2,7 +2,7 @@
 
 ## Current status
 - SONO WORLD 2.1 has been merged into `main` (release commit `8030007aaae76eac6f47694d50b7b95bbdfba81a`).
-- Release source includes Service Worker cache `sono-world-v14`.
+- Release source includes Service Worker cache `sono-world-v15`.
 - Owner reports real-device use is currently satisfactory. No outstanding device blocker has been reported.
 - Sound character differs from the owner's expectation. Defer sound redesign; this is a creative/content decision for a later iteration, not a release blocker. The owner may create replacement soundtracks with Suno or another tool. Before importing any track, verify the exact plan/track terms for commercial use, redistribution, attribution, ownership and generated-content rights. Do not assume all plans grant identical rights.
 
@@ -27,3 +27,10 @@
 
 ## Release / maintenance rule
 Do not hold routine app maintenance hostage to subjective audio redesign. Fix reproducible functional defects directly, run the relevant automated checks, update `docs/HANDOVER.md` and this file, then push. Avoid unnecessary manual approval gates.
+
+
+## Brand update acceptance (2026-12-29)
+- [ ] Confirm favicon and PWA install icon display the new ringed-planet Icon A.
+- [ ] Confirm homepage hero reads SONO on the first line and WORLD beneath, with both lines visually aligned, at mobile and desktop widths.
+- [ ] Confirm normal Service Worker update reaches cache `sono-world-v15` without interrupting an active session.
+- [ ] Apple touch icon and separately packaged Android launcher/Play icon are not updated by the website-only SVG change; do not mark cross-platform icon unification complete until matching raster assets are packaged and tested.

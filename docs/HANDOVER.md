@@ -1018,3 +1018,12 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Verified the update policy is intentionally conservative: a waiting worker does not replace the active worker while an existing controlled page remains open; the new worker activates after the old client closes. This avoids forcing a reload during an active session/audio playback. Do not add `skipWaiting()` or `clients.claim()` without a separately designed user-facing update flow and regression tests.
 - No actionable defect found in this source/test review. No product code, manifest, Service Worker, cache version, content or media changed.
 - Next: no speculative PWA changes. Await owner real-device acceptance; if a concrete install/update/offline issue is reported, reproduce it first and add a focused regression test before changing implementation.
+
+
+### 2026-12-29 — Brand identity alignment (Icon A + hero title layout 1)
+- Owner selected App Icon concept A (minimal ringed planet) and homepage title layout 1 (larger SONO; WORLD on a second line aligned to the same visual width).
+- Added a shared vector brand mark at `assets/sono-icon.svg`; updated favicon and header mark across all six HTML routes, and switched the PWA manifest to the same SVG icon.
+- Updated the homepage hero title to two semantic text lines (SONO / WORLD), with WORLD sized and spaced as a subtitle aligned to the SONO title block.
+- Bumped Service Worker cache to `sono-world-v15` and precached the new SVG asset.
+- Legacy PNG icon files and Apple touch icon remain for compatibility; iOS home-screen artwork still needs a matching raster export. The separately packaged Android Play/TWA launcher icon is not stored in this website repository and is not changed by this commit.
+- Pending exact-head browser CI and Pages deployment, plus physical-device review. No audio, content, data or playback logic changed.

@@ -1,5 +1,5 @@
 /* SONO WORLD service worker — versioned cache, safe updates, offline fallback */
-const VERSION = 'sono-world-v14';
+const VERSION = 'sono-world-v15';
 const PRECACHE = [
   './', 'index.html', 'worlds.html', 'ambience.html', 'wallpapers.html', 'my-space.html', '404.html',
   'css/sono.css',
@@ -8,7 +8,7 @@ const PRECACHE = [
   'assets/audio/ocean-dream.opus', 'assets/audio/forest-sanctuary.opus',
   'assets/audio/aurora-night.opus', 'assets/audio/cosmic-silence.opus',
   'assets/audio/rainy-retreat.opus', 'assets/audio/dreamscape.opus',
-  'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
+  'manifest.webmanifest', 'assets/sono-icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {

@@ -889,21 +889,12 @@ test('PWA manifest, primary-page metadata and icon dimensions are consistent', a
     expect(html, route).toMatch(/<meta name="viewport"/);
     expect(html, route).toMatch(/<link rel="manifest" href="manifest\.webmanifest"/);
     expect(html, route).toMatch(/<meta name="theme-color"/);
-    expect(html, route).toMatch(/<link rel="icon" type="image\/png" sizes="192x192" href="icon-192\.png"/);
+    expect(html, route).toMatch(/<link rel="icon" type="image\/svg\+xml" href="assets\/sono-icon\.svg"/);
     expect(html, route).toMatch(/<link rel="apple-touch-icon" href="apple-touch-icon\.png"/);
     expect(html, route).toMatch(/<link rel="stylesheet" href="css\/sono\.css"/);
   }
 
-  for (const [path, expected] of [['icon-192.png', 192], ['icon-512.png', 512]]) {
-    const response = await request.get(path);
-    expect(response.ok(), path).toBeTruthy();
-    expect(response.headers()['content-type']).toContain('image/png');
-    const bytes = await response.body();
-    expect(bytes.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-    expect(bytes.readUInt32BE(16), path + ' width').toBe(expected);
-    expect(bytes.readUInt32BE(20), path + ' height').toBe(expected);
-  }
-
+  const vectorIcon = await request.get('assets/sono-icon.svg');\n  expect(vectorIcon.ok()).toBeTruthy();\n  expect(vectorIcon.headers()['content-type']).toContain('image/svg+xml');\n  expect(vectorIcon.text()).toContain('<svg');\n
   const appleIcon = await request.get('apple-touch-icon.png');
   expect(appleIcon.ok()).toBeTruthy();
   const appleBytes = await appleIcon.body();
