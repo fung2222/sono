@@ -5,7 +5,7 @@
     ['waterfall', '瀑布'], ['aurora', '極光'], ['space', '星空'], ['dreamscape', '夢境'], ['desert', '沙漠'], ['nature', '自然']
   ];
   var items = [], filter = 'all', list = [], cur = -1, searchQuery = '';
-  var FAV_KEY = 'sono.favs', RECENT_KEY = 'sono.recent';
+  var FAV_KEY = 'sono.favs';
   var grid = document.getElementById('wpGrid'), chips = document.getElementById('chips'), lb = document.getElementById('lb');
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
@@ -15,15 +15,6 @@
     try { var a = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
   }
   function saveFavs(a){ try { localStorage.setItem(FAV_KEY, JSON.stringify(a)); } catch (e) {} }
-  function recentIds(){
-    try { var a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(a) ? a.filter(function(id){ return typeof id === 'string'; }).slice(0, 10) : []; }
-    catch (e) { return []; }
-  }
-  function recordRecent(id){
-    var a = recentIds().filter(function(value){ return value !== id; });
-    a.unshift(id);
-    try { localStorage.setItem(RECENT_KEY, JSON.stringify(a.slice(0, 10))); } catch (e) {}
-  }
   function updateQueryUrl(){
     if (!history.replaceState) return;
     var params = new URLSearchParams(location.search);
@@ -114,7 +105,7 @@
   function openLb(id){
     var i = list.findIndex(function(x){ return x.id === id; });
     if (i < 0) return;
-    cur = i; recordRecent(id); paintLb();
+    cur = i; paintLb();
     if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
     $('lbClose').focus();
   }
