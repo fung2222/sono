@@ -144,7 +144,9 @@
     if (remaining <= 0) {
       sleepTimer = setTimeout(function () {
         sleepTimer = null;
+        var token = ++playToken;
         fadeTo(0, 30000).then(function () {
+          if (token !== playToken) return;
           stopSourceNow();
           clearSleep();
           emit();
@@ -168,6 +170,10 @@
         clearSleep();
       }
     } catch (e) { clearSleep(false); }
+  }
+
+  function clearExpiredSleep() {
+    if (sleepEndAt && sleepEndAt <= Date.now()) clearSleep();
   }
 
   function setSleep(minutes) {
@@ -218,6 +224,7 @@
 
   function play(sceneId) {
     if (!sceneId) return Promise.resolve(false);
+    clearExpiredSleep();
     var token = ++playToken;
     lastError = '';
     return manifestPromise.then(function (data) {
@@ -276,6 +283,7 @@
 
   function pause() {
     if (state !== 'playing' && state !== 'loading') return;
+    clearExpiredSleep();
     playToken++;
     cancelFade();
     try { audio.pause(); } catch (e) {}
