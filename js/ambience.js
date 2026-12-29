@@ -39,6 +39,7 @@
     document.querySelectorAll('.amb-card').forEach(function(b){
       b.setAttribute('aria-pressed', (selScene === b.getAttribute('data-scene')) ? 'true' : 'false');
     });
+    var mode = $('pMode'); if (mode) mode.value = snap.audioMode || window.SonoAudio.getMode();
     var sel = $('pSleep'); if (sel) sel.value = String(snap.sleepMs || 0);
     var c = $('pCount'); if (c) c.textContent = snap.sleepRemaining > 0 ? ('睡眠計時 ' + fmtLeft(snap.sleepRemaining)) : '';
   }
@@ -81,6 +82,7 @@
     listen($('pStop'),'click', function(){ window.SonoAudio.stop(); paint(); });
     listen($('pVol'),'input', function(e){ window.SonoAudio.setVolume(Number(e.target.value) / 100); });
     listen($('pSleep'),'change', function(e){ window.SonoAudio.setSleep(Number(e.target.value)); paint(); });
+    listen($('pMode'),'change', function(e){ window.SonoAudio.setMode(e.target.value); paint(); });
     listen(document,'sono:audio', function(e){ paint(e.detail); });
     var volEl = $('pVol'); if (volEl) volEl.value = String(Math.round(window.SonoAudio.getVolume() * 100));
     return function(){ controller.abort(); };
