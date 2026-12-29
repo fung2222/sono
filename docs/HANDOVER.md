@@ -361,3 +361,9 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 ### 2026-12-29 — Round 22: physical-test preview prerequisite
 - Clarified `docs/PHYSICAL-DEVICE-ACCEPTANCE.md`: current production Pages URL still serves `main` and must not be used to claim 2.1 physical acceptance. A separate HTTPS preview origin for `feat/sono-world-2.1` is required first.
 - No Pages source setting, production URL, main branch, or deployment was changed. Do not change the Pages source branch or overwrite production merely to obtain a test URL. The isolated preview mechanism needs an explicit, controlled setup before Android/iOS testing.
+
+
+### 2026-12-29 — Round 23: final current-head CI confirmation
+- Latest branch-head run #52434222975 completed successfully: **28/28 passed** after the preview-prerequisite documentation update. https://github.com/fung2222/sono/actions/runs/52434222975
+- No application code changed after the prior 28/28 run; this confirms the committed handover/checklist state is consistent with the passing suite.
+- Branch remains `feat/sono-world-2.1`; `main` remains at baseline SHA `570374a5e5f4bc33d8723aeb92c9b83ca857353d`. No merge or deployment.
