@@ -745,3 +745,15 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 
 ### Round 56 CI scheduling note
 - The workflow triggered by the first documentation update may target the preceding docs commit rather than the final implementation-plan commit. A fresh exact-HEAD run is required; do not treat cancelled intermediate runs or a run for an earlier SHA as acceptance evidence.
+
+
+## Round 57 — PWA cache version migration (2026-12-29)
+
+- PWA release audit found that precached runtime scripts had changed in recent rounds while the Service Worker cache name remained `sono-world-v12`. Reusing the same cache namespace weakens version isolation during worker installation and activation.
+- Bumped the application cache namespace to `sono-world-v13`. The existing activation cleanup removes older `sono-world-*` caches after the new worker activates.
+- Updated offline PWA tests to expect v13 and seed a v12 legacy cache before first navigation; the test now verifies v12 is removed while v13 contains the app routes, runtime content and all six Opus tracks, then verifies offline navigation and playback.
+- Runtime commit: `ab898b1ad7903adb9109fdc52e971771aa31978d`; regression test commit: `1e8722b6a73fb22bc466052de98c709ff494c1fc`.
+- Exact final-head CI is pending. Require syntax, Traditional Chinese copy scan and complete browser smoke/offline matrix to pass on the final docs HEAD.
+- No content data, media assets, audio engine, licences, main branch or production deployment changed. Main baseline remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`. No merge/deploy.
+- Rollback in reverse order: revert the test commit, then the Service Worker cache-version commit. If this branch is eventually released, keep v13; do not roll the deployed cache namespace backward without a deliberate migration plan.
+- Next: inspect update/offline edge cases and release metadata; consolidate Android/iOS installed-PWA, offline, background audio, lock-screen and sleep-timer checks for final acceptance. Do not merge or deploy without explicit owner approval.
