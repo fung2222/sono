@@ -9,6 +9,7 @@ module.exports = defineConfig({
     browserName: 'chromium',
     headless: true,
     ignoreHTTPSErrors: true,
+    serviceWorkers: 'block',
     trace: 'retain-on-failure'
   },
   webServer: {
