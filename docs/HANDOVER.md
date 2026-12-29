@@ -263,3 +263,13 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Test commit: c363c5f63744d414636aadd23b9d825929168dcd. CI result pending; do not claim this expanded matrix passes until run completion.
 - No product runtime, assets, or data changed. Main/live untouched.
 - Next: resolve this CI run; then begin Batch A route lifecycle and persistent shell work.
+
+
+### 2026-12-29 — Rounds 7–9: route lifecycle, SPA shell, and continuity acceptance
+- Refactored all five page scripts (`home`, `worlds`, `ambience`, `wallpapers`, `my-space`) to expose `window.SonoRoutes[route].mount()` and return an `AbortController`-backed disposer. Route-scoped document/window listeners are aborted on unmount; home carousel interval is cleared; worlds stage overflow/fullscreen is restored without stopping the shared audio engine.
+- Added `js/router.js` as a persistent History API shell. It fetches target HTML, swaps only `#main`, updates title/description and active nav, dynamically loads the route module, supports legacy `.html` direct entry, query/hash navigation, and Back/Forward. It loads `js/audio.js` once on first in-app navigation so the same `SonoAudio` engine remains alive across all five pages.
+- Added SPA acceptance test: enter from root `/`, navigate HOME → AMBIENCE, start a world, navigate WALLPAPERS → MY SPACE, verify same `window` marker and identical `SonoAudio` object/state/scene, then exercise Back and Forward.
+- Added workflow concurrency to cancel superseded push runs and reduce redundant CI work.
+- A first SPA test attempt had an over-escaped URL regex (21 passed, SPA assertion failed at the URL matcher); corrected the test expression. Final CI run #52427418803 completed successfully: **22 passed**. Run URL: https://github.com/fung2222/sono/actions/runs/52427418803.
+- Latest verified test commit at time of this log: `72b4fc2a8e0880fceac6f700775d468b61ee0eb5`. No wallpaper/world records, audio assets, main branch, or live deployment changed.
+- Remaining: repeated route-mount/dispose stress checks; implement recorded CC0/self-created loops, native HTMLAudio + Media Session, schema/content loader, search/recent/daily recommendation, and cross-page sleep timer. Physical Android lockscreen and iOS codec checks remain mandatory later.
