@@ -89,9 +89,12 @@
     if (history.replaceState) history.replaceState(null, '', '#' + worlds[idx].id);
   }
 
-  document.addEventListener('DOMContentLoaded', function(){
+  var controller = null;
+  function listen(target, type, handler){ target.addEventListener(type, handler, { signal: controller.signal }); }
+  function mount(){
+    controller = new AbortController();
     if (!grid || !stage) return;
-    fetch('data/worlds.json', { cache: 'no-cache' }).then(function(r){
+    fetch('data/worlds.json', { cache: 'no-cache', signal: controller.signal }).then(function(r){
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function(list){
@@ -105,16 +108,16 @@
       grid.innerHTML = '<p class="empty">未能載入世界資料。<button class="btn" type="button" onclick="location.reload()">重試</button></p>';
     });
 
-    grid.addEventListener('click', function(ev){
+    listen(grid,'click', function(ev){
       var b = ev.target.closest ? ev.target.closest('[data-scene]') : null;
       if (b) open(b.getAttribute('data-scene'));
     });
 
-    $('stageBack').addEventListener('click', close);
-    $('stageNext').addEventListener('click', function(){ step(1); });
-    $('stagePrev').addEventListener('click', function(){ step(-1); });
-    $('stageStop').addEventListener('click', function(){ window.SonoAudio.stop(); paintAudioButton(); });
-    $('stagePlay').addEventListener('click', function(){
+    listen($('stageBack'),'click', close);
+    listen($('stageNext'),'click', function(){ step(1); });
+    listen($('stagePrev'),'click', function(){ step(-1); });
+    listen($('stageStop'),'click', function(){ window.SonoAudio.stop(); paintAudioButton(); });
+    listen($('stagePlay'),'click', function(){
       var w = current(); if (!w) return;
       var sn = window.SonoAudio.snapshot();
       if (sn.scene === w.id && sn.state === 'playing') window.SonoAudio.pause();
@@ -122,14 +125,14 @@
       else window.SonoAudio.play(w.id);
       paintAudioButton();
     });
-    $('stageVol').addEventListener('input', function(e){ window.SonoAudio.setVolume(Number(e.target.value) / 100); });
-    $('stageSleep').addEventListener('change', function(e){ window.SonoAudio.setSleep(Number(e.target.value)); applySleepUI(); });
-    $('stageFs').addEventListener('click', function(){
+    listen($('stageVol'),'input', function(e){ window.SonoAudio.setVolume(Number(e.target.value) / 100); });
+    listen($('stageSleep'),'change', function(e){ window.SonoAudio.setSleep(Number(e.target.value)); applySleepUI(); });
+    listen($('stageFs'),'click', function(){
       if (document.fullscreenElement) { document.exitFullscreen && document.exitFullscreen(); }
       else if (stage.requestFullscreen) { stage.requestFullscreen().catch(function(){}); }
       else { this.hidden = true; }
     });
-    document.addEventListener('keydown', function(e){
+    listen(document,'keydown', function(e){
       if (stage.hidden) return;
       if (e.key === 'Escape') { close(); }
       else if (e.key === 'ArrowRight') { step(1); }
@@ -144,19 +147,32 @@
         }
       }
     });
-    document.addEventListener('sono:audio', function(){
+    listen(document,'sono:audio', function(){
       if (stage.hidden) return;
       paintAudioButton(); applySleepUI();
     });
-    window.addEventListener('hashchange', function(){
+    listen(window,'hashchange', function(){
       var id = location.hash.slice(1);
       if (!id) { if (!stage.hidden) close(); }
       else if (!stage.hidden || worlds.some(function(w){ return w.id === id; })) open(id, false);
     });
   });
 
-  window.addEventListener('DOMContentLoaded', function(){
+
     var vol = document.getElementById('stageVol');
     if (vol && window.SonoAudio) vol.value = String(Math.round(window.SonoAudio.getVolume() * 100));
-  });
+    return function(){
+      controller.abort();
+      stage.hidden = true;
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
+    };
+  }
+  window.SonoRoutes = window.SonoRoutes || {};
+  window.SonoRoutes.worlds = { mount: mount };
+  if (!window.SonoRouter || !window.SonoRouter.isNavigating) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
+    else mount();
+  }
 })();
