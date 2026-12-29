@@ -91,7 +91,7 @@
     if (synthBufferCache[sceneId]) return synthBufferCache[sceneId];
 
     var duration = 20;
-    var sampleRate = 22050;
+    var sampleRate = 16000;
     var length = duration * sampleRate;
     var buffer = audioContext.createBuffer(2, length, sampleRate);
     var seed = 2166136261;
@@ -108,12 +108,12 @@
     }
 
     var recipes = {
-      'ocean-dream': { pads: [55, 82.4, 110, 164.8], lfo: 2, texture: 34, textureLow: 45, textureHigh: 850, chimes: false },
-      'forest-sanctuary': { pads: [110, 146.8, 196, 293.7], lfo: 3, texture: 42, textureLow: 180, textureHigh: 3200, chimes: true },
-      'aurora-night': { pads: [110, 164.8, 220, 329.6], lfo: 1, texture: 26, textureLow: 260, textureHigh: 2400, chimes: false },
-      'cosmic-silence': { pads: [41.2, 55, 82.4, 110], lfo: 1, texture: 20, textureLow: 35, textureHigh: 520, chimes: false },
-      'rainy-retreat': { pads: [49, 73.4, 98], lfo: 4, texture: 52, textureLow: 120, textureHigh: 4200, chimes: false },
-      'dreamscape': { pads: [130.8, 164.8, 196, 261.6], lfo: 2, texture: 24, textureLow: 320, textureHigh: 2600, chimes: true }
+      'ocean-dream': { pads: [55, 82.4, 110, 164.8], lfo: 2, texture: 24, textureLow: 45, textureHigh: 850, chimes: false },
+      'forest-sanctuary': { pads: [110, 146.8, 196, 293.7], lfo: 3, texture: 26, textureLow: 180, textureHigh: 3200, chimes: true },
+      'aurora-night': { pads: [110, 164.8, 220, 329.6], lfo: 1, texture: 18, textureLow: 260, textureHigh: 2400, chimes: false },
+      'cosmic-silence': { pads: [41.2, 55, 82.4, 110], lfo: 1, texture: 16, textureLow: 35, textureHigh: 520, chimes: false },
+      'rainy-retreat': { pads: [49, 73.4, 98], lfo: 4, texture: 30, textureLow: 120, textureHigh: 4200, chimes: false },
+      'dreamscape': { pads: [130.8, 164.8, 196, 261.6], lfo: 2, texture: 18, textureLow: 320, textureHigh: 2600, chimes: true }
     };
     var recipe = recipes[sceneId] || recipes['ocean-dream'];
     var tones = [];
