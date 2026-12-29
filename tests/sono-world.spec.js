@@ -301,6 +301,31 @@ test('audio controls expose clear accessible labels and safe playback status', a
   await expect(page.locator('#stagePlay')).toHaveAttribute('aria-label', '播放環境聲');
 });
 
+test('SPA navigation moves focus to the destination heading, including browser history', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('index.html', { waitUntil: 'networkidle' });
+  await page.locator('.top-nav a[href="worlds.html"]').click();
+  await expect(page).toHaveURL(/worlds\.html$/);
+  await expect(page.locator('#main h1')).toBeFocused();
+
+  await page.goBack();
+  await expect(page).toHaveURL(/index\.html$/);
+  await expect(page.locator('#main h1')).toBeFocused();
+});
+
+test('reduced-motion preference disables smooth scrolling and long transitions', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('index.html', { waitUntil: 'networkidle' });
+  const motion = await page.evaluate(() => ({
+    scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+    heroTransition: getComputedStyle(document.querySelector('.hero-slide')).transitionDuration,
+    worldImageTransition: getComputedStyle(document.querySelector('.world-card img')).transitionDuration
+  }));
+  expect(motion.scrollBehavior).toBe('auto');
+  expect(motion.heroTransition.split(',').every(value => parseFloat(value) <= 0.01)).toBe(true);
+  expect(motion.worldImageTransition.split(',').every(value => parseFloat(value) <= 0.01)).toBe(true);
+});
+
 test('immersive world dialog traps keyboard focus and restores the opener', async ({ page }) => {
   await page.goto('worlds.html', { waitUntil: 'networkidle' });
   const opener = page.locator('#worldsGrid .wcard').first();
