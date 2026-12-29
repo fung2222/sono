@@ -73,11 +73,12 @@ test('SPA navigation preserves the document and playing audio across routes and 
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('requestfailed', request => failedRequests.push(request.url()));
 
-  await page.goto('index.html', { waitUntil: 'networkidle' });
+  await page.goto('/', { waitUntil: 'networkidle' });
   await page.evaluate(() => { window.__sonoDocumentMarker = 'same-document'; });
 
   await page.locator('.top-nav a[href="ambience.html"]').click();
   await expect(page).toHaveURL(/ambience\\.html$/);
+  await expect(page.locator('.top-nav a[aria-current="page"]')).toHaveText('AMBIENCE');
   await expect(page.locator('.amb-card').first()).toBeVisible();
   await page.locator('.amb-card').first().click();
   await expect.poll(() => page.evaluate(() => window.SonoAudio && window.SonoAudio.snapshot().state)).toBe('playing');
