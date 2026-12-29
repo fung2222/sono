@@ -15,6 +15,7 @@ module.exports = defineConfig({
     command: 'openssl req -x509 -newkey rsa:2048 -keyout tests/dev-key.pem -out tests/dev-cert.pem -days 1 -nodes -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" && node tests/https-server.js',
     url: 'https://localhost:4173/index.html',
     reuseExistingServer: !process.env.CI,
-    timeout: 15000
+    ignoreHTTPSErrors: true,
+    timeout: 30000
   }
 });
