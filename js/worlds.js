@@ -106,7 +106,7 @@
       }
     }).catch(function(error){
       if (signal.aborted) return;
-      grid.innerHTML = '<p class="empty">內容資料載入失敗：' + esc(error.message) + '<button class="btn" type="button" onclick="location.reload()">重試</button></p>';
+      grid.innerHTML = '<p class="empty">內容載入失敗，請重新載入頁面。' + '<button class="btn" type="button" onclick="location.reload()">重試</button></p>';
     });
 
     listen(grid,'click', function(ev){
