@@ -548,3 +548,26 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - A fresh workflow on the corrected exact HEAD is required. Do not claim acceptance until all browser tests pass.
 - No production code, audio assets, content data, licence metadata, Service Worker cache, main branch or deployment changed. No merge/deploy.
 - Next: verify exact-head CI; then resume the five-round audit only after green CI. Keep Android/iOS, lock-screen, background timer and installed/offline PWA checks for consolidated final acceptance.
+
+## Accessibility continuation — Rounds 48–51 (2026-12-29)
+
+### Round 48: Ambience scene selection regression
+- Added a browser test for initial selection, scene switching, playback state and Stop behavior.
+- CI exposed an incorrect test assumption: the first available scene is selected on initial load, even while playback is stopped. This was a test expectation issue, not an application defect.
+
+### Round 49: Initial player control label
+- Updated the initial player button accessible label to「播放環境聲」so the control is descriptive before the first audio state update.
+
+### Round 50: Primary-page accessibility structure audit
+- Audited all five primary HTML pages: document language, viewport metadata, skip link, main landmark and single H1.
+- No structural defect found; no production markup change was necessary.
+
+### Round 51: Corrected initial-state assertion and expanded keyboard coverage
+- Corrected the ambience test to expect Ocean selected and playback stopped on initial load, then verify Ocean playback, Forest selection and Stop state.
+- Expanded skip-link keyboard regression coverage from the home page to all five primary pages.
+
+- Commits: R48 test 59f06fc; R49 label 6e6c274; R51 tests 83cb39f. R50 was audit-only.
+- Exact-head CI Run 52460714188 passed on 83cb39f960ca7196ec03fdb765fc14e5e45425d7: 44 browser tests passed; JavaScript syntax and Traditional Chinese copy marker scan passed (20 files).
+- No audio engine, data, media assets, licences, Service Worker cache, production main or deployment changed. Main remains 570374a5e5f4bc33d8723aeb92c9b83ca857353d.
+- Rollback in reverse order: revert 83cb39f (tests), 6e6c274 (initial accessible label), then 59f06fc (scene-state test). R50 has no code change to roll back.
+- Next: review remaining keyboard interaction and accessible status behavior only where a concrete defect or test gap exists. Consolidate installed PWA, offline, background audio, lock-screen and sleep-timer checks for final physical-device acceptance. No merge/deploy without explicit owner approval.
