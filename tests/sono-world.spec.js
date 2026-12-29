@@ -515,13 +515,9 @@ test('Service Worker update waits for an existing controlled client to close', a
     status: 200,
     contentType: 'application/javascript',
     headers: { 'Cache-Control': 'no-cache' },
-    body: `
-      const VERSION = '${' + 'workerVersion' + '}';
-      self.addEventListener('install', event => event.waitUntil(Promise.resolve()));
-      self.addEventListener('message', event => {
-        if (event.data === 'version' && event.ports[0]) event.ports[0].postMessage(VERSION);
-      });
-    `.replace("const VERSION = '${workerVersion}';", "const VERSION = '" + workerVersion + "';")
+    body: "const VERSION = '" + workerVersion + "';\\n" +
+      "self.addEventListener('install', event => event.waitUntil(Promise.resolve()));\\n" +
+      "self.addEventListener('message', event => { if (event.data === 'version' && event.ports[0]) event.ports[0].postMessage(VERSION); });"
   }));
 
   await page.goto('/sw-lifecycle/client.html', { waitUntil: 'domcontentloaded' });
