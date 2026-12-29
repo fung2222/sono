@@ -39,7 +39,7 @@ docs/HANDOVER.md             交接文件（架構、資產清單、測試證據
 
 ## 環境聲
 
-目前使用 **6 條本地 Ogg Opus 音檔**，由 `HTMLAudioElement` 播放，並非透過 Web Audio 即時合成。音檔放喺 `assets/audio/`，播放資料及來源記錄放喺 `data/audio.json`。
+目前使用 **6 條本地 Ogg Opus 音檔**，由 `HTMLAudioElement` 播放，並非透過 Web Audio 即時合成。音檔存放於 `assets/audio/`，播放資料及來源記錄放喺 `data/audio.json`。
 
 - 六條音檔均以 CC0 1.0 Universal 標示；每筆 metadata 記錄來源頁、作者、授權連結、編碼及長度。
 - `js/content.js` 會檢查六個世界、119 張桌布、六條音訊的數量、ID、必要 metadata、Opus codec、CC0 授權及世界／音軌配對。
