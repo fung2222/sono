@@ -1,14 +1,15 @@
 # SONO WORLD 2.0 — Handover（2026-12-29）
 
-> **目前狀態摘要（2026-12-29 Round 41；優先於下方早期歷史紀錄）**
+> **目前狀態摘要（2026-12-29 Round 42；優先於下方早期歷史紀錄）**
 >
-> - 目前工作分支：`feat/sono-world-2.1`；Round 40 最新完成版本：`76af37f5dc20224bc425f1cd73f447f23369dad3`，CI Run `52452717346` 已通過。Round 41 增加沉浸世界對話框鍵盤焦點限制、返回觸發按鈕的焦點恢復及螢幕閱讀器描述；最新文件／測試提交為 `7c86946c3ee659579b97e2fe9c2c538652b502af`，CI 尚待確認。
+> - 目前工作分支：`feat/sono-world-2.1`。Round 41 最終提交 `ce18d6ad56533f036211cfe2b14058b882853392` 的 CI Run `52453145670` 已完整通過（JavaScript 語法、繁體中文檢查、Chromium、Playwright browser-smoke）。
+> - Round 42 已加入全站減少動態效果支援，以及 SPA 導航後將焦點移至目的頁主標題／指定錨點；相關 Playwright 測試已加入。Round 42 最終文件提交及 CI 狀態請以最新分支 HEAD 和 Actions 為準。
 > - 正式版 `main` 保持 `570374a5e5f4bc33d8723aeb92c9b83ca857353d`；尚未合併、尚未部署。不得自行合併或發布。
 > - 現行架構：五個主要頁面共用 SPA router；單一持續存在的 `HTMLAudioElement` 播放器；六條本地 Ogg Opus 環境聲；Media Session；睡眠計時與頁面恢復檢查。
 > - 現行資料不變量：6 個世界、119 筆桌布、6 條音軌；桌布及世界來源資料未能核實的欄位維持 `null`；六條音軌採 CC0 1.0。
-> - 現行 Service Worker cache：`sono-world-v12`。只有修改會被 SW 快取的資源時才評估是否需要 bump，並同步更新測試斷言。
+> - 現行 Service Worker cache：`sono-world-v12`。Round 42 只修改 CSS、SPA router 及測試，不涉及 SW precache；不需 bump cache。
 > - 繁體中文規範：先讀 `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md`。介面使用自然書面語，不使用粵語口語句式；自動掃描不能代替人工語意校對。
-> - Round 37 最終分支 HEAD 的 GitHub Actions：Run `52451568210`，結果 **success**。測試涵蓋 browser-smoke 工作流程；Android/iOS 真機鎖屏及背景計時仍未完成。
+> - Round 41 最終 HEAD 的 GitHub Actions：Run `52453145670`，結果 **success**。Android/iOS 真機鎖屏、背景計時及部署後離線驗收仍未完成。
 > - 下一位 AI：先讀本摘要、2.1 實施計劃、繁體中文規範，再檢查目前分支 HEAD 和 Actions。每輪更新本文件與實施計劃；不需要使用者重複已知限制。
 
 ## 0. 初始重設計記錄（歷史背景；非目前程式狀態）
@@ -616,3 +617,15 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - No audio engine, routing, data records, media, Service Worker cache, production main or live deployment changed. Main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; no merge/deploy.
 - Rollback: revert `7c86946`, then `0fe7308`, then `7dfb493` in reverse chronological order. This removes only the Round 41 accessibility changes and test.
 - Next: verify exact-head CI; if green, continue checking focus restoration on route changes, accessible live status announcements, and reduced-motion behavior. Keep Android/iOS and deployed-PWA/offline checks for the final consolidated acceptance. Do not merge/deploy without explicit owner approval.
+
+
+### 2026-12-29 — Round 42: reduced motion and SPA focus management
+- Round 41 final head `ce18d6ad56533f036211cfe2b14058b882853392` passed CI Run `52453145670`: syntax, Traditional Chinese copy lint, Chromium install and full Playwright browser-smoke all succeeded.
+- Added a global `prefers-reduced-motion: reduce` rule: disables smooth scrolling and reduces CSS animation/transition durations to 0.01ms with no repeated animation. This covers the home hero fade, image hover transforms, controls and other CSS transitions without changing the normal-motion design.
+- Updated SPA navigation to move keyboard focus to the destination page's `h1` after navigation, including browser back/forward. For non-world hash navigation, the destination anchor is focused after scrolling. Temporary `tabindex=-1` is added only when needed, and focus uses `preventScroll` where supported.
+- Added Playwright tests for destination heading focus on internal navigation and browser history, and for reduced-motion computed styles on smooth scrolling, hero transition and world image transition.
+- Commits: CSS `5511aa610068fa93784e4319c47e641f3c5645c7`; router `d05d2d2c11f2029e040917eaaea79d28ddc5a2fd`; tests `a0b563f455d6dd27182f6fe893a03814394a4e63`. Handover and plan updates follow.
+- No audio engine, data records, media assets, licences, Service Worker, cache version, production main or deployment changed. Main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
+- CI must be checked against the exact final Round 42 HEAD after documentation commits. Intermediate cancelled runs are not evidence of pass/failure.
+- Rollback: revert the test commit, then router commit, then CSS commit in reverse chronological order. Documentation updates should be reverted separately only if rolling back the round record.
+- Next: validate exact-head CI. If green, continue reviewing focus behavior for hash links and modal-to-route interactions, live status announcement verbosity, and contrast/focus visibility. Consolidate Android/iOS lock-screen, background sleep timer, PWA install/offline checks for final acceptance. Do not merge/deploy without explicit owner approval.
