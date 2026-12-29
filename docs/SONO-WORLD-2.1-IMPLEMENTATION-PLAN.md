@@ -174,3 +174,9 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Coverage is limited to direct route loads, responsive navigation visibility, theme application, uncaught page errors, and 6/119 data invariants. It is not evidence for SPA or audio requirements.
 - No product runtime/data/assets changed. Main and live remain untouched.
 - Next: Batch A lifecycle/router/player host, with explicit cleanup and automated continuity/back-forward tests.
+
+
+### 2026-12-29 — Round 6: browser acceptance hardening
+- Expanded the 20 direct-entry viewport/theme checks to wait for network idle and assert zero page errors, console errors, failed requests, same-origin HTTP failures, and horizontal overflow.
+- Test-only commit: c363c5f63744d414636aadd23b9d825929168dcd. CI pending.
+- No product code/data/assets changed. Next: verify CI then Batch A.
