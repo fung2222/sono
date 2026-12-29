@@ -1,6 +1,21 @@
 (function(){
   'use strict';
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+  function dateKey(date){
+    var d = date || new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function indexForDate(key, length){
+    if (!length) return 0;
+    var p = String(key).split('-').map(Number);
+    var day = Math.floor(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000);
+    return ((day * 37 + 17) % length + length) % length;
+  }
+  function categoryName(id){
+    var names = { ocean:'海洋', forest:'森林', mountain:'山巒', waterfall:'瀑布', aurora:'極光', space:'星空', dreamscape:'夢境', desert:'沙漠', nature:'自然' };
+    return names[id] || id;
+  }
+  window.SonoDailyPick = { indexForDate: indexForDate, dateKey: dateKey };
   var SLIDES = [
     'assets/wallpapers/w009.jpg', 'assets/wallpapers/w043.jpg', 'assets/wallpapers/w077.jpg',
     'assets/wallpapers/w084.jpg', 'assets/wallpapers/w079.jpg'
