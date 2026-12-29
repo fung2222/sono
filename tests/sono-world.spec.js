@@ -22,7 +22,7 @@ for (const [route, label] of routes) {
         });
         page.on('requestfailed', request => failedRequests.push(request.url()));
         page.on('response', response => {
-          if (response.url().startsWith('http://localhost:4173/') && response.status() >= 400) {
+          if (response.url().startsWith('http://127.0.0.1:4173/') && response.status() >= 400) {
             badResponses.push(response.status() + ' ' + response.url());
           }
         });
