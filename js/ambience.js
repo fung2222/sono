@@ -31,7 +31,7 @@
     } else {
       $('pvCn').textContent = '揀一個世界'; $('pvEn').textContent = 'SELECT A WORLD';
     }
-    $('pStatus').textContent = playing ? ('播放中 · ' + (w ? w.cn : '')) : (paused ? '已暫停' : (w ? '已揀選 · ' + w.cn + '（未播放）' : '未播放'));
+    $('pStatus').textContent = snap.error ? ('音訊錯誤 · ' + snap.error) : (playing ? ('播放中 · ' + (w ? w.cn : '')) : (paused ? '已暫停' : (w ? '已揀選 · ' + w.cn + '（未播放）' : '未播放')));
     $('pPlay').innerHTML = playing ? iconPause() : iconPlay();
     $('pPlay').setAttribute('aria-label', playing ? '暫停' : '播放');
     $('pStop').innerHTML = iconStop();
