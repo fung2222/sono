@@ -988,3 +988,13 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Exact-head browser CI Run #? and Pages deployment Run #? were queued at the time of this entry; check both against the final documentation-updated main SHA before declaring this maintenance round complete.
 - No application source, data, visual/audio assets, audio metadata, Service Worker cache version, or product behavior changed.
 - Next: verify browser CI and Pages deployment for the final main SHA; if successful, retain this Node 24 action-runtime setup and continue only with concrete defects or maintenance findings. Real-device sound acceptance remains the owner's task; sound redesign remains deferred.
+
+
+### 2026-12-29 — Complete GitHub Actions runtime cleanup
+- Verified the first Node 24 action-runtime upgrade on SHA `1fcf2161abb74fb8d8cca238de69f47e6ab10094`: browser CI Run #? (ID `52485015936`) succeeded, including all 55 Playwright tests; JavaScript syntax, Traditional Chinese copy checks, Playwright/Chromium installation and action post-steps all passed. Pages deployment Run #? (ID `52485014243`) also succeeded.
+- A repository-wide workflow inventory found a second workflow, `.github/workflows/prepare-audio-assets.yml`, still using `actions/checkout@v4`. Although it is limited to audio-preparation pushes on the feature branch, it could still emit the legacy Node 20 action-runtime warning when used.
+- Upgraded that workflow to `actions/checkout@v7.0.1` as well. Both active workflows now use the verified Node 24 action runtime: browser workflow uses checkout v7.0.1 and setup-node v7.2.0; audio-preparation workflow uses checkout v7.0.1.
+- The project test/runtime selection remains Node.js 20 in the browser workflow; only the GitHub Action JavaScript runtime moved to Node.js 24.
+- Audio-preparation workflow update commit: `25b1e63818ef363acd5b3ecf6f196a7fbe22ab91`.
+- Exact-head browser CI Run ID `52485263422` and Pages deployment Run ID `52485260647` were triggered for this final workflow-only commit; check their completion before final acceptance. No application source, media, data, licensing, playback behavior or Service Worker cache changed.
+- Next: verify the latest main CI and Pages deployment; keep sound redesign deferred pending owner preference and physical-device feedback.
