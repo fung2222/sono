@@ -18,6 +18,7 @@
   var fadeGain = 1;
   var fadeTimer = null;
   var fadeToken = 0;
+  var fadeResolve = null;
   var sleepTimer = null;
   var sleepTick = null;
   var sleepEndAt = 0;
@@ -82,6 +83,9 @@
     fadeToken++;
     if (fadeTimer) clearInterval(fadeTimer);
     fadeTimer = null;
+    var pending = fadeResolve;
+    fadeResolve = null;
+    if (pending) pending();
   }
 
   function fadeTo(target, durationMs) {
@@ -90,15 +94,20 @@
     var start = fadeGain;
     var began = Date.now();
     return new Promise(function (resolve) {
+      fadeResolve = resolve;
+      function finish() {
+        if (fadeResolve === resolve) fadeResolve = null;
+        resolve();
+      }
       function tick() {
-        if (token !== fadeToken) { resolve(); return; }
+        if (token !== fadeToken) { finish(); return; }
         var progress = durationMs <= 0 ? 1 : Math.min(1, (Date.now() - began) / durationMs);
         fadeGain = start + (target - start) * progress;
         audio.volume = Math.max(0, Math.min(1, volume * fadeGain));
         if (progress >= 1) {
           if (fadeTimer) clearInterval(fadeTimer);
           fadeTimer = null;
-          resolve();
+          finish();
         }
       }
       tick();
