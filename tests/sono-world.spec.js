@@ -99,6 +99,7 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   expect(swSource).toContain("'data/audio.json'");
   expect(swSource).toContain("'assets/audio/ocean-dream.opus'");
   expect(swSource).toContain("ignoreSearch: true");
+  expect(swSource).toContain("k.startsWith('sono-world-') && k !== VERSION");
 });
 
 
