@@ -1,0 +1,72 @@
+name: Prepare SONO WORLD audio assets
+
+on:
+  push:
+    branches: [feat/sono-world-2.1]
+    paths:
+      - 'scripts/audio-sources.json'
+      - 'scripts/prepare-audio-assets.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sono-world-audio-prep-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prepare-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Build looped Opus assets and credits
+        run: python3 scripts/prepare-audio-assets.py
+      - name: Validate asset manifest and size budget
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          records = json.loads(Path('data/audio.json').read_text(encoding='utf-8'))
+          assert len(records) == 6, len(records)
+          assert len({r['id'] for r in records}) == 6
+          for record in records:
+              path = Path(record['file'])
+              assert path.is_file(), path
+              assert path.stat().st_size < 1_000_000, (path, path.stat().st_size)
+              assert record['codec'] == 'opus'
+              assert record['loop'] is True
+              assert record['premium'] is False
+              for field in ('license', 'licenseUrl', 'source', 'author', 'addedAt'):
+                  assert record.get(field), (record['id'], field)
+          print('Validated six local Opus tracks under 1 MB each.')
+          PY
+      - name: Check JavaScript syntax
+        run: |
+          node --check sw.js
+          node --check js/router.js
+          node --check js/audio.js
+          node --check js/home.js
+          node --check js/worlds.js
+          node --check js/ambience.js
+          node --check js/wallpapers.js
+          node --check js/my-space.js
+      - name: Commit generated assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/audio data/audio.json docs/AUDIO-CREDITS.md
+          if git diff --cached --quiet; then
+            echo "No generated audio changes."
+          else
+            git commit -m "assets: add six verified looped Opus ambiences"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
