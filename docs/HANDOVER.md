@@ -240,3 +240,11 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - This is a smoke-test foundation only. It does not yet test SPA navigation continuity, AudioContext/audio-element persistence, lockscreen playback, sleep timer, or offline precache. Those tests must be added with their implementation.
 - No application runtime code, media assets, or production content data changed. Branch only; main and live deployment untouched.
 - Next: inspect and resolve the first CI result, then extend the browser harness to cover in-app route navigation and persistent playback before implementing the SPA shell.
+
+
+### 2026-12-29 — Round 5: correct responsive smoke assertions
+- Inspected failed GitHub Actions run #5 (52425789003). The 20 route/theme/viewport tests failed because the test incorrectly required both desktop .top-nav and mobile .tabbar to be visible at every viewport. The responsive CSS intentionally hides .top-nav below the desktop breakpoint and hides .tabbar on desktop; the JSON invariant test passed.
+- Corrected the test to assert mobile navigation at 390px and desktop navigation at 1280px, without changing site CSS or runtime behavior.
+- Test-only commit: 74ae83d2e16d25d9da5ee15d1159f333e627f241. New CI run is triggered by push; result must be checked before claiming the matrix passes.
+- No application source, media assets, production data, main branch, or live deployment changed.
+- Next: confirm CI result, then continue Batch A with explicit route lifecycle and persistent shared shell.
