@@ -834,7 +834,10 @@ test('Service Worker update waits for an existing controlled client to close', a
 
 test('Service Worker precaches the app and supports offline SPA/audio navigation', async ({ page, context }) => {
   const failedRequests = [];
-  await page.addInitScript(async () => {
+  // Seed the legacy cache on a same-origin page before the app registers its worker.
+  // addInitScript does not await async work, so it can race worker installation.
+  await page.goto('/tests/fixtures/client.html', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(async () => {
     const legacy = await caches.open('sono-world-v12');
     await legacy.put('/legacy-cache-marker', new Response('stale cache'));
   });
