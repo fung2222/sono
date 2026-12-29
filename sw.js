@@ -1,5 +1,5 @@
 /* SONO WORLD service worker — versioned cache, safe updates, offline fallback */
-const VERSION = 'sono-world-v6';
+const VERSION = 'sono-world-v7';
 const PRECACHE = [
   './', 'index.html', 'worlds.html', 'ambience.html', 'wallpapers.html', 'my-space.html', '404.html',
   'css/sono.css',
@@ -35,16 +35,16 @@ self.addEventListener('fetch', (event) => {
         caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {});
         return res;
       }).catch(() =>
-        caches.match(req).then((hit) => hit || caches.match('404.html').then((f) =>
+        caches.match(req).then((hit) => hit || caches.match(req, { ignoreSearch: true }).then((baseHit) => baseHit || caches.match('404.html').then((f) =>
           f ? new Response(f.body, { status: 404, statusText: 'Not Found', headers: f.headers }) : Response.error()
         ))
-      )
+      ))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(req).then((hit) => {
+    caches.match(req).then((hit) => hit || caches.match(req, { ignoreSearch: true })).then((hit) => {
       const net = fetch(req).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
