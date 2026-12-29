@@ -192,6 +192,20 @@
     });
   }
 
+  var RECENT_KEY = 'sono.recentPlayback';
+  function getRecent() {
+    try {
+      var ids = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      return Array.isArray(ids) ? ids.filter(function (id) { return typeof id === 'string' && id; }).slice(0, 10) : [];
+    } catch (e) { return []; }
+  }
+  function recordRecent(sceneId) {
+    var ids = getRecent().filter(function (id) { return id !== sceneId; });
+    ids.unshift(sceneId);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(ids.slice(0, 10))); } catch (e) {}
+    document.dispatchEvent(new CustomEvent('sono:recent', { detail: getRecent() }));
+  }
+
   var manifestPromise = window.SonoContent.load();
   manifestPromise.catch(function (error) {
     lastError = error.message;
@@ -211,6 +225,7 @@
         audio.volume = volume * fadeGain;
         return audio.play().then(function () {
           state = 'playing';
+          recordRecent(sceneId);
           emit();
           return true;
         });
@@ -231,6 +246,7 @@
         return audio.play();
       }).then(function () {
         state = 'playing';
+        recordRecent(sceneId);
         fadeGain = 0;
         emit();
         return fadeTo(1, 600).then(function () {
@@ -301,6 +317,7 @@
     getVolume: function () { return volume; },
     setSleep: setSleep,
     snapshot: snapshot,
+    getRecent: getRecent,
     scenes: ['ocean-dream', 'forest-sanctuary', 'aurora-night', 'cosmic-silence', 'rainy-retreat', 'dreamscape'],
     element: audio
   };
