@@ -273,3 +273,13 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - A first SPA test attempt had an over-escaped URL regex (21 passed, SPA assertion failed at the URL matcher); corrected the test expression. Final CI run #52427418803 completed successfully: **22 passed**. Run URL: https://github.com/fung2222/sono/actions/runs/52427418803.
 - Latest verified test commit at time of this log: `72b4fc2a8e0880fceac6f700775d468b61ee0eb5`. No wallpaper/world records, audio assets, main branch, or live deployment changed.
 - Remaining: repeated route-mount/dispose stress checks; implement recorded CC0/self-created loops, native HTMLAudio + Media Session, schema/content loader, search/recent/daily recommendation, and cross-page sleep timer. Physical Android lockscreen and iOS codec checks remain mandatory later.
+
+
+### 2026-12-29 — Rounds 10–11: repeated lifecycle stress + offline router precache
+- Added a repeated route-mount/dispose test cycling WORLDS → WALLPAPERS → AMBIENCE → MY SPACE → HOME and repeating routes. It checks the route disposer exists after each mount, a same-document marker survives all transitions, and no page errors/failed requests occur.
+- Added SPA router to Service Worker precache and bumped cache version. Follow-up audit found query-string routes also need base-document cache fallback; `sw.js` now uses `ignoreSearch: true` for cache lookup and version is `sono-world-v7`.
+- Added static acceptance checks for `js/router.js` precache, SW version and query-safe offline lookup. Added `node --check` validation for SW, router, all page route modules, audio engine and tests.
+- Final GitHub Actions run #52428340539 completed successfully: **23 passed**, including the 20 route/theme/viewport checks, content + SW invariants, same-document/audio continuity, and repeated lifecycle stress. URL: https://github.com/fung2222/sono/actions/runs/52428340539.
+- Verified syntax check and full Chromium browser matrix. This is CI/local-server evidence; actual offline PWA behavior still needs HTTPS live acceptance after deployment.
+- No production content data, wallpaper/world records, media assets, main branch or live deployment changed.
+- Next: begin Batch B. Secure six audio sources and verify each source/license/author; prepare looped Opus assets, then replace Web Audio synthesis with one persistent native HTMLAudio element and Media Session. Keep iOS Safari codec validation as a physical-device gate.
