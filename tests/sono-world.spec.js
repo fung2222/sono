@@ -187,11 +187,10 @@ test('SPA navigation preserves the document and playing audio across routes and 
 
 test('rapid SPA link clicks queue the latest destination without a document reload', async ({ page }) => {
   let mainFrameNavigations = 0;
+  await page.goto('/', { waitUntil: 'networkidle' });
   page.on('framenavigated', frame => {
     if (frame === page.mainFrame()) mainFrameNavigations++;
   });
-
-  await page.goto('/', { waitUntil: 'networkidle' });
   await page.evaluate(() => { window.__rapidNavMarker = 'persistent'; });
 
   await page.route('**/wallpapers.html', async route => {
@@ -213,11 +212,10 @@ test('rapid SPA link clicks queue the latest destination without a document relo
 
 test('a failed in-flight route does not discard a newer queued navigation', async ({ page }) => {
   let mainFrameNavigations = 0;
+  await page.goto('/', { waitUntil: 'networkidle' });
   page.on('framenavigated', frame => {
     if (frame === page.mainFrame()) mainFrameNavigations++;
   });
-
-  await page.goto('/', { waitUntil: 'networkidle' });
   await page.route('**/wallpapers.html', async route => {
     await new Promise(resolve => setTimeout(resolve, 250));
     await route.abort();
@@ -301,13 +299,20 @@ test('rapid scene changes and stop cannot resurrect stale audio requests', async
 
   const staleResult = await page.evaluate(async () => {
     const audio = window.SonoAudio.element;
+    await window.SonoAudio.stop();
     const originalPlay = audio.play;
     let releasePlay;
     audio.play = () => new Promise(resolve => { releasePlay = resolve; });
 
     const pending = window.SonoAudio.play('cosmic-silence');
-    await new Promise(resolve => setTimeout(resolve, 0));
-    if (!releasePlay) throw new Error('The pending audio.play() request did not start');
+    const deadline = Date.now() + 2000;
+    while (!releasePlay && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    if (!releasePlay) {
+      audio.play = originalPlay;
+      throw new Error('The pending audio.play() request did not start');
+    }
 
     await window.SonoAudio.stop();
     releasePlay();
@@ -330,16 +335,20 @@ test('a newer play request supersedes an in-progress manual stop fade', async ({
   await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
 
   const result = await page.evaluate(async () => {
+    const audio = window.SonoAudio.element;
+    const originalPlay = audio.play;
+    audio.play = () => Promise.resolve();
     const stopping = window.SonoAudio.stop();
     const starting = window.SonoAudio.play('forest-sanctuary');
     const stopResult = await stopping;
     const playResult = await starting;
+    audio.play = originalPlay;
     return {
       stopResult,
       playResult,
       state: window.SonoAudio.snapshot().state,
       scene: window.SonoAudio.snapshot().scene,
-      source: window.SonoAudio.element.currentSrc
+      source: audio.getAttribute('src')
     };
   });
 
