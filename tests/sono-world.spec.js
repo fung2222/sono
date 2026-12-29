@@ -62,14 +62,41 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   const wallpapersResponse = await request.get('data/wallpapers.json');
   expect(worldsResponse.ok()).toBeTruthy();
   expect(wallpapersResponse.ok()).toBeTruthy();
-  expect(await worldsResponse.json()).toHaveLength(6);
-  expect(await wallpapersResponse.json()).toHaveLength(119);
+  const worlds = await worldsResponse.json();
+  const wallpapers = await wallpapersResponse.json();
+  expect(worlds).toHaveLength(6);
+  expect(wallpapers).toHaveLength(119);
+  for (const item of [...worlds, ...wallpapers]) {
+    for (const field of ['license', 'source', 'author', 'addedAt', 'premium']) {
+      expect(item).toHaveProperty(field);
+    }
+    expect(item.premium).toBe(false);
+  }
+
+  const audioResponse = await request.get('data/audio.json');
+  expect(audioResponse.ok()).toBeTruthy();
+  const tracks = await audioResponse.json();
+  expect(tracks).toHaveLength(6);
+  for (const track of tracks) {
+    expect(track.codec).toBe('opus');
+    expect(track.loop).toBe(true);
+    expect(track.premium).toBe(false);
+    for (const field of ['license', 'licenseUrl', 'source', 'author', 'addedAt']) {
+      expect(track[field]).toBeTruthy();
+    }
+    const assetResponse = await request.get(track.file);
+    expect(assetResponse.ok()).toBeTruthy();
+    expect((await assetResponse.body()).byteLength).toBeLessThan(1000000);
+  }
 
   const swResponse = await request.get('sw.js');
   expect(swResponse.ok()).toBeTruthy();
   const swSource = await swResponse.text();
-  expect(swSource).toContain("sono-world-v7");
+  expect(swSource).toContain("sono-world-v8");
   expect(swSource).toContain("'js/router.js'");
+  expect(swSource).toContain("'js/content.js'");
+  expect(swSource).toContain("'data/audio.json'");
+  expect(swSource).toContain("'assets/audio/ocean-dream.opus'");
   expect(swSource).toContain("ignoreSearch: true");
 });
 
