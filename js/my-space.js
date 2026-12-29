@@ -36,7 +36,7 @@
     box.innerHTML = recent.map(function(it){
       return '<a class="recent-item" href="ambience.html?scene=' + encodeURIComponent(it.id) + '">' +
         '<span><strong>' + esc(it.cn) + '</strong><small>' + esc(it.title) + '</small></span>' +
-        '<span class="recent-action">再次聆聽 →</span></a>';
+        '<span class="recent-action">再次選取 →</span></a>';
     }).join('');
   }
   function paintAudio(){
@@ -77,7 +77,7 @@
       listen(v,'input', function(){ window.SonoAudio.setVolume(Number(v.value) / 100); });
     }
     listen($('resetBtn'),'click', function(){
-      if (!window.confirm('確定清除本機設定？（主題、收藏、音量、睡眠計時）')) return;
+      if (!window.confirm('確定清除本機設定？（主題、收藏、播放紀錄、音量、睡眠計時）')) return;
       try { ['sono.theme', 'sono.favs', 'sono.recentPlayback', 'sono.volume', 'sono.scene'].forEach(function(k){ localStorage.removeItem(k); }); } catch (e) {}
       if (window.SonoAudio) window.SonoAudio.stop();
       location.reload();
