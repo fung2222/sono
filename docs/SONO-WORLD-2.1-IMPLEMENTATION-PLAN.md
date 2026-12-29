@@ -471,3 +471,13 @@ No AdMob, subscription, account, social, backend, AI image generation, sound mix
 - Added the same current-state warning to this implementation plan. The original main baseline and original plan scope remain unchanged.
 - Documentation-only; no runtime, asset, data or production change. Current CI evidence is Round 37 run #52451568210; a new CI run will be triggered by these documentation commits.
 - Next: review dynamic error/accessibility strings and copy-lint coverage; then consolidate final physical Android/iOS and deployed PWA/offline acceptance. Do not merge/deploy without explicit approval.
+
+
+## Round 39 — Dynamic messages and accessibility copy
+- Reviewed Chinese strings in all five primary pages, 404, app JavaScript, three data JSON files, PWA manifest and copy lint.
+- Improved MY SPACE device wording and recent playback action; refined HOME daily recommendation sentence.
+- Replaced raw internal errors in user-visible loading/playback states with clear written Traditional Chinese and next-step guidance. No raw `error.message` interpolation remains in user-facing page modules.
+- Extended copy lint to include `manifest.webmanifest` and the reviewed device-term inconsistency. Automated markers remain a guardrail, not complete grammar certification.
+- Text/presentation-only changes. No route, data, audio behavior, asset, SW cache, main or deployment changes.
+- Round 37 baseline CI #52451568210 passed at `73e4bad`; CI for final Round 39 head remains pending.
+- Next: require green exact-head CI; then perform final Android/iOS and deployed PWA/offline acceptance. Do not merge/deploy without explicit approval.
