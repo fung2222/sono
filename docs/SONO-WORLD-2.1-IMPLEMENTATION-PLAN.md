@@ -1,0 +1,137 @@
+# SONO WORLD 2.1 — Implementation Plan & Acceptance Contract
+
+- Status: owner-authorized implementation plan, 2026-12-29
+- Baseline: main `570374a5e5f4bc33d8723aeb92c9b83ca857353d` (SONO WORLD 2.0.1; Service Worker `sono-world-v5`)
+- Scope: P0-1 to P0-3, P1-4 to P1-5, P2-6. Real-device testing is the final owner acceptance step.
+- This is the authoritative scope contract. Scope changes require explicit owner approval.
+
+## 1. Goals
+1. Preserve one audio session across the five existing sections.
+2. Replace synthetic audio with six provenance-verified recorded loops.
+3. Add lock-screen/media controls with capability detection.
+4. Add wallpaper search, recent playback, and deterministic daily recommendation.
+5. Standardize content metadata and validation.
+6. Persist the sleep timer across internal navigation and fade out over 30 seconds.
+7. Keep the site lightweight, calm, accessible, framework-free, and offline-capable.
+
+## 2. Hard constraints
+- Preserve exactly six worlds and exactly 119 curated wallpaper records. Do not add, remove, reorder, or recategorize wallpaper items.
+- Preserve HOME / WORLDS / AMBIENCE / WALLPAPERS / MY SPACE, current visual identity, serif display typography, light/dark themes, responsive layout, and no-emoji UI.
+- No framework, bundler, build step, third-party CDN, account, backend, social feature, AI image generation, mixer, focus presets, AdMob, or subscription.
+- Preserve GitHub Pages project subpath `/sono/`; keep paths relative.
+- Preserve direct access to all legacy HTML routes. Internal navigation must not reload the document.
+- Never invent audio source, author, licence, licence URL, or creation date. No audio asset may ship without verified provenance.
+- No autoplay. Playback starts only after explicit user gesture. Never overlap two audio sources.
+- Each implementation batch must be reversible and documented.
+
+## 3. Architecture
+
+### 3.1 SPA shell and compatibility routes (P0-1)
+The five existing HTML URLs remain valid entry points. Each loads the same shared bootstrap and resolves the view from pathname. Internal navigation uses History API `pushState` and `popstate`, without document reload. Back/Forward, direct URL, reload, title, active navigation, focus, and scroll restoration must work.
+
+Modules:
+- `js/router.js`: route table, in-scope link interception, pushState/popstate, route lifecycle.
+- `js/app.js`: shared bootstrap, theme, SW registration, shared shell.
+- `js/content.js`: sole permanent data loader/validator (introduced as foundation in Batch A).
+- `js/audio.js`: one persistent audio controller/state machine.
+- `js/player.js`: persistent player UI mounted once outside route content.
+- `js/media-session.js`: Media Session integration.
+- `js/sleep-timer.js`: absolute-end-time timer and fade/stop lifecycle.
+
+Expose `window.SonoAudio.snapshot()` with states `stopped`, `playing`, `paused`. Preserve scene and volume through route changes. Do not recreate the controller during route rendering. Player must not cover page content or mobile tab bar.
+
+### 3.2 Recorded audio (P0-2)
+Six loops, one per existing world:
+`ocean-dream`, `forest-sanctuary`, `aurora-night`, `cosmic-silence`, `rainy-retreat`, `dreamscape`.
+
+Use Opus only if verified in actual target-browser playback. Otherwise choose a compatible format based on evidence; `canPlayType()` alone is insufficient. Target approximately 1 MB per loop where quality allows; inspect duration, encoding, file size, audibility, and loop seam.
+
+Create `data/audio.json` with `id`, `worldId`, `title`, `title_zh`, `file`, `format`, `loop`, `license`, `source`, `author`, `addedAt`, `premium:false`.
+
+Create `docs/AUDIO-CREDITS.md` with actual source, creator/author, exact licence, licence URL, acquisition/creation date, and verification note for every track. Use CC0 1.0 or self-recorded/self-created audio only. Do not put placeholders or unverified metadata into production.
+
+On scene change, fade old source out over 400 ms, stop/detach it, then fade new source in over 600 ms. Enforce one active source. Handle rejected play promises visibly. Keep user-gesture requirement.
+
+### 3.3 Media Session (P0-3)
+Use native HTMLAudioElement for recorded loops. Feature-detect `navigator.mediaSession` and each action handler. Update metadata to the current world. Support play/pause/stop where available and clear/update stale metadata.
+
+Do not claim universal background playback. Final physical Android Chrome acceptance: start, lock screen, verify continuity, pause/resume from lock screen, and verify at least three minutes. Document iOS Safari separately.
+
+### 3.4 Wallpaper discovery (P1-4)
+- Search existing title, category, description, and tags only.
+- Recent playback stores wallpaper IDs/timestamps in localStorage, maximum 10, deduplicated and most-recent-first.
+- Daily recommendation is deterministic from local date and unchanged 119-item data; stable within a day and changes on a later day where possible. No backend and no refresh reroll.
+- Provide accessible empty/no-result states.
+
+### 3.5 Content schema and loader (P1-5)
+Add `license`, `source`, `author`, `addedAt` (ISO 8601), `premium` (false) to all records in `worlds.json`, `wallpapers.json`, and `audio.json`. Preserve existing fields and IDs. All premium flags false.
+
+Do not invent provenance. Existing owner-created/generated wallpaper assets may be described as project-created only where supported by existing records; do not claim CC0 without evidence. If provenance cannot be responsibly populated, record it as unresolved and do not represent it as externally licensed.
+
+`js/content.js` is the only permanent loader. Validate JSON shape, unique IDs, required fields, dates, premium boolean, and asset references. Missing/corrupt data must show an explicit recoverable error, never a blank page.
+
+Invariants: exactly 6 worlds, exactly 119 wallpapers, unique IDs, referenced assets exist, audio provenance verified, all premium flags false.
+
+### 3.6 Sleep timer (P2-6)
+Persist `{enabled:true,endAt:<unix-ms>,fadeOutDuration:30000}`; use absolute wall-clock end time. Recalculate on route render from `endAt-Date.now()`. At expiry, fade master volume to zero over 30 seconds, stop the source, then restore the user's selected volume for the next manual play. Clear state exactly once; prevent duplicate timers/listeners.
+
+If OS fully terminates the browser, timer execution cannot be guaranteed. On next launch detect expiry and stop playback; do not overclaim.
+
+## 4. Implementation batches and dependencies
+Do not create a temporary second content loader. The common loader is a dependency for audio metadata, so establish its stable API with the SPA foundation and complete strict schema validation in the content phase.
+
+1. **Batch A — SPA shell, router, persistent player, loader foundation.** Retain legacy entry URLs; internal route transitions without reload; one persistent audio controller/player; common loader contract; preserve all current content. Verify direct URLs, Back/Forward, theme, and 6/119 invariants.
+2. **Batch B — six verified recorded loops, credits, audio engine, Media Session.** Replace synthetic generation with native audio; crossfade 400/600 ms; add media metadata/controls; update SW precache/version.
+3. **Batch C — schema hardening, search/recent/daily, sleep timer, regression.** Finish validation/error states; implement discovery and persistent 30-second fade; run full automated acceptance and screenshot review.
+
+Each batch is a separate commit with test evidence and rollback note. If a batch cannot safely satisfy constraints, document the blocker and do not ship broken partial code.
+
+## 5. Service Worker/offline
+Bump from `sono-world-v5`. Precache all route HTML, CSS, shared JS, JSON datasets, six verified audio files, manifest, and required icons. Keep scope/offline fallback correct under `/sono/`. Verify every precache URL returns 200 before deployment; missing items must fail visibly.
+
+## 6. Automated acceptance
+Run against actual repository source and report exact tools/versions/results:
+- JSON parse/schema checks; six worlds; 119 wallpapers; unique IDs; valid references; premium false.
+- Static JS syntax checks for all changed scripts.
+- All five route entry URLs direct-load.
+- Browser tests at 390×844 and 1280×900, light and dark.
+- Zero uncaught page errors, console errors, and failed same-origin requests.
+- No horizontal overflow.
+- Worlds → wallpapers → my-space internal navigation does not reload and preserves audio state/scene/volume.
+- Back/Forward works.
+- Play/pause/stop and scene changes enforce one source; crossfade timing verified.
+- Search, recent max-10/dedupe, deterministic daily recommendation verified.
+- Sleep timer survives route navigation and fades over 30 seconds.
+- SW install/activate/cache cleanup/offline fallback verified.
+- All six audio files fetched and actually decoded/played; loop seam inspected.
+- Representative screenshots reviewed.
+
+Never report tests passed unless actually executed. Mark unsupported browser/device checks as pending physical-device acceptance.
+
+## 7. Final owner real-device acceptance
+Only after code and automated tests are complete, provide one consolidated checklist:
+1. Android Chrome lock-screen playback continuity, pause/resume, three-minute test.
+2. Navigation across all sections while audio continues.
+3. Sleep timer fade/stop after navigation.
+4. Audio quality, volume, and loop seam for all six worlds.
+5. iOS Safari if available, with platform limitations recorded.
+
+Do not ask the owner to test intermediate builds repeatedly.
+
+## 8. Git, handover, and recovery
+- Work on `feat/sono-world-2.1`; do not overwrite main during implementation.
+- One commit per batch with clear conventional commit message.
+- Update `docs/HANDOVER.md` in every implementation commit: date, batch, commit SHA, changed files, decisions, tests and exact results, limitations, rollback, next AI entry point.
+- Append a concise dated session log to this plan after every work round.
+- Open PR to main only after automated acceptance passes. Do not merge or claim live deployment until GitHub confirms and live URLs are checked.
+- Rollback baseline: `570374a5e5f4bc33d8723aeb92c9b83ca857353d`. Never force-push main.
+
+## 9. Explicitly out of scope
+No AdMob, subscription, account, social, backend, AI image generation, sound mixer, focus presets, new worlds, more wallpapers, category changes, frameworks, bundler, build step, CDN, or old games/tools.
+
+## 10. Session log
+### 2026-12-29 — Round 1: baseline and plan
+- Verified repository `fung2222/sono`, default branch `main`, and write permission.
+- Verified main HEAD `570374a5e5f4bc33d8723aeb92c9b83ca857353d`, SW `sono-world-v5`, five independent HTML documents, Web Audio synthetic audio engine, and 119 wallpaper records.
+- Authored this scope/architecture/acceptance contract. No application source, assets, production data, or live deployment changed in Round 1.
+- Next action: Batch A, then Batch B and C; one final consolidated real-device test after automated acceptance.
