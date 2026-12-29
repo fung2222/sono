@@ -36,7 +36,8 @@
     document.querySelectorAll('.top-nav a, .tabbar a').forEach(function (link) {
       var target;
       try { target = new URL(link.href, location.href); } catch (e) { return; }
-      if (target.pathname === url.pathname) link.setAttribute('aria-current', 'page');
+      var active = routeFor(url), candidate = routeFor(target);
+      if (active && candidate && active.name === candidate.name) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
   }
