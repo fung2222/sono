@@ -25,7 +25,7 @@ css/sono.css                 設計系統樣式（深色 / 淺色 token）
 js/app.js                    共用啟動、主題、Service Worker 註冊
 js/router.js                 SPA 路由、頁面生命週期與歷史導覽
 js/content.js                六個世界、119 張桌布及六條音軌的資料載入與驗證
-js/audio.js                  單一持續存在的 HTMLAudioElement 播放引擎（6 條 Opus 音檔）
+js/audio.js                  持續播放控制器；來源錄音與程序化電子合成雙模式
 js/home.js  worlds.js  ambience.js  wallpapers.js  my-space.js
 data/worlds.json             六個世界定義（名稱、圖片、文案、聲音標籤）
 data/wallpapers.json         119 筆桌布資料（id/title/category/image/description/orientation/tags）
@@ -43,9 +43,14 @@ docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md 繁體中文書面語及品牌文�
 
 ## 環境聲
 
-目前使用 **6 條本地 Ogg Opus 音檔**，由 `HTMLAudioElement` 播放。六段聲景以 `scripts/audio-sources.json` 所列的來源錄音素材製作，經裁切、循環交疊淡化、音量標準化及 Opus 編碼；並非未經處理的原始錄音，也不是由 Web Audio API 在瀏覽器即時合成。音檔存放於 `assets/audio/`，播放資料及來源記錄存放於 `data/audio.json`。
+目前提供兩種環境聲模式，可在 AMBIENCE 與 WORLDS 切換：
 
-- 六條音檔均以 CC0 1.0 Universal 標示；每筆 metadata 記錄來源頁、作者、授權連結、編碼及長度。
+- **來源錄音**：六條本地 Ogg Opus 音檔，以 `scripts/audio-sources.json` 所列來源錄音製作，經裁切、循環交疊淡化、音量標準化及 Opus 編碼；並非未經處理的原始錄音。音檔存放於 `assets/audio/`，來源與授權資料存放於 `data/audio.json`。
+- **電子合成**：由瀏覽器 Web Audio API 程式化產生場景聲音，不使用第三方錄音樣本；不是 AI 音樂模型生成，也不是六條 CC0 錄音。它是目前的實驗性聲音選項，聲音風格可在日後另行製作及替換。
+
+兩種模式均使用同一播放控制介面及媒體工作階段整合。Web Audio 可用時優先使用 AudioBuffer 循環，再經媒體元素輸出；來源錄音在不支援時可回退原生媒體播放。不同瀏覽器的背景播放與循環接縫表現仍可能不同。
+
+- 六條來源錄音均以 CC0 1.0 Universal 標示；每筆 metadata 記錄來源頁、作者、授權連結、編碼及長度。電子合成模式不使用這些錄音，也不共用其 CC0 授權聲明。
 - `js/content.js` 會檢查六個世界、119 張桌布、六條音訊的數量、ID、必要 metadata、Opus codec、CC0 授權及世界／音軌配對。
 - `sw.js` 的 precache 清單包括 `data/audio.json` 及六條 `.opus` 音檔，供離線播放。
 - 切換場景會淡出上一個聲源，避免聲音疊加；使用者手勢觸發播放，不會自動播放。
@@ -59,8 +64,8 @@ docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md 繁體中文書面語及品牌文�
 
 1. 改 CSS / JS / 圖片後 **bump `sw.js` 的 `VERSION`**（否則舊快取不會更新）。
 2. 加桌布：圖放入 `assets/wallpapers/`，`data/wallpapers.json` 加一筆（`id/title/category/image/description/orientation`），再 bump SW。
-3. 驗證：執行 `node scripts/check-chinese-copy.mjs`、JavaScript 語法檢查及 Playwright browser-smoke workflow。
-4. 只有在功能變更獲批准並完成驗收後，才合併至 `main`；`main` 更新後才會觸發 GitHub Pages 部署。
+3. 驗證：執行 `node scripts/check-chinese-copy.mjs`、JavaScript 語法檢查及 Playwright browser-smoke workflow；目前 GitHub Actions 已設定在 `main` 與 `feat/sono-world-2.1` Push 時執行，亦支援手動觸發。
+4. 經檢查後將變更推送至 `main`；GitHub Pages 會按其發布設定建置正式網站。
 
 ## 素材
 
