@@ -114,13 +114,22 @@ test('SPA navigation preserves the document and playing audio across routes and 
   await expect(page).toHaveURL(/ambience\.html$/);
   await expect(page.locator('.top-nav a[aria-current="page"]')).toHaveText('AMBIENCE');
   await expect(page.locator('.amb-card').first()).toBeVisible();
-  await page.locator('.amb-card').first().click();
+  await page.locator('.amb-card[data-scene="ocean-dream"]').click();
   await expect.poll(() => page.evaluate(() => window.SonoAudio && window.SonoAudio.snapshot().state)).toBe('playing');
 
   const initialAudio = await page.evaluate(() => {
+    window.SonoAudio.setSleep(5);
     window.__sonoAudioRef = window.SonoAudio;
-    return window.SonoAudio.snapshot();
+    return {
+      snapshot: window.SonoAudio.snapshot(),
+      playing: !window.SonoAudio.element.paused,
+      loop: window.SonoAudio.element.loop,
+      src: window.SonoAudio.element.currentSrc
+    };
   });
+  expect(initialAudio.playing).toBe(true);
+  expect(initialAudio.loop).toBe(true);
+  expect(initialAudio.src).toContain('ocean-dream.opus');
 
   await page.locator('.top-nav a[href="wallpapers.html"]').click();
   await expect(page).toHaveURL(/wallpapers\.html$/);
@@ -129,12 +138,16 @@ test('SPA navigation preserves the document and playing audio across routes and 
     marker: window.__sonoDocumentMarker,
     sameAudio: window.SonoAudio === window.__sonoAudioRef,
     state: window.SonoAudio.snapshot().state,
-    scene: window.SonoAudio.snapshot().scene
+    scene: window.SonoAudio.snapshot().scene,
+    sleepMs: window.SonoAudio.snapshot().sleepMs,
+    sleepEndAt: window.SonoAudio.snapshot().sleepEndAt
   }))).toEqual({
     marker: 'same-document',
     sameAudio: true,
-    state: initialAudio.state,
-    scene: initialAudio.scene
+    state: initialAudio.snapshot.state,
+    scene: initialAudio.snapshot.scene,
+    sleepMs: initialAudio.snapshot.sleepMs,
+    sleepEndAt: initialAudio.snapshot.sleepEndAt
   });
 
   await page.locator('.top-nav a[href="my-space.html"]').click();
@@ -152,6 +165,7 @@ test('SPA navigation preserves the document and playing audio across routes and 
   await expect(page).toHaveURL(/my-space\.html$/);
   await expect(page.locator('#favCount')).toBeVisible();
   expect(await page.evaluate(() => window.SonoAudio === window.__sonoAudioRef)).toBe(true);
+  await page.evaluate(() => window.SonoAudio.setSleep(0));
   expect(pageErrors, 'uncaught SPA navigation errors').toEqual([]);
   expect(failedRequests, 'failed SPA navigation requests').toEqual([]);
 });
