@@ -1,9 +1,9 @@
 /* SONO WORLD service worker — versioned cache, safe updates, offline fallback */
-const VERSION = 'sono-world-v5';
+const VERSION = 'sono-world-v6';
 const PRECACHE = [
   './', 'index.html', 'worlds.html', 'ambience.html', 'wallpapers.html', 'my-space.html', '404.html',
   'css/sono.css',
-  'js/app.js', 'js/audio.js', 'js/home.js', 'js/worlds.js', 'js/ambience.js', 'js/wallpapers.js', 'js/my-space.js',
+  'js/app.js', 'js/router.js', 'js/audio.js', 'js/home.js', 'js/worlds.js', 'js/ambience.js', 'js/wallpapers.js', 'js/my-space.js',
   'data/worlds.json', 'data/wallpapers.json',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
