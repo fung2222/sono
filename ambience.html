@@ -59,7 +59,7 @@
         <select id="pSleep">
           <option value="0">關</option><option value="5">5 分鐘</option><option value="15">15 分鐘</option><option value="30">30 分鐘</option><option value="60">60 分鐘</option>
         </select>
-        <span class="stage-count" id="pCount" style="color:var(--mut)" aria-live="polite"></span>
+        <span class="stage-count" id="pCount" style="color:var(--mut)" aria-live="polite" aria-atomic="true"></span>
       </div>
       <p class="p-note">切換場景時，系統會先淡出上一個聲源，再播放新的聲景，避免聲音重疊。睡眠計時結束時，音量會在 30 秒內逐漸降低。</p>
     </div>
