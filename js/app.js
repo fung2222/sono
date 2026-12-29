@@ -49,7 +49,7 @@
           btn.id = 'swUpdate';
           btn.type = 'button';
           btn.className = 'sw-update';
-          btn.textContent = '有新版本 · 撳此更新';
+          btn.textContent = '有新版本 · 按此更新';
           btn.addEventListener('click', function(){
             btn.disabled = true;
             btn.textContent = '更新中…';

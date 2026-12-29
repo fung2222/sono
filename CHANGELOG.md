@@ -5,7 +5,8 @@
 - `.btn` 有 `letter-spacing:.18em`，最後一個字後面嘅空位令文字目測偏左（實測「開始聆聽」墨水中心比按鈕中心左 1.4px）。
 - 改左右 padding 補償：`padding-left: calc(22px + .09em)`、`padding-right: calc(22px - .09em)`（總闊度不變）。
 - 加測試斷言 padding 差 ≈ 0.18em（0.15–0.25em 區間）。
-- SW → `sono-world-v20`。
+- 新版本提示文案改書面語（「按此更新」）以符合中文文案檢查。
+- SW → `sono-world-v21`。
 
 ## 2.1.3 — 修正 WORLD「W 突咗出嚟」（2026-12-29）
 

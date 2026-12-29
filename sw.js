@@ -1,5 +1,5 @@
 /* SONO WORLD service worker — versioned cache, safe updates, offline fallback */
-const VERSION = 'sono-world-v20';
+const VERSION = 'sono-world-v21';
 const PRECACHE = [
   './', 'index.html', 'worlds.html', 'ambience.html', 'wallpapers.html', 'my-space.html', '404.html',
   'css/sono.css',
