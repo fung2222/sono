@@ -337,3 +337,13 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Independently reviewed the six Wikimedia Commons source pages; all six show CC0 1.0. Detailed source/author/license/date and output details remain in `docs/AUDIO-CREDITS.md`.
 - Service Worker cache is `sono-world-v9`, covering changed HTML/JS/CSS and six local Opus tracks. Main/live remain untouched.
 - Remaining release gates: current-head CI after copy adjustment, real Android lockscreen playback/pause after 3 minutes, iOS Safari Opus decode, and HTTPS live offline behavior. Do not merge/deploy before owner device acceptance.
+
+
+
+### 2026-12-29 — Rounds 19–20: offline PWA acceptance and CI stabilization
+- Added dedicated offline PWA browser acceptance with Service Worker enabled only in that test group; other tests keep Service Workers blocked to avoid test-context interference.
+- Test origin now uses `http://127.0.0.1:4173` (Chromium treats loopback as a secure context for Service Workers). Removed the failed self-signed HTTPS test-server approach and obsolete certificate tooling. App registers the Service Worker on HTTPS and trusted loopback only.
+- Updated Service Worker cache to `sono-world-v10`; precache includes all five HTML routes, shared JS/CSS, JSON data, and six local Opus assets.
+- First offline acceptance attempt exposed a real test interaction: HOME's daily wallpaper link opened the preview dialog, which correctly intercepted the next navigation click. The test now explicitly closes the preview before navigating; no production UI workaround was added.
+- Current GitHub Actions run #52433540719 passed **28/28** (17.7s): https://github.com/github/actions/runs/52433540719 (repository run: https://github.com/fung2222/sono/actions/runs/52433540719). This includes all 20 direct route/theme/viewport cases, SPA/audio, all six Opus decode/playback checks, content invariants, search/recent/daily/sleep tests, and offline route + cached audio.
+- Main and production Pages remain untouched. Branch remains `feat/sono-world-2.1`. Physical Android lockscreen playback/pause for 3 minutes, iOS Safari Opus decode, and actual deployed HTTPS/offline acceptance remain the release gates. Do not merge/deploy until those device checks are recorded.
