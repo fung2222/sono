@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 2.1.9 — 安裝提示重設（刪 app 後再入首頁都會彈）（2026-12-29）
+
+- 原因：上次撳「安裝」時寫咗 `sono.install.dismissed` 並保留 14 日 → 刪 app 後再開唔再彈；而且 Android Chrome 有時唔會再發 `beforeinstallprompt`。
+- 改成：
+  - 新 key `sono.install.dismiss2`（7 日，只限撳「略過」）；撳「安裝」或 `appinstalled` 會清除，唔再封鎖。
+  - Android 若 4 秒內冇 `beforeinstallprompt`，照顯示手動指示：「安裝 SONO WORLD：按瀏覽器右上角選單，選『安裝應用程式』或『加到主畫面』。」＋「略過」。
+  - `shown` flag 防重複顯示。
+- 測試：更新 Android 測試（安裝後唔再寫 dismissed）＋新增「冇 beforeinstallprompt 都顯示手動指示」測試。
+- SW → `sono-world-v27`。
+
 ## 2.1.8 — 首頁六大世界卡：英文上／中文下（2026-12-29）
 
 - 首頁「六個沉浸世界」卡嘅 `.wc-title`（英文）同 `.wc-cn`（中文）係 `<span>`，CSS 冇 `display:block` → 黐埋一行。加返 `display:block`。

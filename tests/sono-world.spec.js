@@ -1254,7 +1254,7 @@ test('Android install prompt uses the deferred beforeinstallprompt event and can
   await bar.locator('.install-ok').click();
   expect(await page.evaluate(() => window.__prompted)).toBe(1);
   await expect(bar).toHaveCount(0);
-  expect(await page.evaluate(() => Number(localStorage.getItem('sono.install.dismissed')) > 0)).toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('sono.install.dismiss2'))).toBeNull();
   await context.close();
 });
 
@@ -1291,4 +1291,20 @@ test('home world cards stack the English title above the Chinese name', async ({
   expect(geometry.cnDisplay).toBe('block');
   expect(geometry.cnTop).toBeGreaterThanOrEqual(geometry.titleBottom - 0.5);
   expect(Math.abs(geometry.cnLeft - geometry.titleLeft)).toBeLessThanOrEqual(1);
+});
+
+test('Android without a beforeinstallprompt event still shows manual install instructions', async ({ browser }) => {
+  const context = await browser.newContext({
+    userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36'
+  });
+  const page = await context.newPage();
+  await page.goto('index.html', { waitUntil: 'networkidle' });
+  const bar = page.locator('#installBar');
+  await expect(bar).toBeVisible({ timeout: 9000 });
+  await expect(bar.locator('.install-msg')).toContainText('選單');
+  await expect(bar.locator('.install-ok')).toHaveCount(0);
+  await bar.locator('.install-no').click();
+  await expect(bar).toHaveCount(0);
+  expect(await page.evaluate(() => Number(localStorage.getItem('sono.install.dismiss2')) > 0)).toBe(true);
+  await context.close();
 });

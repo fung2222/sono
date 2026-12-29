@@ -44,25 +44,26 @@
   function setupInstallPrompt(){
     var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
     if (standalone) return;
-    var KEY = 'sono.install.dismissed';
+    var KEY = 'sono.install.dismiss2';
     var dismissedAt = 0;
     try { dismissedAt = Number(localStorage.getItem(KEY)) || 0; } catch (e) {}
-    if (dismissedAt && Date.now() - dismissedAt < 14 * 86400000) return;
+    if (dismissedAt && Date.now() - dismissedAt < 7 * 86400000) return;
     var ua = navigator.userAgent || '';
     var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     var isAndroid = /Android/i.test(ua);
     if (!isIOS && !isAndroid) return;
     var deferred = null;
+    var shown = false;
     function removeBar(){
       var bar = document.getElementById('installBar');
       if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
     }
-    function dismiss(remember){
-      if (remember !== false) { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
-      removeBar();
+    function rememberDismiss(){
+      try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
     }
     function show(mode){
-      if (document.getElementById('installBar')) return;
+      if (shown || document.getElementById('installBar')) return;
+      shown = true;
       var bar = document.createElement('div');
       bar.id = 'installBar';
       bar.className = 'install-bar';
@@ -70,9 +71,9 @@
       bar.setAttribute('aria-label', '安裝應用程式');
       var msg = document.createElement('p');
       msg.className = 'install-msg';
-      msg.textContent = mode === 'ios'
-        ? '加入主畫面：按瀏覽器的分享圖示，再選「加入主畫面」。'
-        : '安裝 SONO WORLD 到主畫面，離線亦可使用。';
+      if (mode === 'ios') msg.textContent = '加入主畫面：按瀏覽器的分享圖示，再選「加入主畫面」。';
+      else if (mode === 'android-manual') msg.textContent = '安裝 SONO WORLD：按瀏覽器右上角選單，選「安裝應用程式」或「加到主畫面」。';
+      else msg.textContent = '安裝 SONO WORLD 到主畫面，離線亦可使用。';
       bar.appendChild(msg);
       if (mode === 'android') {
         var ok = document.createElement('button');
@@ -80,8 +81,9 @@
         ok.className = 'btn primary install-ok';
         ok.textContent = '安裝';
         ok.addEventListener('click', function(){
-          if (deferred && deferred.prompt) { try { deferred.prompt(); } catch (e) {} }
-          dismiss();
+          removeBar();
+          try { localStorage.removeItem(KEY); } catch (e) {}
+          if (deferred && deferred.prompt) { try { deferred.prompt(); } catch (err) {} }
         });
         bar.appendChild(ok);
       }
@@ -89,7 +91,7 @@
       no.type = 'button';
       no.className = 'btn install-no';
       no.textContent = '略過';
-      no.addEventListener('click', function(){ dismiss(); });
+      no.addEventListener('click', function(){ rememberDismiss(); removeBar(); });
       bar.appendChild(no);
       document.body.appendChild(bar);
     }
@@ -99,12 +101,17 @@
         deferred = event;
         setTimeout(function(){ show('android'); }, 2500);
       });
-      window.addEventListener('appinstalled', function(){ dismiss(); });
+      setTimeout(function(){
+        if (!deferred) show('android-manual');
+      }, 4000);
+      window.addEventListener('appinstalled', function(){
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        removeBar();
+      });
     } else {
       setTimeout(function(){ show('ios'); }, 2500);
     }
   }
-
   setupInstallPrompt();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '::1')) {

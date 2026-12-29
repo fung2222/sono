@@ -1,5 +1,11 @@
 # SONO WORLD 2.1 — Handover（2026-12-29）
 
+## 2.1.9 — 安裝提示重設（2026-12-29）
+
+- 新 key `sono.install.dismiss2`（7 日、只限略過）；安裝/appinstalled 會清除；舊 key 唔再用（刪 app 後再入會再彈）。
+- Android 4 秒無 `beforeinstallprompt` → 顯示手動安裝指示（瀏覽器選單）。
+- 測試 +1；SW `sono-world-v27`。
+
 ## 2.1.8 — 首頁世界卡英文上／中文下（2026-12-29）
 
 - `.wc-title` / `.wc-cn` 加 `display:block`（之前 span inline 黐埋一齊）。
