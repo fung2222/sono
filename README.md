@@ -23,11 +23,13 @@
 index.html  worlds.html  ambience.html  wallpapers.html  my-space.html  404.html
 css/sono.css                 設計系統樣式（深色 / 淺色 token）
 js/app.js                    主題、service worker 註冊
-js/audio.js                  Web Audio 環境聲引擎（6 場景）
+js/audio.js                  HTMLAudioElement 播放引擎（6 條 Opus 音檔）
 js/home.js  worlds.js  ambience.js  wallpapers.js  my-space.js
 data/worlds.json             六個世界定義（名稱、圖片、文案、聲音標籤）
 data/wallpapers.json         119 筆桌布資料（id/title/category/image/description/orientation/tags）
+data/audio.json              六條 Opus 音檔及 CC0 來源／作者／授權 metadata
 assets/wallpapers/w001…w132.jpg（部分號碼已由站主篩走）
+assets/audio/*.opus          六條循環環境聲音檔（由 Service Worker 預載）
 sw.js                        Service Worker（versioned cache）
 manifest.webmanifest         PWA manifest
 icon-192.png  icon-512.png  apple-touch-icon.png  favicon-16x16.png  favicon-32x32.png
@@ -37,18 +39,15 @@ docs/HANDOVER.md             交接文件（架構、資產清單、測試證據
 
 ## 環境聲
 
-全部由 **Web Audio API 即時合成**，冇任何音檔下載：
+目前使用 **6 條本地 Ogg Opus 音檔**，由 `HTMLAudioElement` 播放，唔係 Web Audio 即時合成。音檔放喺 `assets/audio/`，播放資料及來源記錄放喺 `data/audio.json`。
 
-| 世界 | 合成方式 |
-|------|----------|
-| OCEAN DREAM | 棕噪音 → lowpass 520Hz + 慢 LFO 潮汐起伏 + 高頻浪花層 |
-| FOREST SANCTUARY | 粉紅噪音 → bandpass 樹風 + 週期性合成鳥鳴 |
-| AURORA NIGHT | 低頻 pad（110/164.81/220/329.63Hz）+ 濾波器 LFO + 微弱高頻閃爍 |
-| COSMIC SILENCE | 55/82.41/110Hz 正弦 drone + 極低頻噪音 + 隨機鐘聲 |
-| RAINY RETREAT | 白噪音 highpass 雨聲 + 棕噪音低頻雨幕 |
-| DREAMSCAPE | 三角波和弦 pad + 五聲音階隨機音符 |
+- 六條音檔均以 CC0 1.0 Universal 標示；每筆 metadata 記錄來源頁、作者、授權連結、編碼及長度。
+- `js/content.js` 會檢查六個世界、119 張桌布、六條音訊的數量、ID、必要 metadata、Opus codec、CC0 授權及世界／音軌配對。
+- `sw.js` 的 precache 清單包括 `data/audio.json` 及六條 `.opus` 音檔，供離線播放。
+- 切換場景會淡出上一個聲源，避免聲音疊加；使用者手勢觸發播放，不會自動播放。
+- 音量 0–100 記憶；睡眠計時提供 5／15／30／60 分鐘，到期後以 30 秒慢慢淡出並停止。
+- 背景計時器被瀏覽器節流後，頁面返回前景會按絕對截止時間重新檢查睡眠計時。若作業系統完全暫停頁面 JavaScript，無法保證鎖屏期間準時執行淡出；恢復頁面後會補做處理。
 
-規則：唔會自動播放（一定要用戶手勢）；切換場景先停舊聲源（唔會疊聲）；音量 0–100 記憶；睡眠計時 5/15/30/60 分鐘，到時自動停播。
 
 ## 開發
 
