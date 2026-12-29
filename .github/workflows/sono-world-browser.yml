@@ -2,7 +2,8 @@ name: SONO WORLD browser smoke tests
 
 on:
   push:
-    branches: [feat/sono-world-2.1]
+    branches: [main, feat/sono-world-2.1]
+  workflow_dispatch:
   pull_request:
     branches: [main]
 
