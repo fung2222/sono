@@ -480,3 +480,12 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Corrected the test to store the counter on `window`, advance the Playwright clock by 1 ms to flush the queued expiry callback, and then read the counter in a fresh page evaluation. Test-only commit: `52a0573392868acf93d111d62f2d57a0ab8b394c`.
 - Fresh CI is required. Do not mark Round 31 green until the run for this code head completes successfully. Failed diagnostic run: https://github.com/fung2222/sono/actions/runs/52445961846
 - No production code changed in this correction; no merge/deploy. `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
+
+#### Round 31 final CI result and Round 32 lifecycle audit
+- Corrected test commit `52a0573392868acf93d111d62f2d57a0ab8b394c` passed the complete browser workflow: **37 passed, 0 failed**, run #52448225310, attempt 2. Exact tested code head: `52a0573392868acf93d111b6d30874b270a3d9a7b`.
+- CI evidence: https://github.com/fung2222/sono/actions/runs/52448225310
+- Round 32 read-only audit reviewed `js/audio.js`, `tests/sono-world.spec.js`, `js/ambience.js`, and `js/my-space.js`: media-session play/pause/stop handlers route through the player API; play requests are guarded by monotonic tokens; route controls use scoped AbortController listeners; the pause event only changes state when an active player is unexpectedly paused; sleep deadline recovery is one-shot across visible visibilitychange/pageshow/focus events. No additional reproducible product defect was established, so no speculative application-code changes were made.
+- Known limitation remains: when the operating system fully suspends page JavaScript, the app cannot guarantee the fade runs exactly at the deadline while locked. It reconciles and starts the fade on return. This remains a physical Android/iOS acceptance item.
+- No merge/deploy. Production `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; production Pages remain untouched.
+- Rollback of the Round 31 recovery change: revert `52a0573` (test-only correction), `f45b97c`, `936936d`, then `5bdaeb0`. The documentation commits do not affect runtime behavior.
+- Next AI entry point: continue final release audit on `feat/sono-world-2.1`; verify repository consistency, asset/licence references, all five pages and PWA manifest/service-worker references. Keep Android/iOS physical checks consolidated at final acceptance. Do not merge or deploy until explicit approval.
