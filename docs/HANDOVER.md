@@ -467,3 +467,10 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - No wallpaper/world records, visual design, audio assets, licence metadata, Service Worker cache version, production `main`, or live deployment changed. No merge/deploy.
 - Rollback: revert `f45b97c`, then `936936d`, then `5bdaeb0`; this removes the regression test and restores the prior sleep timer resume behavior.
 - Production baseline remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`. Next AI entry point: verify CI #52445218597, fix any failing deterministic test before further work, then update this entry with final test evidence. Continue final audio/PWA audit without merging or deploying. Physical Android lock-screen, iOS Safari Opus, and sleep-timer behavior remain release gates.
+
+
+#### Round 31 CI follow-up — deterministic test timing correction
+- CI attempt 1 and retry for run #52445218597 both exposed the same test-only timing issue: 36 tests passed, while the new background-throttle test asserted the fade interval before the zero-delay expiry callback had run (`Expected 1, received 0`). The application recovery callback was queued correctly; the test had not flushed that queued task before measuring it.
+- Corrected the regression test to advance the Playwright clock by 1 ms after dispatching resume events, allowing the zero-delay expiry callback to execute before asserting the 30-second fade interval. Commit: `c89ed834f180bc89d7401b6d30874b270a3d9a7b`.
+- The corrected test is awaiting fresh CI. Do not treat Round 31 as fully green until the new run reports success. Previous failed run: https://github.com/fung2222/sono/actions/runs/52445218597
+- No production code changed in this follow-up; no merge/deploy. `main` remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`.
