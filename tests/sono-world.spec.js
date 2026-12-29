@@ -93,7 +93,7 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   const swResponse = await request.get('sw.js');
   expect(swResponse.ok()).toBeTruthy();
   const swSource = await swResponse.text();
-  expect(swSource).toContain("sono-world-v12");
+  expect(swSource).toContain("sono-world-v13");
   expect(swSource).toContain("'js/router.js'");
   expect(swSource).toContain("'js/content.js'");
   expect(swSource).toContain("'data/audio.json'");
@@ -786,7 +786,7 @@ test('Service Worker ignores colliding entries in unrelated origin caches', asyn
   const result = await page.evaluate(async () => ({
     foreignCodeExecuted: window.__foreignCacheExecuted === true,
     contentApiAvailable: !!window.SonoContent,
-    sonoCache: (await caches.keys()).includes('sono-world-v12')
+    sonoCache: (await caches.keys()).includes('sono-world-v13')
   }));
   expect(result.foreignCodeExecuted).toBe(false);
   expect(result.contentApiAvailable).toBe(true);
@@ -834,6 +834,10 @@ test('Service Worker update waits for an existing controlled client to close', a
 
 test('Service Worker precaches the app and supports offline SPA/audio navigation', async ({ page, context }) => {
   const failedRequests = [];
+  await page.addInitScript(async () => {
+    const legacy = await caches.open('sono-world-v12');
+    await legacy.put('/legacy-cache-marker', new Response('stale cache'));
+  });
 
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -841,18 +845,20 @@ test('Service Worker precaches the app and supports offline SPA/audio navigation
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 
   const cached = await page.evaluate(async () => {
-    const cache = await caches.open('sono-world-v12');
+    const cache = await caches.open('sono-world-v13');
     const keys = await cache.keys();
     const urls = keys.map(request => new URL(request.url).pathname);
     return {
       routes: ['/', '/index.html', '/worlds.html', '/ambience.html', '/wallpapers.html', '/my-space.html'].every(path => urls.includes(path)),
       content: urls.includes('/js/content.js') && urls.includes('/data/audio.json'),
-      audio: ['ocean-dream', 'forest-sanctuary', 'aurora-night', 'cosmic-silence', 'rainy-retreat', 'dreamscape'].every(id => urls.includes('/assets/audio/' + id + '.opus'))
+      audio: ['ocean-dream', 'forest-sanctuary', 'aurora-night', 'cosmic-silence', 'rainy-retreat', 'dreamscape'].every(id => urls.includes('/assets/audio/' + id + '.opus')),
+      legacyCacheRemoved: !(await caches.keys()).includes('sono-world-v12')
     };
   });
   expect(cached.routes).toBe(true);
   expect(cached.content).toBe(true);
   expect(cached.audio).toBe(true);
+  expect(cached.legacyCacheRemoved).toBe(true);
 
   await context.setOffline(true);
   page.on('requestfailed', request => {
