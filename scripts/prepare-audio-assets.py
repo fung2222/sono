@@ -4,6 +4,8 @@ import json
 import pathlib
 import subprocess
 import tempfile
+import time
+import urllib.error
 import urllib.request
 from datetime import date
 
@@ -38,6 +40,26 @@ def probe_codec(path):
         check=True, capture_output=True, text=True
     )
     return result.stdout.strip()
+
+
+def download_source(url, destination):
+    request = urllib.request.Request(
+        url,
+        headers={"User-Agent": "SONO-WORLD/2.1 (https://github.com/fung2222/sono; audio asset preparation)"}
+    )
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                destination.write_bytes(response.read())
+            time.sleep(4)
+            return
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 500, 502, 503, 504) or attempt == 5:
+                raise
+            retry_after = error.headers.get("Retry-After")
+            delay = max(int(retry_after) if retry_after and retry_after.isdigit() else 0, 5 * (attempt + 1))
+            print(f"HTTP {error.code} downloading source; retrying in {delay}s")
+            time.sleep(delay)
 
 
 def make_loop(source_path, output_path, trim_seconds, crossfade_seconds):
@@ -81,12 +103,7 @@ def main():
         temp = pathlib.Path(temp_dir)
         for item in sources:
             source_path = temp / (item["id"] + pathlib.Path(item["downloadUrl"]).suffix)
-            request = urllib.request.Request(
-                item["downloadUrl"],
-                headers={"User-Agent": "SONO-WORLD/2.1 audio asset preparation"}
-            )
-            with urllib.request.urlopen(request, timeout=90) as response:
-                source_path.write_bytes(response.read())
+            download_source(item["downloadUrl"], source_path)
 
             output_path = OUTPUT_DIR / (item["id"] + ".opus")
             make_loop(source_path, output_path, item["trimSeconds"], item["crossfadeSeconds"])
