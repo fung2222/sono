@@ -33,7 +33,7 @@
     $('stageCn').textContent = w.cn;
     $('stageTitle').textContent = w.title;
     var audioSnap = window.SonoAudio ? window.SonoAudio.snapshot() : { error: '' };
-    $('stageHint').textContent = audioSnap.error ? ('音訊錯誤 · ' + audioSnap.error) : (w.sound + ' · 按「播放」開始');
+    $('stageHint').textContent = audioSnap.error ? '環境聲暫時無法播放，請稍後再試。' : (w.sound + ' · 按「播放」開始');
     stage.setAttribute('aria-label', '沉浸世界：' + w.cn);
     document.title = w.title + ' · SONO WORLD';
     paintAudioButton();
