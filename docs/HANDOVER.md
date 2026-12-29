@@ -699,3 +699,8 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - Exact-head CI is required for these commits and the documentation update; do not infer success from the previous green run.
 - Rollback in reverse order: revert `f5b8ab4` (test), then `d4d3688` (keyboard guard). No content data, assets, audio files, licence metadata, Service Worker cache, production main or deployment changed.
 - Next: verify final-head CI, then continue only with reproducible keyboard/focus/state defects. Physical Android/iOS, lock-screen, background timer and installed/offline PWA checks remain consolidated final acceptance gates. Do not merge/deploy without explicit owner approval.
+
+
+### Round 53 CI scheduling note
+- The workflow run triggered by the first documentation commit was cancelled when the implementation-plan documentation commit advanced the branch. The second commit did not produce a separate visible run in the branch run list.
+- Added this note as the final branch commit to ensure a workflow run is associated with the exact final HEAD. Wait for that run to complete before treating Round 53 as accepted.
