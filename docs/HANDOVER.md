@@ -653,3 +653,12 @@ Live: https://fung2222.github.io/sono/（GitHub Pages legacy build，main 根目
 - The Round 42 exact-head CI was still queued/pending during this continuation. A fresh exact-head CI result for the final commit is required; earlier queued/in-progress runs are not a pass.
 - Rollback in reverse order: R47 test commit, R46 immersive dialog semantics, R45 wallpaper dialog semantics, R44 main landmark focusability, R43 atomic announcements.
 - Next AI: inspect the exact branch HEAD and Actions; fix any test regressions before further changes. Production main remains `570374a5e5f4bc33d8723aeb92c9b83ca857353d`; do not merge/deploy without explicit owner approval.
+
+
+#### CI correction — ambience playback test flow
+- Exact-head CI for the previous branch head `7b530fd429ea321181f09d533d054f8b898d4c46` failed: 42 passed, 1 failed. The failure was in the accessibility test sequence, not a runtime regression: selecting an ambience card already starts playback, so clicking the play button immediately afterwards paused it and contradicted the expected label.
+- Corrected the Playwright test to assert auto-play after scene selection, then click the player control and assert the paused state and updated accessible label.
+- Test correction commit: `80f8e44175bdc0f7284a5a24093eab48d7edd138`.
+- A fresh workflow on the corrected exact HEAD is required. Do not claim acceptance until all browser tests pass.
+- No production code, audio assets, content data, licence metadata, Service Worker cache, main branch or deployment changed. No merge/deploy.
+- Next: verify exact-head CI; then resume the five-round audit only after green CI. Keep Android/iOS, lock-screen, background timer and installed/offline PWA checks for consolidated final acceptance.
