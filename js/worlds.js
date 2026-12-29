@@ -135,7 +135,16 @@
     });
     listen(document,'keydown', function(e){
       if (stage.hidden) return;
-      if (e.key === 'Escape') { close(); }
+      if (e.key === 'Tab') {
+        var focusable = Array.prototype.slice.call(stage.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'));
+        if (!focusable.length) { e.preventDefault(); return; }
+        var first = focusable[0], last = focusable[focusable.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !stage.contains(document.activeElement))) {
+          e.preventDefault(); last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !stage.contains(document.activeElement))) {
+          e.preventDefault(); first.focus();
+        }
+      } else if (e.key === 'Escape') { close(); }
       else if (e.key === 'ArrowRight') { step(1); }
       else if (e.key === 'ArrowLeft') { step(-1); }
       else if (e.key === ' ' || e.code === 'Space') {
