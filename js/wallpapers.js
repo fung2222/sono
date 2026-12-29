@@ -4,8 +4,8 @@
     ['all', '全部'], ['favs', '收藏'], ['ocean', '海洋'], ['forest', '森林'], ['mountain', '山巒'],
     ['waterfall', '瀑布'], ['aurora', '極光'], ['space', '星空'], ['dreamscape', '夢境'], ['desert', '沙漠'], ['nature', '自然']
   ];
-  var items = [], filter = 'all', list = [], cur = -1;
-  var FAV_KEY = 'sono.favs';
+  var items = [], filter = 'all', list = [], cur = -1, searchQuery = '';
+  var FAV_KEY = 'sono.favs', RECENT_KEY = 'sono.recent';
   var grid = document.getElementById('wpGrid'), chips = document.getElementById('chips'), lb = document.getElementById('lb');
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
@@ -15,6 +15,24 @@
     try { var a = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
   }
   function saveFavs(a){ try { localStorage.setItem(FAV_KEY, JSON.stringify(a)); } catch (e) {} }
+  function recentIds(){
+    try { var a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(a) ? a.filter(function(id){ return typeof id === 'string'; }).slice(0, 10) : []; }
+    catch (e) { return []; }
+  }
+  function recordRecent(id){
+    var a = recentIds().filter(function(value){ return value !== id; });
+    a.unshift(id);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(a.slice(0, 10))); } catch (e) {}
+  }
+  function updateQueryUrl(){
+    if (!history.replaceState) return;
+    var params = new URLSearchParams(location.search);
+    if (filter === 'all') params.delete('f'); else params.set('f', filter);
+    if (searchQuery) params.set('q', searchQuery); else params.delete('q');
+    params.delete('open');
+    var query = params.toString();
+    history.replaceState(history.state, '', location.pathname + (query ? '?' + query : ''));
+  }
   function isFav(id){ return favs().indexOf(id) >= 0; }
   function toggleFav(id){
     var a = favs(), i = a.indexOf(id);
@@ -35,12 +53,17 @@
     }
   }
   function paintCount(){
-    $('wpCount').textContent = list.length + ' 張' + (filter === 'favs' ? ' · 已收藏' : (filter === 'all' ? '' : ' · ' + catLabel(filter)));
+    $('wpCount').textContent = list.length + ' 張' + (filter === 'favs' ? ' · 已收藏' : (filter === 'all' ? '' : ' · ' + catLabel(filter))) + (searchQuery ? ' · 搜尋：' + searchQuery : '');
   }
   function applyFilter(){
-    if (filter === 'favs') { var f = favs(); list = items.filter(function(x){ return f.indexOf(x.id) >= 0; }); }
-    else if (filter === 'all') list = items.slice();
-    else list = items.filter(function(x){ return x.category === filter; });
+    var base;
+    if (filter === 'favs') { var f = favs(); base = items.filter(function(x){ return f.indexOf(x.id) >= 0; }); }
+    else if (filter === 'all') base = items.slice();
+    else base = items.filter(function(x){ return x.category === filter; });
+    var q = searchQuery.trim().toLocaleLowerCase();
+    list = q ? base.filter(function(x){
+      return [x.title, x.category, catLabel(x.category), x.description || ''].join(' ').toLocaleLowerCase().indexOf(q) >= 0;
+    }) : base;
   }
   function chipsHTML(){
     return CATS.map(function(c){
@@ -62,7 +85,9 @@
     applyFilter(); paintCount();
     chips.innerHTML = chipsHTML();
     if (!list.length) {
-      if (filter === 'favs') {
+      if (searchQuery) {
+        grid.innerHTML = '<div class="empty">搵唔到符合「' + esc(searchQuery) + '」嘅桌布。<button class="btn" type="button" data-clear-search>清除搜尋</button></div>';
+      } else if (filter === 'favs') {
         grid.innerHTML = '<div class="empty">仲未有收藏。撳任何一張桌布右上角嘅心形，就可以留喺「我的空間」。<br><button class="btn" type="button" data-filter="all">睇全部桌布</button></div>';
       } else {
         grid.innerHTML = '<div class="empty">呢個分類暫時未有桌布。<button class="btn" type="button" data-filter="all">睇全部</button></div>';
@@ -89,7 +114,7 @@
   function openLb(id){
     var i = list.findIndex(function(x){ return x.id === id; });
     if (i < 0) return;
-    cur = i; paintLb();
+    cur = i; recordRecent(id); paintLb();
     if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
     $('lbClose').focus();
   }
@@ -99,11 +124,7 @@
     cur = (cur + d + list.length) % list.length; paintLb();
   }
   function setFilter(f){
-    filter = f; cur = -1; render();
-    if (history.replaceState) {
-      var q = f === 'all' ? '' : ('?f=' + f);
-      history.replaceState(null, '', location.pathname + q);
-    }
+    filter = f; cur = -1; render(); updateQueryUrl();
   }
   var controller = null;
   function listen(target, type, handler){ target.addEventListener(type, handler, { signal: controller.signal }); }
@@ -115,12 +136,24 @@
       items = data.wallpapers;
       var params = new URLSearchParams(location.search);
       var f = params.get('f'); if (f && CATS.some(function(c){ return c[0] === f; })) filter = f;
+      searchQuery = params.get('q') || '';
+      if ($('wpSearch')) $('wpSearch').value = searchQuery;
       render();
+      var openId = params.get('open');
+      if (openId) {
+        if (!list.some(function(item){ return item.id === openId; })) { filter = 'all'; render(); }
+        openLb(openId);
+      }
     }).catch(function(error){
       if (signal.aborted) return;
       grid.innerHTML = '<div class="empty">內容資料載入失敗：' + esc(error.message) + '<br><button class="btn" type="button" onclick="location.reload()">重試</button></div>';
     });
 
+    if ($('wpSearch')) listen($('wpSearch'),'input', function(){
+      searchQuery = $('wpSearch').value || '';
+      render();
+      updateQueryUrl();
+    });
     listen(chips,'click', function(ev){
       var b = ev.target.closest ? ev.target.closest('[data-filter]') : null;
       if (b) setFilter(b.getAttribute('data-filter'));
@@ -131,6 +164,7 @@
       var f = t.closest('[data-fav]'); if (f) { toggleFav(f.getAttribute('data-fav')); if (filter === 'favs') render(); return; }
       var o = t.closest('[data-open]'); if (o) { openLb(o.getAttribute('data-open')); return; }
       var fl = t.closest('[data-filter]'); if (fl) setFilter(fl.getAttribute('data-filter'));
+      if (t.closest('[data-clear-search]')) { searchQuery = ''; if ($('wpSearch')) $('wpSearch').value = ''; render(); updateQueryUrl(); }
     });
     listen($('lbClose'),'click', closeLb);
     listen($('lbPrev'),'click', function(){ stepLb(-1); });
