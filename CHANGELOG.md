@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2.1.2 — Hero 字標 WORLD 對齊 SONO（2026-12-29）
+
+- `js/home.js` 新增 `alignWordmark()`：用 canvas 量度 SONO 字面墨水左右邊，再計出 WORLD 子行所需寬度／左邊距，令兩行左右邊界對齊；載入、字體就緒、resize 時重算。
+- 測試改為以 canvas 墨水邊界量度（左右差 ≤ 1px），並確認移除對齊邏輯時會 fail（4px 差）。
+- SW → `sono-world-v17`。
+
 ## 2.1.1 — 品牌圖示統一、版面修正（2026-12-29）
 
 - **圖示統一**：`icon-192.png`、`icon-512.png`、`apple-touch-icon.png`、`favicon-32x32.png`、`favicon-16x16.png` 全部由 `assets/sono-icon.svg`（星球 Icon A）重新輸出；新增 `icon-maskable-512.png`（全出血、內容留 76% 安全區）。`manifest.webmanifest` icons 加入 192／512（any）＋ 512（maskable）；六個 HTML 加 PNG favicon link。SW → `sono-world-v16`（precache 加新圖示）。

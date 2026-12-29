@@ -1,5 +1,11 @@
 # SONO WORLD 2.1 — Handover（2026-12-29）
 
+## 2.1.2 — Hero 字標 WORLD 對齊 SONO（2026-12-29）
+
+- `js/home.js` `alignWordmark()` 以 canvas `actualBoundingBox` 量度 SONO 墨水左右邊，動態設定 `.hero-title-sub` 寬度與左邊距，令 WORLD 同 SONO 左右對齊（原本 WORLD 左邊偏 4px／右邊偏 2px @390，桌面 8px／3px）。
+- 測試改為量度墨水邊界（左右 ≤1px）；守門已驗紅（未修時 4px fail）。
+- SW `sono-world-v17`。
+
 ## 2.1.1 — 品牌圖示統一、版面修正、文件同步（2026-12-29）
 
 - 圖示：全部 PNG（icon-192 / icon-512 / apple-touch-icon / favicon-32 / favicon-16）由 `assets/sono-icon.svg` 重新輸出；新增 `icon-maskable-512.png`（全出血、內容 76% 安全區）。`manifest.webmanifest` 加入 192/512 any ＋ 512 maskable；六個 HTML 加 32/16 PNG favicon link。SW `sono-world-v16`。

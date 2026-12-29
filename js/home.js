@@ -23,6 +23,41 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var t = null, i = 0;
 
+
+  function alignWordmark(){
+    var title = document.querySelector('.hero-title');
+    var main = title && title.querySelector('.hero-title-main');
+    var sub = title && title.querySelector('.hero-title-sub');
+    if (!title || !main || !sub || !sub.children.length) return;
+    var cvs = document.createElement('canvas').getContext('2d');
+    if (!cvs) return;
+    function metric(text, st, ls){
+      cvs.font = st.fontStyle + ' ' + st.fontWeight + ' ' + st.fontSize + ' ' + st.fontFamily;
+      cvs.letterSpacing = ls || '0px';
+      return cvs.measureText(text);
+    }
+    title.style.width = '';
+    sub.style.width = '';
+    sub.style.marginLeft = '';
+    var ms = getComputedStyle(main), ss = getComputedStyle(sub);
+    var titleRect = title.getBoundingClientRect();
+    var mainRect = main.getBoundingClientRect();
+    var spans = sub.children;
+    var firstRect = spans[0].getBoundingClientRect();
+    var lastRect = spans[spans.length - 1].getBoundingClientRect();
+    var mMain = metric(main.textContent.trim(), ms, ms.letterSpacing);
+    var mFirst = metric(spans[0].textContent.trim(), ss, '0px');
+    var mLast = metric(spans[spans.length - 1].textContent.trim(), ss, '0px');
+    var inkLeftMain = mainRect.left - mMain.actualBoundingBoxLeft;
+    var inkRightMain = mainRect.left + mMain.actualBoundingBoxRight;
+    var boxLeft = inkLeftMain + mFirst.actualBoundingBoxLeft;
+    var boxRight = inkRightMain - mLast.actualBoundingBoxRight + lastRect.width;
+    if (!(boxRight > boxLeft)) return;
+    title.style.width = mainRect.width.toFixed(2) + 'px';
+    sub.style.width = (boxRight - boxLeft).toFixed(2) + 'px';
+    sub.style.marginLeft = (boxLeft - titleRect.left).toFixed(2) + 'px';
+  }
+
   function slides(){
     var box = document.getElementById('heroSlides'); if (!box) return;
     box.innerHTML = SLIDES.map(function(src, k){
@@ -47,6 +82,9 @@
     slides();
 
     var signal = controller.signal;
+    alignWordmark();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignWordmark).catch(function(){});
+    listen(window, 'resize', alignWordmark);
     var wbox = document.getElementById('homeWorlds');
     var sbox = document.getElementById('homeStrip');
     var dailyBox = document.getElementById('dailyPick');

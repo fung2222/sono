@@ -58,31 +58,38 @@ for (const [route, label] of routes) {
 }
 
 
-test('HOME SONO WORLD wordmark aligns on mobile and desktop', async ({ page }) => {
+test('HOME SONO WORLD wordmark ink aligns on mobile and desktop', async ({ page }) => {
   for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
     await page.setViewportSize(viewport);
     await page.goto('index.html', { waitUntil: 'networkidle' });
-    const geometry = await page.evaluate(() => {
-      const title = document.querySelector('.hero-title');
+    const ink = () => page.evaluate(() => {
       const main = document.querySelector('.hero-title-main');
       const sub = document.querySelector('.hero-title-sub');
-      const mainStyle = getComputedStyle(main);
-      const subStyle = getComputedStyle(sub);
-      const a = main.getBoundingClientRect();
-      const b = sub.getBoundingClientRect();
+      const c = document.createElement('canvas').getContext('2d');
+      const fontOf = st => st.fontStyle + ' ' + st.fontWeight + ' ' + st.fontSize + ' ' + st.fontFamily;
+      const measure = (text, st, ls) => { c.font = fontOf(st); c.letterSpacing = ls || '0px'; return c.measureText(text); };
+      const ms = getComputedStyle(main), ss = getComputedStyle(sub);
+      const mr = main.getBoundingClientRect();
+      const spans = sub.children;
+      const first = spans[0].getBoundingClientRect();
+      const last = spans[spans.length - 1].getBoundingClientRect();
+      const mMain = measure(main.textContent.trim(), ms, ms.letterSpacing);
+      const mFirst = measure(spans[0].textContent.trim(), ss, '0px');
+      const mLast = measure(spans[spans.length - 1].textContent.trim(), ss, '0px');
       return {
-        mainLeft: a.left, mainRight: a.right,
-        subLeft: b.left, subRight: b.right,
-        mainFont: parseFloat(mainStyle.fontSize),
-        subFont: parseFloat(subStyle.fontSize),
-        titleVisible: title.getBoundingClientRect().width > 0
+        mainLeft: mr.left - mMain.actualBoundingBoxLeft,
+        mainRight: mr.left + mMain.actualBoundingBoxRight,
+        subLeft: first.left - mFirst.actualBoundingBoxLeft,
+        subRight: last.left + mLast.actualBoundingBoxRight,
+        ratio: parseFloat(ss.fontSize) / parseFloat(ms.fontSize)
       };
     });
-    expect(geometry.titleVisible).toBe(true);
-    expect(Math.abs(geometry.mainLeft - geometry.subLeft), 'wordmark left edges align').toBeLessThanOrEqual(1);
-    // The main line carries 0.2em trailing letter-spacing; the sub line spreads across the visible ink width.
-    expect(Math.abs(geometry.subRight - (geometry.mainRight - geometry.mainFont * 0.2)), 'wordmark ink right edges align').toBeLessThanOrEqual(1.5);
-    expect(geometry.subFont / geometry.mainFont).toBeCloseTo(0.4, 2);
+    await expect.poll(async () => {
+      const g = await ink();
+      return Math.max(Math.abs(g.mainLeft - g.subLeft), Math.abs(g.mainRight - g.subRight));
+    }, { timeout: 5000 }).toBeLessThanOrEqual(1);
+    const geometry = await ink();
+    expect(geometry.ratio).toBeCloseTo(0.4, 2);
   }
 });
 
