@@ -330,12 +330,14 @@ test('reduced-motion preference disables smooth scrolling and long transitions',
   expect(motion.worldImageTransition.split(',').every(value => parseFloat(value) <= 0.01)).toBe(true);
 });
 
-test('skip link moves focus to the main landmark', async ({ page }) => {
-  await page.goto('index.html', { waitUntil: 'networkidle' });
-  await page.keyboard.press('Tab');
-  await expect(page.locator('.skip')).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#main')).toBeFocused();
+test('skip link moves focus to the main landmark on every primary page', async ({ page }) => {
+  for (const route of ['index.html', 'worlds.html', 'ambience.html', 'wallpapers.html', 'my-space.html']) {
+    await page.goto(route, { waitUntil: 'networkidle' });
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.skip'), route).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#main'), route).toBeFocused();
+  }
 });
 
 test('wallpaper preview dialog is labelled and restores focus to its opener', async ({ page }) => {
@@ -759,8 +761,10 @@ test('ambience scene selection state stays in sync with playback and stop', asyn
   const ocean = page.locator('.amb-card[data-scene="ocean-dream"]');
   const forest = page.locator('.amb-card[data-scene="forest-sanctuary"]');
 
-  await expect(ocean).toHaveAttribute('aria-pressed', 'false');
+  // The first available scene is selected on initial load, but playback remains stopped.
+  await expect(ocean).toHaveAttribute('aria-pressed', 'true');
   await expect(forest).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('stopped');
 
   await ocean.click();
   await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
