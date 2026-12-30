@@ -1432,3 +1432,28 @@ test('three wallpaper scenes stay separate from HOME and play their mapped audio
     await expect(page.locator('#stage')).toBeHidden();
   }
 });
+
+test('home hero tagline sits centered below the six worlds line and above actions', async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('index.html', { waitUntil: 'networkidle' });
+    const tagline = page.locator('.hero-tagline');
+    await expect(tagline).toHaveText('沉浸式放鬆空間');
+    const geometry = await page.evaluate(() => {
+      const sub = document.querySelector('.hero-sub').getBoundingClientRect();
+      const tag = document.querySelector('.hero-tagline').getBoundingClientRect();
+      const actions = document.querySelector('.hero-cta').getBoundingClientRect();
+      return {
+        subBottom: sub.bottom,
+        tagTop: tag.top,
+        tagBottom: tag.bottom,
+        tagCenter: tag.left + tag.width / 2,
+        actionsTop: actions.top,
+        viewportCenter: window.innerWidth / 2
+      };
+    });
+    expect(geometry.tagTop).toBeGreaterThanOrEqual(geometry.subBottom);
+    expect(geometry.tagBottom).toBeLessThanOrEqual(geometry.actionsTop);
+    expect(Math.abs(geometry.tagCenter - geometry.viewportCenter)).toBeLessThanOrEqual(2);
+  }
+});

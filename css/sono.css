@@ -132,7 +132,8 @@ main{padding-top:var(--head-h)}
 .hero-title{display:flex;flex-direction:column;align-items:stretch;width:max-content;max-width:calc(100vw - 40px);margin:0 auto 16px;font-family:var(--serif);font-weight:400;font-size:clamp(54px,12vw,100px);letter-spacing:.2em;line-height:.98;row-gap:.1em;text-align:center;text-shadow:0 2px 26px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.45)}
 .hero-title-main{display:block;white-space:nowrap}
 .hero-title-sub{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:.5em;letter-spacing:0;line-height:1;white-space:nowrap}
-.hero-sub{font-size:clamp(14px,2.6vw,17px);letter-spacing:.07em;color:rgba(243,246,251,.9);margin:0 auto 30px;max-width:36ch;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+.hero-sub{font-size:clamp(14px,2.6vw,17px);letter-spacing:.07em;color:rgba(243,246,251,.9);margin:0 auto 10px;max-width:36ch;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+.hero-tagline{font-family:var(--serif);font-size:13px;letter-spacing:.22em;line-height:1.5;color:rgba(243,246,251,.82);margin:0 auto 28px;text-shadow:0 1px 12px rgba(0,0,0,.55)}
 .hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .hero .btn{color:#f3f6fb;border-color:rgba(243,246,251,.55);background:rgba(4,9,18,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .hero .btn.primary{background:#f3f6fb;color:#0a1226;border-color:transparent}

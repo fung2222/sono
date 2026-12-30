@@ -37,7 +37,7 @@ assets/audio/<world>.opus     6 條 CC0 錄音（57s loop；見 docs/AUDIO-CREDI
 assets/sono-icon.svg          品牌 Icon A（星球）＝所有圖示唯一來源
 icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png favicon-32x32.png favicon-16x16.png
 sw.js manifest.webmanifest
-tests/sono-world.spec.js  Playwright 測試（69 項）
+tests/sono-world.spec.js  Playwright 測試（70 項）
 scripts/                 音檔處理、中文文案掃描
 docs/                    見「文件」
 ```
@@ -59,7 +59,7 @@ docs/                    見「文件」
 
 ```bash
 npm install --no-save @playwright/test
-npx playwright test                 # 69 項；CI：.github/workflows/sono-world-browser.yml
+npx playwright test                 # 70 項；CI：.github/workflows/sono-world-browser.yml
 node scripts/check-chinese-copy.mjs # 中文文案掃描（書面語，不用粵語口語）
 ```
 
