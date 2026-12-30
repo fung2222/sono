@@ -155,20 +155,24 @@ test('HOME SONO WORLD wordmark ink aligns on mobile and desktop', async ({ page 
 test('content invariants remain six worlds and 119 wallpapers', async ({ request }) => {
   const worldsResponse = await request.get('data/worlds.json');
   const wallpapersResponse = await request.get('data/wallpapers.json');
+  const scenesResponse = await request.get('data/scenes.json');
   expect(worldsResponse.ok()).toBeTruthy();
   expect(wallpapersResponse.ok()).toBeTruthy();
+  expect(scenesResponse.ok()).toBeTruthy();
   const worlds = await worldsResponse.json();
   const wallpapers = await wallpapersResponse.json();
+  const scenes = await scenesResponse.json();
   expect(worlds).toHaveLength(6);
+  expect(scenes).toHaveLength(3);
   expect(wallpapers).toHaveLength(119);
 
   // Check every curated wallpaper image, not only the first visible cards.
-  const imagePaths = [...new Set([...worlds, ...wallpapers].map(item => item.image))];
+  const imagePaths = [...new Set([...worlds, ...wallpapers, ...scenes].map(item => item.image))];
   const imageResponses = await Promise.all(imagePaths.map(path => request.head(path)));
   imageResponses.forEach((response, index) => {
     expect(response.ok(), `wallpaper image must exist: ${imagePaths[index]}`).toBeTruthy();
   });
-  for (const world of worlds) {
+  for (const world of [...worlds, ...scenes]) {
     expect(world.source).toBe('由專案擁有人使用 Grok（xAI）生成');
     expect(world.author).toBe('專案擁有人');
     // Owner-confirmed AI image provenance does not establish a distribution licence.
@@ -180,7 +184,7 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
     // Source provenance is owner-confirmed; do not infer a distribution licence.
     expect(wallpaper.license).toBeNull();
   }
-  for (const item of [...worlds, ...wallpapers]) {
+  for (const item of [...worlds, ...wallpapers, ...scenes]) {
     for (const field of ['license', 'source', 'author', 'addedAt', 'premium']) {
       expect(item).toHaveProperty(field);
     }
@@ -211,6 +215,7 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
   expect(swSource).toContain("'js/router.js'");
   expect(swSource).toContain("'js/content.js'");
   expect(swSource).toContain("'data/audio.json'");
+  expect(swSource).toContain("'data/scenes.json'");
   expect(swSource).toContain("'assets/audio/ocean-dream.opus'");
   expect(swSource).toContain("ignoreSearch: true");
   expect(swSource).toContain("skipWaiting");
@@ -1165,7 +1170,7 @@ test('Service Worker precaches the app and supports offline SPA/audio navigation
     const urls = keys.map(request => new URL(request.url).pathname);
     return {
       routes: ['/', '/index.html', '/worlds.html', '/ambience.html', '/wallpapers.html', '/my-space.html'].every(path => urls.includes(path)),
-      content: urls.includes('/js/content.js') && urls.includes('/data/audio.json'),
+      content: urls.includes('/js/content.js') && urls.includes('/data/audio.json') && urls.includes('/data/scenes.json'),
       audio: ['ocean-dream', 'forest-sanctuary', 'aurora-night', 'cosmic-silence', 'rainy-retreat', 'dreamscape'].every(id => urls.includes('/assets/audio/' + id + '.opus')),
       legacyCacheRemoved: !(await caches.keys()).includes('sono-world-v12')
     };
@@ -1388,11 +1393,42 @@ test('world descriptions reserve consistent height on mobile and desktop', async
   for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
     await page.setViewportSize(viewport);
     await page.goto('worlds.html', { waitUntil: 'networkidle' });
-    await expect(page.locator('#worldsGrid .wcard')).toHaveCount(6);
+    await expect(page.locator('#worldsGrid .wcard')).toHaveCount(9);
     const heights = await page.locator('#worldsGrid .wc-line').evaluateAll(elements =>
       elements.map(element => element.getBoundingClientRect().height)
     );
     expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(39);
+  }
+});
+
+test('three wallpaper scenes stay separate from HOME and play their mapped audio', async ({ page, request }) => {
+  const scenes = await (await request.get('data/scenes.json')).json();
+  expect(scenes.map(scene => scene.image)).toEqual([
+    'assets/wallpapers/w131.jpg',
+    'assets/wallpapers/w005.jpg',
+    'assets/wallpapers/w110.jpg'
+  ]);
+
+  await page.goto('index.html', { waitUntil: 'networkidle' });
+  await expect(page.locator('#homeWorlds .world-card')).toHaveCount(6);
+
+  await page.goto('worlds.html', { waitUntil: 'networkidle' });
+  await expect(page.locator('#worldsGrid .wcard')).toHaveCount(9);
+  await expect(page.locator('.worlds-divider')).toHaveText('靜景 · 桌布精選');
+
+  for (const scene of scenes) {
+    const card = page.locator('[data-scene="' + scene.id + '"]');
+    await card.scrollIntoViewIfNeeded();
+    await card.click();
+    await expect(page.locator('#stageCn')).toHaveText(scene.cn);
+    expect(await page.locator('#stageBg').evaluate(element => element.style.backgroundImage)).toContain(scene.image);
+    await page.locator('#stagePlay').click();
+    await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('playing');
+    expect(await page.evaluate(() => window.SonoAudio.snapshot().scene)).toBe(scene.audioId);
+    await page.locator('#stageStop').click();
+    await expect.poll(() => page.evaluate(() => window.SonoAudio.snapshot().state)).toBe('stopped');
+    await page.locator('#stageBack').click();
+    await expect(page.locator('#stage')).toBeHidden();
   }
 });

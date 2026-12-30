@@ -1,10 +1,10 @@
 /* SONO WORLD service worker — versioned cache, prompt updates, offline fallback */
-const VERSION = 'sono-world-v31';
+const VERSION = 'sono-world-v32';
 const PRECACHE = [
   './', 'index.html', 'worlds.html', 'ambience.html', 'wallpapers.html', 'my-space.html', '404.html',
   'css/sono.css',
   'js/app.js', 'js/router.js', 'js/content.js', 'js/audio.js', 'js/home.js', 'js/worlds.js', 'js/ambience.js', 'js/wallpapers.js', 'js/my-space.js',
-  'data/worlds.json', 'data/wallpapers.json', 'data/audio.json',
+  'data/worlds.json', 'data/scenes.json', 'data/wallpapers.json', 'data/audio.json',
   'assets/audio/ocean-dream.opus', 'assets/audio/forest-sanctuary.opus',
   'assets/audio/aurora-night.opus', 'assets/audio/cosmic-silence.opus',
   'assets/audio/rainy-retreat.opus', 'assets/audio/dreamscape.opus',

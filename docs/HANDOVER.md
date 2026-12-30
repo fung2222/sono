@@ -11,18 +11,18 @@
 
 ## 2. 目前狀態
 
-- 內容：6 世界、119 桌布、6 條聲景（CC0）；`js/content.js` 開機驗證
+- 內容：6 核心世界、3 桌布靜景（`data/scenes.json`）、119 桌布、6 條聲景（CC0）；`js/content.js` 開機驗證
 - 播放：Web Audio 無縫 loop（AudioBuffer.loop 經 MediaStreamDestination → 單一 `<audio>`），HTMLAudio 回退；400ms 淡出／600ms 淡入；Media Session 鎖屏控制；睡眠計時（絕對時間、30s 淡出）；音量記憶；可選「電子合成」模式
-- PWA：SW `sono-world-v31` — network-first + `cache:'no-cache'`、skipWaiting、clients.claim、舊 cache 清理、離線 404 fallback、controllerchange 自動 reload；manifest：SONO WORLD、standalone、start_url `./`、icons（svg＋192＋512＋maskable 512）
+- PWA：SW `sono-world-v32` — network-first + `cache:'no-cache'`、skipWaiting、clients.claim、舊 cache 清理、離線 404 fallback、controllerchange 自動 reload；manifest：SONO WORLD、standalone、start_url `./`、icons（svg＋192＋512＋maskable 512）
 - 主題：首次預設 **dark**；可選 system／light／dark，記 localStorage
 - 安裝提示：Android `beforeinstallprompt` → 自訂 bar（安裝／略過）；無事件時 4 秒後顯示手動指示；iOS 顯示「加入主畫面」指引；略過記 7 日
-- 測試：`tests/sono-world.spec.js` 68 項 Playwright（CI：`SONO WORLD browser smoke tests`）；`scripts/check-chinese-copy.mjs` 文案掃描
+- 測試：`tests/sono-world.spec.js` 69 項 Playwright（CI：`SONO WORLD browser smoke tests`）；`scripts/check-chinese-copy.mjs` 文案掃描
 
 ## 3. 檔案
 
 見 `README.md`「結構」。重點：
 - `js/router.js`（SPA 導覽）、`js/content.js`（資料驗證）、`js/audio.js`（環境聲）
-- `data/worlds.json`（6）、`data/wallpapers.json`（119）、`data/audio.json`（6）
+- `data/worlds.json`（6 核心世界）、`data/scenes.json`（3 靜景）、`data/wallpapers.json`（119）、`data/audio.json`（6）
 - `assets/audio/*.opus`（6）、`assets/wallpapers/wNNN.jpg`（119）、`assets/sono-icon.svg`（品牌圖示唯一來源）
 
 ## 4. 常見改動

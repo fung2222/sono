@@ -2,7 +2,7 @@
   'use strict';
   var grid = document.getElementById('worldsGrid');
   var stage = document.getElementById('stage');
-  var worlds = [], idx = -1, lastFocus = null;
+  var worlds = [], coreCount = 0, idx = -1, lastFocus = null;
 
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
@@ -16,8 +16,9 @@
   }
 
   function render(){
-    grid.innerHTML = worlds.map(function(w){
-      return '<button class="wcard" type="button" data-scene="' + esc(w.id) + '">' +
+    grid.innerHTML = worlds.map(function(w, index){
+      var divider = index === coreCount ? '<div class="worlds-divider">靜景 · 桌布精選</div>' : '';
+      return divider + '<button class="wcard" type="button" data-scene="' + esc(w.id) + '">' +
         '<img src="' + esc(w.image) + '" alt="' + esc(w.cn) + '" loading="lazy" decoding="async">' +
         '<span class="wcard-body"><span class="wcard-txt"><span class="wc-en">' + esc(w.title) + '</span><span class="wc-cn2">' + esc(w.cn) + '</span><span class="wc-line">' + esc(w.line) + '</span></span>' +
         '<span class="enter" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>' +
@@ -26,6 +27,7 @@
   }
 
   function current(){ return idx >= 0 ? worlds[idx] : null; }
+  function audioId(){ var w = current(); return w && (w.audioId || w.id); }
 
   function paint(){
     var w = current(); if (!w) return;
@@ -43,7 +45,7 @@
     var snap = window.SonoAudio ? window.SonoAudio.snapshot() : { state: 'stopped' };
     var btn = $('stagePlay');
     var w = current();
-    var playing = snap.state === 'playing' && w && snap.scene === w.id;
+    var playing = snap.state === 'playing' && w && snap.scene === audioId();
     btn.innerHTML = playing ? iconPause() : iconPlay();
     btn.setAttribute('aria-label', playing ? '暫停環境聲' : '播放環境聲');
     btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
@@ -97,7 +99,9 @@
     var signal = controller.signal;
     window.SonoContent.load().then(function(data){
       if (signal.aborted) return;
-      worlds = data.worlds;
+      var core = data.worlds || [];
+      coreCount = core.length;
+      worlds = core.concat(data.scenes || []);
       render();
       if (location.hash) {
         var id = location.hash.slice(1);
@@ -118,11 +122,11 @@
     listen($('stagePrev'),'click', function(){ step(-1); });
     listen($('stageStop'),'click', function(){ window.SonoAudio.stop(); paintAudioButton(); });
     listen($('stagePlay'),'click', function(){
-      var w = current(); if (!w) return;
+      var id = audioId(); if (!id) return;
       var sn = window.SonoAudio.snapshot();
-      if (sn.scene === w.id && sn.state === 'playing') window.SonoAudio.pause();
-      else if (sn.scene === w.id && sn.state === 'paused') window.SonoAudio.play(w.id);
-      else window.SonoAudio.play(w.id);
+      if (sn.scene === id && sn.state === 'playing') window.SonoAudio.pause();
+      else if (sn.scene === id && sn.state === 'paused') window.SonoAudio.play(id);
+      else window.SonoAudio.play(id);
       paintAudioButton();
     });
     listen($('stageVol'),'input', function(e){ window.SonoAudio.setVolume(Number(e.target.value) / 100); });
@@ -157,7 +161,7 @@
         if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && tag !== 'BUTTON') {
           e.preventDefault();
           var w2 = current();
-          if (w2) window.SonoAudio.play(w2.id);
+          if (w2) window.SonoAudio.play(w2.audioId || w2.id);
           paintAudioButton();
         }
       }

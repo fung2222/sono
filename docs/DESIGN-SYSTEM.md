@@ -60,7 +60,7 @@ Premium editorial relaxation space。兩個主題（Deep Navy / Warm Ivory），
 
 - `.btn`：pill、邊框、letter-spacing .18em、min-height 44px、左右 padding 補償 `±.09em`（視覺置中）；`.btn.primary` 用 `--fg` 填滿
 - `.chip`：filter chips，`aria-pressed` 控制選中，邊框 `--line-2`，最小高度 44px
-- `.world-card` / `.wcard`：圖片卡 + 底部漸層文字（`.wc-title` 英文上、`.wc-cn` 中文下，兩者 `display:block`）；世界列表描述保留兩行高度，避免卡片內容跳動
+- `.world-card` / `.wcard`：圖片卡 + 底部漸層文字（`.wc-title` 英文上、`.wc-cn` 中文下，兩者 `display:block`）；世界列表描述保留兩行高度，避免卡片內容跳動；核心世界之後以 `.worlds-divider` 分隔三幅桌布靜景
 - `.cbtn` / `.pbtn`：圓形 transport 控制；主播放鍵為填色圓形
 - `.stage`：標籤及選單 12px；音量滑桿以 44px 元素承載 2px 視覺軌道及 16px 圓點；低高度橫向使用 compact 排版，標題與底部控制保持分離
 - `.wp-search`：搜尋標籤禁止換行；輸入框佔用剩餘寬度並維持至少 44px 高

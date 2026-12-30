@@ -11,7 +11,7 @@
 | 頁面 | 內容 |
 |---|---|
 | `index.html` | HOME — 全螢幕 hero、六個世界、今日推薦、精選桌布 |
-| `worlds.html` | WORLDS — 六個世界全螢幕 stage（播放／暫停／停止、音量、睡眠計時、模式、全螢幕） |
+| `worlds.html` | WORLDS — 六個聲景世界＋三幅靜景的全螢幕 stage（播放／暫停／停止、音量、睡眠計時、模式、全螢幕） |
 | `ambience.html` | AMBIENCE — 環境聲播放器（先選世界再播放） |
 | `wallpapers.html` | WALLPAPERS — 119 張桌布：分類、搜尋、收藏、放大、下載 |
 | `my-space.html` | MY SPACE — 主題（系統／淺／深）、音量、收藏摘要、最近播放、重設本機資料 |
@@ -28,7 +28,8 @@ js/router.js        SPA 導覽（跨頁播放不中斷）
 js/content.js       載入＋驗證 data/*.json
 js/audio.js         環境聲引擎（Web Audio 無縫 loop；HTMLAudio 回退）
 js/home.js worlds.js ambience.js wallpapers.js my-space.js
-data/worlds.json    6 個世界（標題、中文名、文案、圖、聲音、accent）
+data/worlds.json    6 個核心世界（標題、中文名、文案、圖、聲音、accent）
+data/scenes.json    3 幅桌布靜景（wallpaperId 來源圖、audioId 配對環境聲）
 data/wallpapers.json 119 張桌布（id / title / category / image / description / orientation / tags / source / author / license / addedAt / premium）
 data/audio.json     6 條聲景（檔案、授權、來源）
 assets/wallpapers/wNNN.jpg   119 張（1080×1920）
@@ -36,14 +37,15 @@ assets/audio/<world>.opus     6 條 CC0 錄音（57s loop；見 docs/AUDIO-CREDI
 assets/sono-icon.svg          品牌 Icon A（星球）＝所有圖示唯一來源
 icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png favicon-32x32.png favicon-16x16.png
 sw.js manifest.webmanifest
-tests/sono-world.spec.js  Playwright 測試（68 項）
+tests/sono-world.spec.js  Playwright 測試（69 項）
 scripts/                 音檔處理、中文文案掃描
 docs/                    見「文件」
 ```
 
 ## 內容規則
 
-- **6 個世界**：ocean-dream / forest-sanctuary / aurora-night / cosmic-silence / rainy-retreat / dreamscape（`data/worlds.json`）
+- **6 個核心世界**：ocean-dream / forest-sanctuary / aurora-night / cosmic-silence / rainy-retreat / dreamscape（`data/worlds.json`）
+- **3 幅靜景**：雲霧茶山（w131）、漁港暮色（w005）、星河湖面（w110）（`data/scenes.json`）；只出現於 WORLDS，分別配森林、海浪、深空環境聲
 - **119 張桌布**：分類 ocean 29、space 24、forest 22、mountain 15、desert 13、aurora 4、waterfall 4、dreamscape 4、nature 4（`data/wallpapers.json`）；加／刪桌布只需改 JSON＋放圖＋bump SW
 - **6 條聲景**：CC0 錄音 Opus（57s loop），另有可選「電子合成」模式；永不自動播放；切場景先淡出舊聲源
 - 圖示：全部 PNG 由 `assets/sono-icon.svg` 輸出（全出血、不透明；maskable 512 留安全區）
@@ -57,7 +59,7 @@ docs/                    見「文件」
 
 ```bash
 npm install --no-save @playwright/test
-npx playwright test                 # 68 項；CI：.github/workflows/sono-world-browser.yml
+npx playwright test                 # 69 項；CI：.github/workflows/sono-world-browser.yml
 node scripts/check-chinese-copy.mjs # 中文文案掃描（書面語，不用粵語口語）
 ```
 
