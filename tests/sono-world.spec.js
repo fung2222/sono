@@ -1324,3 +1324,75 @@ test('Android without a beforeinstallprompt event still shows manual install ins
   expect(await page.evaluate(() => Number(localStorage.getItem('sono.install.dismiss2')) > 0)).toBe(true);
   await context.close();
 });
+
+test('mobile world controls stay reachable with touch-sized targets at 390px and 360px', async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 800 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('worlds.html', { waitUntil: 'networkidle' });
+    await page.locator('#worldsGrid .wcard').first().click();
+    await expect(page.locator('#stage')).toBeVisible();
+
+    const controls = page.locator('.stage-top button, .stage-controls button, .stage-row input, .stage-row select');
+    await expect(controls).toHaveCount(9);
+    const geometry = await controls.evaluateAll(elements => elements.map(element => {
+      const rect = element.getBoundingClientRect();
+      return {
+        id: element.id,
+        width: rect.width,
+        height: rect.height,
+        inside: rect.left >= 0 && rect.top >= 0 && rect.right <= window.innerWidth && rect.bottom <= window.innerHeight
+      };
+    }));
+    for (const control of geometry) {
+      expect(control.width, control.id + ' touch width').toBeGreaterThanOrEqual(44);
+      expect(control.height, control.id + ' touch height').toBeGreaterThanOrEqual(44);
+      expect(control.inside, control.id + ' remains inside the viewport').toBe(true);
+    }
+    expect(await page.locator('.tabbar a').first().evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(10);
+  }
+});
+
+test('landscape world player separates the title and playback controls', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('worlds.html', { waitUntil: 'networkidle' });
+  await page.locator('#worldsGrid .wcard').first().click();
+  await expect(page.locator('#stage')).toBeVisible();
+
+  const geometry = await page.evaluate(() => {
+    const top = document.querySelector('.stage-top').getBoundingClientRect();
+    const middle = document.querySelector('.stage-mid').getBoundingClientRect();
+    const foot = document.querySelector('.stage-foot').getBoundingClientRect();
+    return { topBottom: top.bottom, middleTop: middle.top, middleBottom: middle.bottom, footTop: foot.top };
+  });
+  expect(geometry.middleTop).toBeGreaterThanOrEqual(geometry.topBottom);
+  expect(geometry.middleBottom).toBeLessThanOrEqual(geometry.footTop);
+});
+
+test('wallpaper search label stays on one line and input remains touch-sized', async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('wallpapers.html', { waitUntil: 'networkidle' });
+    const label = page.locator('.wp-search > span');
+    const textLines = await label.evaluate(element => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getClientRects().length;
+    });
+    expect(textLines).toBe(1);
+    expect(await label.evaluate(element => getComputedStyle(element).whiteSpace)).toBe('nowrap');
+    expect((await page.locator('#wpSearch').boundingBox()).height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('world descriptions reserve consistent height on mobile and desktop', async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('worlds.html', { waitUntil: 'networkidle' });
+    await expect(page.locator('#worldsGrid .wcard')).toHaveCount(6);
+    const heights = await page.locator('#worldsGrid .wc-line').evaluateAll(elements =>
+      elements.map(element => element.getBoundingClientRect().height)
+    );
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(39);
+  }
+});

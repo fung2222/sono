@@ -51,16 +51,19 @@ Premium editorial relaxation space。兩個主題（Deep Navy / Warm Ivory），
 ## Spacing / layout
 
 - Max width `--max: 1180px`；section padding `clamp(46px,8vw,100px) clamp(18px,5vw,36px)`，桌面上限 36px、手機下限 18px
-- Header 高 62px（fixed，backdrop blur）；手機底部 tabbar 62px + safe-area；桌面（≥880px）顯示頂部文字 nav、隱藏 tabbar
+- Header 高 62px（fixed，backdrop blur）；手機底部 tabbar 64px + safe-area、文字 10px；桌面（≥880px）顯示頂部文字 nav、隱藏 tabbar
+- `--control-h: 44px`：按鈕、選單、輸入框與觸控滑桿的最小高度；圖示鍵同時維持至少 44px 寬
 - 卡片圓角 14px（`--r`）、桌布格 12px；格線 gap 8–12px
 - Hero 手機高度 `100svh − header − tabbar`，防止 hero 底被 tabbar 蓋住
 
 ## Components
 
 - `.btn`：pill、邊框、letter-spacing .18em、min-height 44px、左右 padding 補償 `±.09em`（視覺置中）；`.btn.primary` 用 `--fg` 填滿
-- `.chip`：filter chips，`aria-pressed` 控制選中，邊框 `--line-2`
-- `.world-card` / `.wcard`：圖片卡 + 底部漸層文字（`.wc-title` 英文上、`.wc-cn` 中文下，兩者 `display:block`）
+- `.chip`：filter chips，`aria-pressed` 控制選中，邊框 `--line-2`，最小高度 44px
+- `.world-card` / `.wcard`：圖片卡 + 底部漸層文字（`.wc-title` 英文上、`.wc-cn` 中文下，兩者 `display:block`）；世界列表描述保留兩行高度，避免卡片內容跳動
 - `.cbtn` / `.pbtn`：圓形 transport 控制；主播放鍵為填色圓形
+- `.stage`：標籤及選單 12px；音量滑桿以 44px 元素承載 2px 視覺軌道及 16px 圓點；低高度橫向使用 compact 排版，標題與底部控制保持分離
+- `.wp-search`：搜尋標籤禁止換行；輸入框佔用剩餘寬度並維持至少 44px 高
 - `.wp`：桌布卡；心形收藏鍵 44×44px，overlay 於右下漸層
 - `.install-bar`：Android／iOS 安裝提示（底部 fixed，`--panel` 背景）
 - `[hidden]{display:none!important}` 確保 hidden 屬性不被 flex/grid 蓋過
