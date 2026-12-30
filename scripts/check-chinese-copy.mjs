@@ -23,6 +23,7 @@ const files = [
   'js/wallpapers.js',
   'js/my-space.js',
   'data/worlds.json',
+  'data/scenes.json',
   'data/wallpapers.json',
   'data/audio.json',
   'manifest.webmanifest',

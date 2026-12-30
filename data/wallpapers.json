@@ -5,11 +5,6 @@
     "category": "nature",
     "image": "assets/wallpapers/w001.jpg",
     "description": "自然 · 天空",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "天空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -22,12 +17,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w002.jpg",
     "description": "抽象 · 海景 · 神秘",
-    "orientation": "portrait",
-    "tags": [
-      "抽象",
-      "海景",
-      "神秘"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -40,12 +29,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w003.jpg",
     "description": "自然 · 海景 · 天空",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "海景",
-      "天空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -58,12 +41,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w004.jpg",
     "description": "自然 · 海景 · 天空",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "海景",
-      "天空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -76,13 +53,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w005.jpg",
     "description": "海景 · 日落 · 自然 · 香港",
-    "orientation": "portrait",
-    "tags": [
-      "海景",
-      "日落",
-      "自然",
-      "香港"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -95,8 +65,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w006.jpg",
     "description": "海洋",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -109,12 +77,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w007.jpg",
     "description": "天空 · 海景 · 自然",
-    "orientation": "portrait",
-    "tags": [
-      "天空",
-      "海景",
-      "自然"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -127,12 +89,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w008.jpg",
     "description": "神秘 · 森林 · 海景",
-    "orientation": "portrait",
-    "tags": [
-      "神秘",
-      "森林",
-      "海景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -145,12 +101,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w009.jpg",
     "description": "海景 · 自然 · 天空",
-    "orientation": "portrait",
-    "tags": [
-      "海景",
-      "自然",
-      "天空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -163,13 +113,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w010.jpg",
     "description": "海景 · 山景 · 天空 · 福清",
-    "orientation": "portrait",
-    "tags": [
-      "海景",
-      "山景",
-      "天空",
-      "福清"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -182,13 +125,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w011.jpg",
     "description": "海景 · 山景 · 森林 · 福清",
-    "orientation": "portrait",
-    "tags": [
-      "海景",
-      "山景",
-      "森林",
-      "福清"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -201,8 +137,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w012.jpg",
     "description": "海洋",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -215,12 +149,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w013.jpg",
     "description": "抽象 · 森林 · 海景",
-    "orientation": "portrait",
-    "tags": [
-      "抽象",
-      "森林",
-      "海景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -233,13 +161,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w014.jpg",
     "description": "古蹟 · 海景 · 天空 · 福清",
-    "orientation": "portrait",
-    "tags": [
-      "古蹟",
-      "海景",
-      "天空",
-      "福清"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -252,8 +173,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w015.jpg",
     "description": "海洋",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -266,11 +185,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w016.jpg",
     "description": "自然 · 海景",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "海景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -283,11 +197,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w018.jpg",
     "description": "自然 · 海景",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "海景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -300,8 +209,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w019.jpg",
     "description": "海洋",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -314,8 +221,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w020.jpg",
     "description": "海洋",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -328,11 +233,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w021.jpg",
     "description": "自然 · 海景",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "海景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -345,13 +245,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w022.jpg",
     "description": "自然 · 天空 · 海景 · 香港",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "天空",
-      "海景",
-      "香港"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -364,12 +257,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w023.jpg",
     "description": "自然 · 海景 · 森林",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "海景",
-      "森林"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -382,12 +269,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w024.jpg",
     "description": "抽象 · 神秘 · 海景",
-    "orientation": "portrait",
-    "tags": [
-      "抽象",
-      "神秘",
-      "海景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -400,13 +281,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w025.jpg",
     "description": "山景 · 海景 · 天空 · 福清",
-    "orientation": "portrait",
-    "tags": [
-      "山景",
-      "海景",
-      "天空",
-      "福清"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -419,13 +293,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w026.jpg",
     "description": "海景 · 日落 · 自然 · 福清",
-    "orientation": "portrait",
-    "tags": [
-      "海景",
-      "日落",
-      "自然",
-      "福清"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -438,12 +305,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w027.jpg",
     "description": "星系 · 海景 · 星空",
-    "orientation": "portrait",
-    "tags": [
-      "星系",
-      "海景",
-      "星空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -456,11 +317,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w028.jpg",
     "description": "自然 · 海景",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "海景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -473,13 +329,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w029.jpg",
     "description": "海景 · 山景 · 自然 · 香港",
-    "orientation": "portrait",
-    "tags": [
-      "海景",
-      "山景",
-      "自然",
-      "香港"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -492,12 +341,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w030.jpg",
     "description": "抽象 · 神秘 · 海景",
-    "orientation": "portrait",
-    "tags": [
-      "抽象",
-      "神秘",
-      "海景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -510,13 +353,6 @@
     "category": "ocean",
     "image": "assets/wallpapers/w031.jpg",
     "description": "山景 · 海景 · 天空 · 香港",
-    "orientation": "portrait",
-    "tags": [
-      "山景",
-      "海景",
-      "天空",
-      "香港"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -529,12 +365,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w032.jpg",
     "description": "山景 · 森林 · 自然",
-    "orientation": "portrait",
-    "tags": [
-      "山景",
-      "森林",
-      "自然"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -547,13 +377,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w033.jpg",
     "description": "古蹟 · 森林 · 自然 · 福清",
-    "orientation": "portrait",
-    "tags": [
-      "古蹟",
-      "森林",
-      "自然",
-      "福清"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -566,11 +389,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w034.jpg",
     "description": "自然 · 森林",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "森林"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -583,12 +401,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w035.jpg",
     "description": "森林 · 天氣 · 神秘",
-    "orientation": "portrait",
-    "tags": [
-      "森林",
-      "天氣",
-      "神秘"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -601,12 +413,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w036.jpg",
     "description": "自然 · 山景 · 森林",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "山景",
-      "森林"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -619,13 +425,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w037.jpg",
     "description": "抽象 · 森林 · 夜景 · 星空",
-    "orientation": "portrait",
-    "tags": [
-      "抽象",
-      "森林",
-      "夜景",
-      "星空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -638,12 +437,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w038.jpg",
     "description": "自然 · 山景 · 森林",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "山景",
-      "森林"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -656,8 +449,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w039.jpg",
     "description": "森林",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -670,12 +461,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w041.jpg",
     "description": "自然 · 森林 · 天空",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "森林",
-      "天空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -688,8 +473,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w042.jpg",
     "description": "森林",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -702,11 +485,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w043.jpg",
     "description": "自然 · 森林",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "森林"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -719,12 +497,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w044.jpg",
     "description": "抽象 · 森林 · 夜景",
-    "orientation": "portrait",
-    "tags": [
-      "抽象",
-      "森林",
-      "夜景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -737,12 +509,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w045.jpg",
     "description": "抽象 · 神秘 · 森林",
-    "orientation": "portrait",
-    "tags": [
-      "抽象",
-      "神秘",
-      "森林"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -755,13 +521,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w046.jpg",
     "description": "山景 · 古蹟 · 森林 · 福清",
-    "orientation": "portrait",
-    "tags": [
-      "山景",
-      "古蹟",
-      "森林",
-      "福清"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -774,12 +533,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w047.jpg",
     "description": "森林 · 神秘 · 自然",
-    "orientation": "portrait",
-    "tags": [
-      "森林",
-      "神秘",
-      "自然"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -792,12 +545,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w048.jpg",
     "description": "自然 · 山景 · 森林",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "山景",
-      "森林"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -810,8 +557,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w049.jpg",
     "description": "森林",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -824,11 +569,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w050.jpg",
     "description": "自然 · 森林",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "森林"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -841,11 +581,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w051.jpg",
     "description": "自然 · 森林",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "森林"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -858,12 +593,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w052.jpg",
     "description": "自然 · 山景 · 森林",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "山景",
-      "森林"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -876,11 +605,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w053.jpg",
     "description": "自然 · 森林",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "森林"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -893,12 +617,6 @@
     "category": "forest",
     "image": "assets/wallpapers/w054.jpg",
     "description": "自然 · 山景 · 森林",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "山景",
-      "森林"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -911,12 +629,6 @@
     "category": "mountain",
     "image": "assets/wallpapers/w056.jpg",
     "description": "天空 · 山景 · 自然",
-    "orientation": "portrait",
-    "tags": [
-      "天空",
-      "山景",
-      "自然"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -929,12 +641,6 @@
     "category": "mountain",
     "image": "assets/wallpapers/w057.jpg",
     "description": "山景 · 天空 · 自然",
-    "orientation": "portrait",
-    "tags": [
-      "山景",
-      "天空",
-      "自然"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -947,8 +653,6 @@
     "category": "mountain",
     "image": "assets/wallpapers/w058.jpg",
     "description": "山巒",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -961,8 +665,6 @@
     "category": "mountain",
     "image": "assets/wallpapers/w059.jpg",
     "description": "山巒",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -975,8 +677,6 @@
     "category": "mountain",
     "image": "assets/wallpapers/w060.jpg",
     "description": "山巒",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -989,11 +689,6 @@
     "category": "mountain",
     "image": "assets/wallpapers/w061.jpg",
     "description": "自然 · 山景",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "山景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1006,8 +701,6 @@
     "category": "mountain",
     "image": "assets/wallpapers/w062.jpg",
     "description": "山巒",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1020,12 +713,6 @@
     "category": "mountain",
     "image": "assets/wallpapers/w063.jpg",
     "description": "沙漠 · 天氣 · 山景",
-    "orientation": "portrait",
-    "tags": [
-      "沙漠",
-      "天氣",
-      "山景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1038,12 +725,6 @@
     "category": "mountain",
     "image": "assets/wallpapers/w064.jpg",
     "description": "宇宙 · 太空 · 山景",
-    "orientation": "portrait",
-    "tags": [
-      "宇宙",
-      "太空",
-      "山景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1056,12 +737,6 @@
     "category": "mountain",
     "image": "assets/wallpapers/w065.jpg",
     "description": "宇宙 · 太空 · 山景",
-    "orientation": "portrait",
-    "tags": [
-      "宇宙",
-      "太空",
-      "山景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1074,11 +749,6 @@
     "category": "mountain",
     "image": "assets/wallpapers/w066.jpg",
     "description": "自然 · 山景",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "山景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1091,12 +761,6 @@
     "category": "mountain",
     "image": "assets/wallpapers/w067.jpg",
     "description": "神秘 · 山景 · 天氣",
-    "orientation": "portrait",
-    "tags": [
-      "神秘",
-      "山景",
-      "天氣"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1109,11 +773,6 @@
     "category": "mountain",
     "image": "assets/wallpapers/w068.jpg",
     "description": "自然 · 山景",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "山景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1126,11 +785,6 @@
     "category": "mountain",
     "image": "assets/wallpapers/w069.jpg",
     "description": "自然 · 山景",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "山景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1143,13 +797,6 @@
     "category": "mountain",
     "image": "assets/wallpapers/w070.jpg",
     "description": "山景 · 天氣 · 神秘 · 香港",
-    "orientation": "portrait",
-    "tags": [
-      "山景",
-      "天氣",
-      "神秘",
-      "香港"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1162,8 +809,6 @@
     "category": "waterfall",
     "image": "assets/wallpapers/w072.jpg",
     "description": "瀑布",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1176,12 +821,6 @@
     "category": "waterfall",
     "image": "assets/wallpapers/w073.jpg",
     "description": "海景 · 山景 · 天空",
-    "orientation": "portrait",
-    "tags": [
-      "海景",
-      "山景",
-      "天空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1194,12 +833,6 @@
     "category": "waterfall",
     "image": "assets/wallpapers/w074.jpg",
     "description": "抽象 · 神秘 · 山景",
-    "orientation": "portrait",
-    "tags": [
-      "抽象",
-      "神秘",
-      "山景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1212,13 +845,6 @@
     "category": "waterfall",
     "image": "assets/wallpapers/w075.jpg",
     "description": "森林 · 山景 · 自然 · 福清",
-    "orientation": "portrait",
-    "tags": [
-      "森林",
-      "山景",
-      "自然",
-      "福清"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1231,13 +857,6 @@
     "category": "aurora",
     "image": "assets/wallpapers/w077.jpg",
     "description": "自然 · 天空 · 森林 · 星空",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "天空",
-      "森林",
-      "星空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1250,12 +869,6 @@
     "category": "aurora",
     "image": "assets/wallpapers/w079.jpg",
     "description": "抽象 · 神秘 · 天空",
-    "orientation": "portrait",
-    "tags": [
-      "抽象",
-      "神秘",
-      "天空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1268,8 +881,6 @@
     "category": "aurora",
     "image": "assets/wallpapers/w080.jpg",
     "description": "極光",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1282,8 +893,6 @@
     "category": "aurora",
     "image": "assets/wallpapers/w081.jpg",
     "description": "極光",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1296,12 +905,6 @@
     "category": "space",
     "image": "assets/wallpapers/w084.jpg",
     "description": "宇宙 · 星系 · 太空",
-    "orientation": "portrait",
-    "tags": [
-      "宇宙",
-      "星系",
-      "太空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1314,12 +917,6 @@
     "category": "space",
     "image": "assets/wallpapers/w085.jpg",
     "description": "宇宙 · 星系 · 太空",
-    "orientation": "portrait",
-    "tags": [
-      "宇宙",
-      "星系",
-      "太空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1332,8 +929,6 @@
     "category": "space",
     "image": "assets/wallpapers/w086.jpg",
     "description": "星空",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1346,12 +941,6 @@
     "category": "space",
     "image": "assets/wallpapers/w087.jpg",
     "description": "宇宙 · 星系 · 神秘",
-    "orientation": "portrait",
-    "tags": [
-      "宇宙",
-      "星系",
-      "神秘"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1364,12 +953,6 @@
     "category": "space",
     "image": "assets/wallpapers/w088.jpg",
     "description": "太空 · 星空 · 天氣",
-    "orientation": "portrait",
-    "tags": [
-      "太空",
-      "星空",
-      "天氣"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1382,8 +965,6 @@
     "category": "space",
     "image": "assets/wallpapers/w089.jpg",
     "description": "星空",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1396,8 +977,6 @@
     "category": "space",
     "image": "assets/wallpapers/w090.jpg",
     "description": "星空",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1410,12 +989,6 @@
     "category": "space",
     "image": "assets/wallpapers/w091.jpg",
     "description": "宇宙 · 太空 · 行星",
-    "orientation": "portrait",
-    "tags": [
-      "宇宙",
-      "太空",
-      "行星"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1428,11 +1001,6 @@
     "category": "space",
     "image": "assets/wallpapers/w092.jpg",
     "description": "太空 · 行星",
-    "orientation": "portrait",
-    "tags": [
-      "太空",
-      "行星"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1445,12 +1013,6 @@
     "category": "space",
     "image": "assets/wallpapers/w093.jpg",
     "description": "宇宙 · 太空 · 行星",
-    "orientation": "portrait",
-    "tags": [
-      "宇宙",
-      "太空",
-      "行星"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1463,12 +1025,6 @@
     "category": "space",
     "image": "assets/wallpapers/w095.jpg",
     "description": "宇宙 · 星系 · 太空",
-    "orientation": "portrait",
-    "tags": [
-      "宇宙",
-      "星系",
-      "太空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1481,8 +1037,6 @@
     "category": "space",
     "image": "assets/wallpapers/w097.jpg",
     "description": "星空",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1495,8 +1049,6 @@
     "category": "space",
     "image": "assets/wallpapers/w098.jpg",
     "description": "星空",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1509,8 +1061,6 @@
     "category": "space",
     "image": "assets/wallpapers/w099.jpg",
     "description": "星空",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1523,10 +1073,6 @@
     "category": "space",
     "image": "assets/wallpapers/w101.jpg",
     "description": "太空",
-    "orientation": "portrait",
-    "tags": [
-      "太空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1539,8 +1085,6 @@
     "category": "space",
     "image": "assets/wallpapers/w102.jpg",
     "description": "星空",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1553,8 +1097,6 @@
     "category": "space",
     "image": "assets/wallpapers/w103.jpg",
     "description": "星空",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1567,11 +1109,6 @@
     "category": "space",
     "image": "assets/wallpapers/w104.jpg",
     "description": "太空 · 行星",
-    "orientation": "portrait",
-    "tags": [
-      "太空",
-      "行星"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1584,8 +1121,6 @@
     "category": "space",
     "image": "assets/wallpapers/w105.jpg",
     "description": "星空",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1598,12 +1133,6 @@
     "category": "space",
     "image": "assets/wallpapers/w107.jpg",
     "description": "抽象 · 神秘 · 宇宙",
-    "orientation": "portrait",
-    "tags": [
-      "抽象",
-      "神秘",
-      "宇宙"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1616,12 +1145,6 @@
     "category": "space",
     "image": "assets/wallpapers/w108.jpg",
     "description": "宇宙 · 星系 · 神秘",
-    "orientation": "portrait",
-    "tags": [
-      "宇宙",
-      "星系",
-      "神秘"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1634,11 +1157,6 @@
     "category": "space",
     "image": "assets/wallpapers/w109.jpg",
     "description": "太空 · 星空",
-    "orientation": "portrait",
-    "tags": [
-      "太空",
-      "星空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1651,11 +1169,6 @@
     "category": "space",
     "image": "assets/wallpapers/w110.jpg",
     "description": "星空 · 自然",
-    "orientation": "portrait",
-    "tags": [
-      "星空",
-      "自然"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1668,12 +1181,6 @@
     "category": "space",
     "image": "assets/wallpapers/w111.jpg",
     "description": "宇宙 · 星系 · 神秘",
-    "orientation": "portrait",
-    "tags": [
-      "宇宙",
-      "星系",
-      "神秘"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1686,11 +1193,6 @@
     "category": "dreamscape",
     "image": "assets/wallpapers/w112.jpg",
     "description": "自然 · 神秘",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "神秘"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1703,12 +1205,6 @@
     "category": "dreamscape",
     "image": "assets/wallpapers/w113.jpg",
     "description": "抽象 · 神秘 · 夜景",
-    "orientation": "portrait",
-    "tags": [
-      "抽象",
-      "神秘",
-      "夜景"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1721,12 +1217,6 @@
     "category": "dreamscape",
     "image": "assets/wallpapers/w114.jpg",
     "description": "抽象 · 神秘 · 天空",
-    "orientation": "portrait",
-    "tags": [
-      "抽象",
-      "神秘",
-      "天空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1739,12 +1229,6 @@
     "category": "dreamscape",
     "image": "assets/wallpapers/w115.jpg",
     "description": "抽象 · 神秘 · 天空",
-    "orientation": "portrait",
-    "tags": [
-      "抽象",
-      "神秘",
-      "天空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1757,12 +1241,6 @@
     "category": "desert",
     "image": "assets/wallpapers/w116.jpg",
     "description": "夜景 · 神秘 · 沙漠",
-    "orientation": "portrait",
-    "tags": [
-      "夜景",
-      "神秘",
-      "沙漠"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1775,12 +1253,6 @@
     "category": "desert",
     "image": "assets/wallpapers/w117.jpg",
     "description": "沙漠 · 神秘 · 天空",
-    "orientation": "portrait",
-    "tags": [
-      "沙漠",
-      "神秘",
-      "天空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1793,12 +1265,6 @@
     "category": "desert",
     "image": "assets/wallpapers/w118.jpg",
     "description": "自然 · 沙漠 · 天空",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "沙漠",
-      "天空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1811,12 +1277,6 @@
     "category": "desert",
     "image": "assets/wallpapers/w119.jpg",
     "description": "星系 · 星空 · 沙漠",
-    "orientation": "portrait",
-    "tags": [
-      "星系",
-      "星空",
-      "沙漠"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1829,12 +1289,6 @@
     "category": "desert",
     "image": "assets/wallpapers/w120.jpg",
     "description": "自然 · 沙漠 · 天空",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "沙漠",
-      "天空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1847,8 +1301,6 @@
     "category": "desert",
     "image": "assets/wallpapers/w121.jpg",
     "description": "沙漠",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1861,8 +1313,6 @@
     "category": "desert",
     "image": "assets/wallpapers/w122.jpg",
     "description": "沙漠",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1875,11 +1325,6 @@
     "category": "desert",
     "image": "assets/wallpapers/w123.jpg",
     "description": "星空 · 沙漠",
-    "orientation": "portrait",
-    "tags": [
-      "星空",
-      "沙漠"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1892,11 +1337,6 @@
     "category": "desert",
     "image": "assets/wallpapers/w124.jpg",
     "description": "自然 · 沙漠",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "沙漠"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1909,12 +1349,6 @@
     "category": "desert",
     "image": "assets/wallpapers/w125.jpg",
     "description": "抽象 · 沙漠 · 神秘",
-    "orientation": "portrait",
-    "tags": [
-      "抽象",
-      "沙漠",
-      "神秘"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1927,12 +1361,6 @@
     "category": "desert",
     "image": "assets/wallpapers/w126.jpg",
     "description": "自然 · 沙漠 · 天空",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "沙漠",
-      "天空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1945,8 +1373,6 @@
     "category": "desert",
     "image": "assets/wallpapers/w128.jpg",
     "description": "沙漠",
-    "orientation": "portrait",
-    "tags": [],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1959,12 +1385,6 @@
     "category": "desert",
     "image": "assets/wallpapers/w129.jpg",
     "description": "太空 · 星空 · 沙漠",
-    "orientation": "portrait",
-    "tags": [
-      "太空",
-      "星空",
-      "沙漠"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1977,10 +1397,6 @@
     "category": "nature",
     "image": "assets/wallpapers/w130.jpg",
     "description": "自然",
-    "orientation": "portrait",
-    "tags": [
-      "自然"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -1993,10 +1409,6 @@
     "category": "nature",
     "image": "assets/wallpapers/w131.jpg",
     "description": "自然",
-    "orientation": "portrait",
-    "tags": [
-      "自然"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",
@@ -2009,11 +1421,6 @@
     "category": "nature",
     "image": "assets/wallpapers/w132.jpg",
     "description": "自然 · 天空",
-    "orientation": "portrait",
-    "tags": [
-      "自然",
-      "天空"
-    ],
     "license": null,
     "source": "由專案擁有人使用 Grok（xAI）生成",
     "author": "專案擁有人",

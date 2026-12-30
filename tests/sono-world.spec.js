@@ -190,6 +190,11 @@ test('content invariants remain six worlds and 119 wallpapers', async ({ request
     }
     expect(item.premium).toBe(false);
   }
+  for (const world of [...worlds, ...scenes]) expect(world).not.toHaveProperty('accent');
+  for (const wallpaper of wallpapers) {
+    expect(wallpaper).not.toHaveProperty('orientation');
+    expect(wallpaper).not.toHaveProperty('tags');
+  }
 
   const audioResponse = await request.get('data/audio.json');
   expect(audioResponse.ok()).toBeTruthy();

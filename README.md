@@ -1,78 +1,100 @@
 # SONO WORLD
 
-沉浸式放鬆空間：六個聲景世界、119 張 9:16 直幅桌布、可離線使用的靜態 PWA。
+沉浸式放鬆空間：6 個聲景世界、3 幅桌布靜景、119 張 9:16 桌布、6 段 CC0 環境聲，以及可離線使用的 PWA。
 
 - Live：https://fung2222.github.io/sono/
-- 純靜態（無 build step、無框架、無第三方 CDN）；所有路徑相對，支援 GitHub Pages `/sono/` 子路徑
-- 無後端、無帳戶；偏好（主題、收藏、最近播放、音量）只存於瀏覽器 `localStorage`
+- Repository：`fung2222/sono`，部署分支 `main`
+- 純靜態：無 build step、無前端框架、無第三方 CDN
+- 所有執行路徑均使用相對路徑，支援 GitHub Pages 的 `/sono/` 子路徑
+- 無後端、無帳戶；主題、音量、收藏與播放紀錄只儲存於瀏覽器 `localStorage`
 
-## 五個主頁
+AI 或新接手開發者：先閱讀 [`AGENTS.md`](AGENTS.md) 與 [`docs/HANDOVER.md`](docs/HANDOVER.md)。
 
-| 頁面 | 內容 |
+## 頁面
+
+| 檔案 | 內容 |
 |---|---|
-| `index.html` | HOME — 全螢幕 hero、六個世界、今日推薦、精選桌布 |
-| `worlds.html` | WORLDS — 六個聲景世界＋三幅靜景的全螢幕 stage（播放／暫停／停止、音量、睡眠計時、模式、全螢幕） |
-| `ambience.html` | AMBIENCE — 環境聲播放器（先選世界再播放） |
-| `wallpapers.html` | WALLPAPERS — 119 張桌布：分類、搜尋、收藏、放大、下載 |
-| `my-space.html` | MY SPACE — 主題（系統／淺／深）、音量、收藏摘要、最近播放、重設本機資料 |
+| `index.html` | HOME — 全螢幕 Hero、「沉浸式放鬆空間」標語、6 個核心世界、今日推薦、精選桌布 |
+| `worlds.html` | WORLDS — 6 個核心世界＋「靜景 · 桌布精選」3 幅靜景；全螢幕播放、音量、聲音模式、睡眠計時 |
+| `ambience.html` | AMBIENCE — 環境聲播放器；選擇場景後才播放 |
+| `wallpapers.html` | WALLPAPERS — 119 張桌布，分類、搜尋、收藏、預覽、下載 |
+| `my-space.html` | MY SPACE — 主題、音量、收藏摘要、最近播放、重設部分本機資料 |
+| `404.html` | 站內錯誤頁及 Service Worker 離線 fallback |
 
-另有 `404.html`（兼離線 fallback）。
+## 目錄與資料
 
-## 結構
-
-```
+```text
 index.html worlds.html ambience.html wallpapers.html my-space.html 404.html
-css/sono.css        全站樣式（深／淺 token、元件）
-js/app.js           主題、安裝提示（Android / iOS）、SW 註冊
-js/router.js        SPA 導覽（跨頁播放不中斷）
-js/content.js       載入＋驗證 data/*.json
-js/audio.js         環境聲引擎（Web Audio 無縫 loop；HTMLAudio 回退）
-js/home.js worlds.js ambience.js wallpapers.js my-space.js
-data/worlds.json    6 個核心世界（標題、中文名、文案、圖、聲音、accent）
-data/scenes.json    3 幅桌布靜景（wallpaperId 來源圖、audioId 配對環境聲）
-data/wallpapers.json 119 張桌布（id / title / category / image / description / orientation / tags / source / author / license / addedAt / premium）
-data/audio.json     6 條聲景（檔案、授權、來源）
-assets/wallpapers/wNNN.jpg   119 張（1080×1920）
-assets/audio/<world>.opus     6 條 CC0 錄音（57s loop；見 docs/AUDIO-CREDITS.md）
-assets/sono-icon.svg          品牌 Icon A（星球）＝所有圖示唯一來源
-icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png favicon-32x32.png favicon-16x16.png
-sw.js manifest.webmanifest
-tests/sono-world.spec.js  Playwright 測試（70 項）
-scripts/                 音檔處理、中文文案掃描
-docs/                    見「文件」
+css/sono.css               全站唯一樣式表；深藍／暖米色 token、響應式及 44px 觸控規則
+js/app.js                  主題、安裝提示、Service Worker 註冊與更新
+js/router.js               SPA 導覽、路由生命週期、焦點及歷史記錄
+js/content.js              四組 JSON 載入、數量及關聯驗證
+js/audio.js                單一音訊引擎、無縫 loop、睡眠計時、Media Session、最近播放
+js/home.js                 首頁、Hero 字標墨水對齊及輪播
+js/worlds.js               核心世界＋靜景列表及全螢幕 stage
+js/ambience.js             環境聲選擇及播放器介面
+js/wallpapers.js           分類、搜尋、收藏、預覽、URL 參數
+js/my-space.js             個人設定、收藏摘要及最近播放
+data/worlds.json           6 個核心世界；id 與 audio.json 的 id 相同
+data/scenes.json           3 幅靜景；wallpaperId 對應桌布，audioId 對應環境聲
+data/wallpapers.json       119 張桌布；含分類、描述、圖片路徑及來源欄位
+data/audio.json            6 段 CC0 音訊及授權資料
+assets/wallpapers/         119 張 1080×1920 JPG；目前全部有引用
+assets/audio/              6 個 Opus 循環音檔；目前全部有引用
+assets/sono-icon.svg       品牌圖示來源；PNG 圖示均由此衍生
+scripts/                   中文文案檢查及手動音效再製工具
+tests/                     Playwright 測試及 Service Worker fixtures
+docs/                      設計系統、音效授權、文案規範、完整交接文件
+sw.js                      Precache、network-first／cache-first 策略及離線 404
+manifest.webmanifest       PWA manifest
+.github/workflows/         僅保留 main 分支瀏覽器測試 workflow
 ```
 
-## 內容規則
+通用圖片 metadata 為 `license`、`source`、`author`、`addedAt`、`premium`。`premium` 在現階段必須為 `false`；圖片 `license` 維持 `null`，因為擁有人確認來源並不等於已確立分發授權。不要自行填上推測的授權。
 
-- **6 個核心世界**：ocean-dream / forest-sanctuary / aurora-night / cosmic-silence / rainy-retreat / dreamscape（`data/worlds.json`）
-- **3 幅靜景**：雲霧茶山（w131）、漁港暮色（w005）、星河湖面（w110）（`data/scenes.json`）；只出現於 WORLDS，分別配森林、海浪、深空環境聲
-- **119 張桌布**：分類 ocean 29、space 24、forest 22、mountain 15、desert 13、aurora 4、waterfall 4、dreamscape 4、nature 4（`data/wallpapers.json`）；加／刪桌布只需改 JSON＋放圖＋bump SW
-- **6 條聲景**：CC0 錄音 Opus（57s loop），另有可選「電子合成」模式；永不自動播放；切場景先淡出舊聲源
-- 圖示：全部 PNG 由 `assets/sono-icon.svg` 輸出（全出血、不透明；maskable 512 留安全區）
-- 品牌寫法：`SONO WORLD`（header）、`SONO`（hero 大字）、`short_name`＝`SONO WORLD`
+## 內容結構重點
 
-## 即時更新規則（所有站一致）
+- 核心世界 6 個：`ocean-dream`、`forest-sanctuary`、`aurora-night`、`cosmic-silence`、`rainy-retreat`、`dreamscape`。
+- 靜景 3 個：
+  - `misty-terraces`：桌布 `w131`，音訊 `forest-sanctuary`，中文名「雲霧茶山」
+  - `harbour-dusk`：桌布 `w005`，音訊 `ocean-dream`，中文名「漁港暮色」
+  - `starry-lake`：桌布 `w110`，音訊 `cosmic-silence`，中文名「星河湖面」
+- 核心世界與靜景共用 `worlds.js` 的 stage，但靜景播放時以 `audioId` 而非自身 `id` 尋找音檔。
+- 首頁只渲染 `data/worlds.json`，不會顯示 `data/scenes.json`。
+- 桌布分類數量：ocean 29、space 24、forest 22、mountain 15、desert 13、aurora 4、waterfall 4、dreamscape 4、nature 4，合共 119。
 
-`sw.js`：本機檔（HTML／JS／CSS／JSON／圖示）**network-first ＋ `cache:'no-cache'`**；install 逐個 `fetch(url,{cache:'reload'})+put`（不用 `addAll`）→ `skipWaiting()`；activate 清自己前綴舊 cache ＋ `clients.claim()`；頁面收到 `controllerchange` 自動 reload（播放中不打斷）。**每次改 precache 內容 bump `VERSION`**。推送後刷新一次即見新版。
-
-## 開發／驗證
+## 本機開發與測試
 
 ```bash
 npm install --no-save @playwright/test
-npx playwright test                 # 70 項；CI：.github/workflows/sono-world-browser.yml
-node scripts/check-chinese-copy.mjs # 中文文案掃描（書面語，不用粵語口語）
+npx playwright install chromium
+npx playwright test                 # 目前 70 項；config 固定 1 worker
+node scripts/check-chinese-copy.mjs # 產品介面、資料文案及 README 掃描（21 個檔案）
 ```
+
+也可直接用任何靜態伺服器預覽，例如 `python3 -m http.server 4173 --bind 127.0.0.1`，再開啟 `http://127.0.0.1:4173/`。不要以 `file://` 方式開啟，因為 SPA 與 JSON `fetch` 需要 HTTP 環境。
+
+CI 名稱為 `SONO WORLD browser smoke tests`，只在 push 到 `main`、針對 `main` 的 PR 或手動觸發時執行。音效再製腳本沒有自動 workflow，詳見 `docs/HANDOVER.md`。
+
+## Service Worker 更新規則
+
+目前版本為 `sono-world-v34`，實際值以 `sw.js` 的 `VERSION` 為準。
+
+- HTML、JS、CSS、JSON、webmanifest：`network-first` 並帶 `cache: 'no-cache'`，離線才使用 cache。
+- 音檔與圖片：`cache-first` 加背景更新；桌布大圖不是全部預載，而是使用後才進入執行階段快取。
+- install 使用 `cache: 'reload'` 預載 app shell；完成後 `skipWaiting()`，activate 清理同前綴舊 cache 並 `clients.claim()`。
+- **任何 precache 內容或離線行為改動，必須提升 `VERSION`**。頁面在非播放狀態收到 `controllerchange` 會自動重載。
 
 ## 素材與授權
 
-- 桌布：專案擁有人用 Grok（xAI）生成，經逐張審核保留 119 張（原 321 張）；`license` 欄維持 `null`（未另行確立授權）
-- 聲景：CC0 來源錄音，經裁切／交叉淡化／音量標準化／Opus 編碼；來源、作者、授權見 `docs/AUDIO-CREDITS.md`
-- 環境聲為合成／錄音混合；無外部授權限制音檔
+- 119 張桌布及世界圖：專案擁有人使用 Grok（xAI）生成；來源欄照實記錄，`license` 保持 `null`。
+- 6 段環境聲：CC0 1.0 來源錄音，經裁切、交叉淡化、音量標準化及 Opus 編碼；完整來源見 [`docs/AUDIO-CREDITS.md`](docs/AUDIO-CREDITS.md)。
 
 ## 文件
 
-- `docs/DESIGN-SYSTEM.md` — 顏色 token、字體、版面、元件、動效、無障礙
-- `docs/AUDIO-CREDITS.md` — 六條聲景來源與授權
-- `docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md` — 繁體中文文案風格
-- `docs/HANDOVER.md` — 交接（架構、狀態、限制、如何改）
-- `CHANGELOG.md` — 版本紀錄
+- [`AGENTS.md`](AGENTS.md) — AI 快速上手與不可破壞規則
+- [`docs/HANDOVER.md`](docs/HANDOVER.md) — 完整技術、產品、資料、測試與部署交接
+- [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) — 色彩、字體、間距、元件與動效
+- [`docs/AUDIO-CREDITS.md`](docs/AUDIO-CREDITS.md) — 音檔來源與 CC0 授權
+- [`docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md`](docs/SONO-TRADITIONAL-CHINESE-STYLE-GUIDE.md) — 繁體中文產品文案規範
+- [`CHANGELOG.md`](CHANGELOG.md) — 版本紀錄
