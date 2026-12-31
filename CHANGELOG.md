@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2.1.17 — Open Graph 標籤（2026-12-31）
+
+- `index.html` 加 `og:title`／`og:description`／`og:image`／`og:url`／`twitter:card`（之前完全冇 OG 標籤，Telegram 等連結預覽沿用舊資料）。
+- SW → `sono-world-v35`。
+
 ## 2.1.16 — 資料清理與 AI 交接重整（2026-12-30）
 
 - 刪除舊 `feat/sono-world-2.1` 分支專用、已停止自動部署流程的音效 workflow；音效再製腳本與 CC0 來源清單保留作手動維護工具。
